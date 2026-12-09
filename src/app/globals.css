@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@media print {
+  body { background: #ffffff !important; }
+  aside, header { display: none !important; }
+  main { padding: 0 !important; }
+}
