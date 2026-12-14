@@ -1,0 +1,191 @@
+=== STEP3213-3222 focused regression ===
+
+> ai-trading-erp@1.0.0 validate:step3213-3222
+> npm run test:owner-preview-db:step3213-3222
+
+
+> ai-trading-erp@1.0.0 test:owner-preview-db:step3213-3222
+> node scripts/test-owner-preview-db-preflight-step3213-3222.cjs
+
+PASS parses PostgreSQL URL and default port
+PASS normalizes host case and explicit default port
+PASS rejects missing and malformed URLs
+PASS rejects non-PostgreSQL protocols and missing database names
+PASS requires clearly named disposable development and TEST databases
+PASS rejects production/live database names
+PASS preflight performs read-only SELECT and does not run migrations
+PASS package scripts expose preflight and test commands
+PASS Windows bootstrap checks both DBs before build and migrates the configured disposable databases
+STEP3213-3222 Owner Preview DB preflight tests: 11/11 PASS
+=== STEP3203-3212 release gate regression ===
+
+> ai-trading-erp@1.0.0 validate:step3203-3212
+> npm run test:release-gate-audit:step3203-3212
+
+
+> ai-trading-erp@1.0.0 test:release-gate-audit:step3203-3212
+> node scripts/test-release-gates-audit-step3203-3212.cjs
+
+PASS release-gate audit recognizes implemented signed Test Mode
+PASS release-gate audit verifies isolated database and wrapped business routes
+PASS release-gate audit retains missing build dependencies as a blocker
+PASS audit does not falsely fail the implemented Test Mode checks
+PASS audit output explicitly reports a build blocker and exits non-zero
+STEP3203-3212 release-gate audit regression: 5/5 PASS
+=== STEP3163-3172 mode/layout validation ===
+PASS ERP layout mounts the database mode control for Super Admin
+PASS LIVE label identifies real business data
+PASS TEST label identifies dummy data
+PASS Unknown mode is visibly fail-closed
+PASS TEST switch is disabled until isolated TEST database is confirmed
+PASS ERP branding is loaded only after signed request mode resolution
+PASS Branding uses centralized database proxy
+PASS Unscoped DB access defaults to LIVE
+PASS TEST database must be distinct from LIVE database
+STEP3163-3172 current-state validation: 9/9 passed.
+=== production setup check-only ===
+Environment OK: Node v22.16.0; npm available through npm
+Lockfile and required build dependencies declarations verified.
+CHECK ONLY: no packages installed and no build attempted.
+=== migration offline preflight ===
+CHECK 006_customer_master_fields.sql adcbbd292d2380d359bdd120c7309e4ec43a1dddece6926c31fc7e5343cabc43
+CHECK 007_staff_master_ledgers.sql af63943a1bee1e5dab1f4bdfb74203089e3d3889b708f609bf3d15d6f1f15f92
+CHECK 008_purchase_return_variance.sql 00faa4d7697cf3b878e4c6e8aff69cf7b0629520acb32b4383322022da038446
+CHECK 010_cheque_status_history.sql 7f0a10f4066b3b76764ef2524f9fa7d533a27dcfd9e3a39552e5ed583c043eea
+CHECK 011_journal_vouchers.sql bb5bd477bc37ebcf6f7a020b33041d72999a22e3a14c35d6362dd9931012d261
+CHECK 012_cash_adjustment_approval.sql fbd5edafc856956346cd6f61a41a41c2314546ccbc84fea9622280c59970f4ee
+CHECK 035_salesman_settlement_invoice_guard.sql 7b03e016d56dfec3cc9c3df6c20ce533a881ab0280b4a3f350188f69719500ad
+CHECK 036_customer_receipt_manual_allocation.sql f69b9a184db483395b44f66ce939128ab20cfb018c0f39cac107861367b2b1b3
+CHECK 038_advance_adjustments.sql 07d849612128714af3b47e23c01f51c28ec741d8f96e2dcb4f618a215408ce35
+CHECK 039_cheque_duplicate_protection.sql f3214c1f9f5c27e5da3da37e2a629ed4c9ee02f4e8f93b99a7231036daaec0d4
+CHECK 040_invoice_credit_and_ageing_fix.sql 80cf561d159e493ab5b48bae232375d3203be7708e2a5973c4f59b386b4e015f
+CHECK 041_audit_exception_review_workflow.sql 522fe7671c828888503a7b89aff20d720afbb6ea9f4dacfe8f15a85ed55db2ca
+CHECK 042_audit_exception_review_event_history.sql d94a3c12b51f40ee12d20e29502936e7d28e15df38b5c72edd43ab802d478602
+CHECK 043_central_activity_history_indexes.sql f92791c8fde2f1027fa3d1837c932afcad66e0e367fb31a3499b1f44dcfabfe7
+CHECK 044_business_activity_event_capture.sql 2533ca9342662edb36b2bc5d0474719fc16b5e3e8ac6f1ca1432f44ddeeaea46
+CHECK 045_purchase_return_historical_cost.sql 6beabae9f882d0183329c0b8d717ff2f2e75eaaaa7087adda40309227ba19a64
+CHECK 046_party_ageing_reconciliation_indexes.sql 1f25a685dbf079bf2aa67cf74aa5be2562cca003cd3c88485d98ea4d4285721a
+CHECK 047_receipt_payment_reversal_audit.sql 77461cf04ee5964976e868eb88fc37e5a564f45f36767d273ae62d1f4be1a501
+CHECK 048_cheque_journal_history.sql 88933c46a0d5ec808d932042f1370ca4c9d8b45e4079709ed109f5430aa123fe
+CHECK 049_cheque_invoice_fifo_allocation.sql cd3bccd283f898843f278708a121755a2a1c3bcebb6a0494b27ac1337a18abf3
+CHECK 050_bank_reconciliation_statement_history.sql 1a57e6e811f5b3f60c48f1cd6bd01dd0cf33fe4b2592419278e4700fb0fb9b4b
+CHECK 051_bank_reconciliation_controlled_reopen.sql 9d69732610253d2fcf6ebf9c9823e45abdc892fa3989a929c8ff4fd5796a303e
+CHECK 052_auth_session_hardening.sql 21c86fa98eb47f16dd30e0c41dbb1c20edecce0f92962bbeda889c99da4dc195
+CHECK 053_login_brute_force_rate_limit.sql 75ad747c41ea111fc93231a5212674e306d4d6ce0d85bee3f58b89dbc1a5df34
+Migration preflight passed. 24 file(s) checked; no database connection was opened.
+=== prior core validators ===
+PASS target test command registered
+PASS target validator registered
+PASS consolidated validation includes target
+PASS 30 numbered steps documented
+PASS 30 step assertions present
+PASS sales negative due display fixed
+PASS purchase negative due display fixed
+PASS sales and purchase transaction protections retained
+PASS live database limitation documented
+PASS no production-readiness claim
+PASS step report marks final target completion only after tests
+PASS target includes invoice balance display fix
+STEP182-211 validator: 12/12 passed
+PASS target test command registered
+PASS target validator registered
+PASS consolidated validation includes this target
+PASS 60 numbered steps documented
+PASS 60 source contract checks defined
+PASS salesman settlement money precision fix present
+PASS salesman settlement date ordering fix present
+PASS salesman settlement line cap present
+PASS live database limitation explicitly documented
+PASS production readiness is not claimed
+PASS validation output file exists
+PASS source package lock retained
+STEP212-271 validator: 12/12 passed
+PASS target test command registered
+PASS target validator command registered
+PASS consolidated validation includes target
+PASS 100 numbered steps documented
+PASS 100 source assertions defined
+PASS purchase balance is locked
+PASS purchase debit is atomic
+PASS purchase debit verifies row count
+PASS expense debit is atomic
+PASS expense debit verifies row count
+PASS outward cheque overdraft guard exists
+PASS cheque paisa precision guard exists
+PASS receipt reversal cash debit is atomic
+PASS receipt reversal verifies row count
+PASS live database limitation documented
+PASS production readiness not claimed
+PASS prior package lock retained
+STEP272-371 package validator: 17/17 passed
+PASS Sales return locks and reads original invoice gross/net amounts
+PASS Sales return validates invoice gross and net amounts
+PASS Sales return applies invoice net-to-gross discount factor
+PASS Customer credit amount uses discounted return value
+PASS Credited amount, customer journal credit and return register use the same total
+PASS 10% discount: return 2 units at gross 100
+PASS No discount: return keeps full gross value
+PASS 50% discount: partial return gets proportional credit
+STEP85 sales-return discount validation: 8/8 checks passed
+PASS DSR includes approved salesman damage when selecting dispatch date
+PASS DSR selects damage values from salesman settlement lines
+PASS DSR joins damage to the original sales invoice
+PASS DSR still includes standalone posted damage entries
+PASS Pending salesman settlements are excluded from DSR
+PASS Settlement approval is the status transition used by posting service
+PASS Damage remains a minus component in DSR net calculation
+STEP86 DSR damage integration: 7/7 checks passed
+PASS DSR date scope includes approved settlement returns
+PASS Approved settlement return values are read from settlement lines
+PASS Settlement returns are linked to original sales invoice
+PASS Only approved settlements contribute returns
+PASS Standalone posted sales returns remain included
+PASS Both return sources are aggregated per invoice
+PASS DSR net still deducts returns, damage and discount
+PASS Pending or rejected settlements cannot contribute returns
+STEP87 DSR settlement-return integration: 8/8 checks passed
+PASS Salesman settlement checks for already-posted formal returns
+PASS Only settlement lines with returned value trigger formal-return guard
+PASS Formal return guard runs inside invoice-locked transaction
+PASS Formal sales return checks existing non-rejected settlement returns
+PASS Formal return guard identifies the conflicting settlement
+PASS Rejected settlements do not block a later formal return
+PASS Both workflows retain transaction-scoped invoice locking
+PASS DSR continues to include approved settlement return amounts
+PASS DSR still deducts return, damage and discount from net
+STEP88 duplicate-return guard: 9/9 checks passed
+PASS Settlement invoice picker query excludes invoices already in non-rejected settlements
+PASS Rejected settlements do not permanently hide invoices from the picker
+PASS Invoice picker still restricts to posted invoices
+PASS Invoice picker still requires an assigned salesman
+PASS POST endpoint retains duplicate settlement protection
+PASS POST endpoint still checks formal returns before allowing value-only return entry
+PASS UI builds selectable invoices from API-provided invoice list
+PASS UI refreshes invoice list after settlement save
+STEP89 settlement picker eligibility: 8/8 checks passed
+PASS Purchase return locks the original purchase invoice
+PASS Purchase return requires a posted invoice with a warehouse
+PASS Purchase return validates positive finite gross amount
+PASS Purchase return validates finite net amount within gross amount
+PASS Return value uses original purchase net-to-gross discount factor
+PASS Returned quantity cannot exceed remaining purchased quantity
+PASS Returned quantity cannot exceed available saleable warehouse stock
+PASS Supplier credited amount and vendor journal use the same return total
+PASS Purchase return stock-out ledger records returned quantity
+PASS Purchase entry allocates manual discount across invoice lines
+STEP90 purchase-return valuation: 10/10 checks passed
+PASS Purchase return locks invoice and reads its credited amount
+PASS Existing credited amount is validated as finite and within net amount
+PASS Remaining creditable balance is calculated from net less prior returns
+PASS New return cannot exceed remaining creditable balance
+PASS Over-credit error explains the remaining balance
+PASS Invoice credit update has a database-side net amount guard
+PASS Return validation remains inside the invoice-locked transaction
+PASS Return posting still updates stock and journal in the same transaction
+STEP91 purchase return credit ceiling: 8/8 checks passed
+=== build readiness ===
+BUILD BLOCKED: required local dependencies are missing:
+ - TypeScript compiler
+ - Next.js CLI
+Run: npm ci --no-audit --no-fund
+BUILD_CHECK_EXIT:2

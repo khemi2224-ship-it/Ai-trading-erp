@@ -1,0 +1,20 @@
+AI TRADING ERP — STEP3213–3222 updated package verification
+Date: 14 December 2026
+
+Included the current Owner Preview Windows bootstrap and launcher scripts:
+- source/step151work/owner-preview-tools/START-OWNER-PREVIEW-WINDOWS.ps1
+- source/step151work/owner-preview-tools/RUN-OWNER-PREVIEW-WINDOWS.ps1
+- source/step151work/owner-preview-tools/README-OWNER-PREVIEW-WINDOWS.txt
+
+Executed validations:
+- STEP3213–3222 focused DB preflight regression: 11/11 PASS
+- STEP3203–3212 release-gate regression: 5/5 PASS
+- STEP3163–3172 current-state validation: 9/9 PASS
+
+Limitations (not represented as completed):
+- Production build remains blocked because local Next.js and TypeScript dependencies are absent and npm registry access failed with EAI_AGAIN.
+- PowerShell scripts were not executed here because PowerShell is unavailable in this environment.
+- No PostgreSQL server or database credentials were available; no real database connection or migration was performed.
+- Browser launch, end-to-end transactions, reports, printing/PDF, mobile UAT and backup/restore remain unverified.
+
+Phase 1 Owner Preview remains NOT COMPLETE and is not approved for live business use.

@@ -1,0 +1,25 @@
+
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const cp = require('node:child_process');
+const root = path.resolve(__dirname, '..');
+const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
+const checks = [];
+const check = (name, ok, detail = '') => checks.push({ name, ok: !!ok, detail });
+check('Node.js major version is supported (>=20)', Number(process.versions.node.split('.')[0]) >= 20, process.version);
+check('package and lockfile names match', pkg.name === lock.name);
+check('package and lockfile versions match', pkg.version === lock.version);
+check('lockfile v3', lock.lockfileVersion === 3);
+check('Next.js exact locked package entry exists', Boolean(lock.packages?.['node_modules/next']?.version));
+check('TypeScript exact locked package entry exists', Boolean(lock.packages?.['node_modules/typescript']?.version));
+const nextCli = path.join(root, 'node_modules/next/dist/bin/next');
+const tscCli = path.join(root, 'node_modules/typescript/bin/tsc');
+check('Next.js CLI file exists (not just folder)', fs.existsSync(nextCli));
+check('TypeScript compiler file exists (not just folder)', fs.existsSync(tscCli));
+check('build runner uses executable-file checks', fs.readFileSync(path.join(__dirname, 'check-build-step80.cjs'), 'utf8').includes('next',));
+check('STEP79 validator uses executable-file checks', fs.readFileSync(path.join(__dirname, 'validate-step79.cjs'), 'utf8').includes('dist/bin/next') && fs.readFileSync(path.join(__dirname, 'validate-step79.cjs'), 'utf8').includes('bin/tsc'));
+for (const c of checks) console.log(`${c.ok ? 'PASS' : 'BLOCKED'}: ${c.name}${c.detail ? ` — ${c.detail}` : ''}`);
+console.log(`STEP82: ${checks.filter(c => c.ok).length}/${checks.length} checks passed; ${checks.filter(c => !c.ok).length} blocked.`);
+if (checks.some(c => !c.ok)) process.exitCode = 2;

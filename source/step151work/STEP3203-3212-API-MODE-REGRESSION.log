@@ -1,0 +1,53 @@
+PASS activity-history/route.ts: every exported handler is wrapped
+PASS activity-history/summary/route.ts: every exported handler is wrapped
+PASS advance-adjustments/route.ts: every exported handler is wrapped
+PASS ageing/route.ts: every exported handler is wrapped
+PASS audit-exceptions/reviews/route.ts: every exported handler is wrapped
+PASS balance-sheet/route.ts: every exported handler is wrapped
+PASS bank-reconciliation/[id]/reopen/route.ts: every exported handler is wrapped
+PASS bank-reconciliation/route.ts: every exported handler is wrapped
+PASS cash-adjustments/route.ts: every exported handler is wrapped
+PASS cash-bank/reconciliation/route.ts: every exported handler is wrapped
+PASS cash-bank/route.ts: every exported handler is wrapped
+PASS cash-book/route.ts: every exported handler is wrapped
+PASS cheques/route.ts: every exported handler is wrapped
+PASS customer-receipts/[id]/reverse/route.ts: every exported handler is wrapped
+PASS customer-receipts/route.ts: every exported handler is wrapped
+PASS customers/route.ts: every exported handler is wrapped
+PASS daily-cash-closing/route.ts: every exported handler is wrapped
+PASS damage-stock/reconciliation/route.ts: every exported handler is wrapped
+PASS damage-stock/route.ts: every exported handler is wrapped
+PASS expenses/route.ts: every exported handler is wrapped
+PASS general-ledger/route.ts: every exported handler is wrapped
+PASS inventory/accounting-reconciliation/route.ts: every exported handler is wrapped
+PASS inventory/ledger-audit/route.ts: every exported handler is wrapped
+PASS inventory/opening-stock-audit/route.ts: every exported handler is wrapped
+PASS inventory/reconciliation/route.ts: every exported handler is wrapped
+PASS inventory/route.ts: every exported handler is wrapped
+PASS journal-vouchers/route.ts: every exported handler is wrapped
+PASS party-ledger/reconciliation/route.ts: every exported handler is wrapped
+PASS purchase-returns/route.ts: every exported handler is wrapped
+PASS purchases/route.ts: every exported handler is wrapped
+PASS reports/ageing/route.ts: every exported handler is wrapped
+PASS reports/dsr/route.ts: every exported handler is wrapped
+PASS reports/profit-loss/route.ts: every exported handler is wrapped
+PASS sales/route.ts: every exported handler is wrapped
+PASS sales-returns/route.ts: every exported handler is wrapped
+PASS salesman-settlements/route.ts: every exported handler is wrapped
+PASS settings/company/route.ts: every exported handler is wrapped
+PASS staff/route.ts: every exported handler is wrapped
+PASS stock-operations/route.ts: every exported handler is wrapped
+PASS trial-balance/route.ts: every exported handler is wrapped
+PASS users/route.ts: every exported handler is wrapped
+PASS vehicles/route.ts: every exported handler is wrapped
+PASS vendor-payments/[id]/reverse/route.ts: every exported handler is wrapped
+PASS vendor-payments/route.ts: every exported handler is wrapped
+PASS vendors/route.ts: every exported handler is wrapped
+PASS public login and logout remain excluded
+PASS mode control endpoint requires server-side Super Admin
+PASS mode control endpoint only accepts LIVE or TEST
+PASS mode control endpoint sets signed mode cookie through helper
+PASS authentication and permission lookups remain on LIVE database
+PASS exactly 45 private route files integrated
+PASS all 78 currently exported private handlers integrated
+RESULT 52/52 PASS; routeFiles=48; privateFiles=45; wrappedHandlers=78

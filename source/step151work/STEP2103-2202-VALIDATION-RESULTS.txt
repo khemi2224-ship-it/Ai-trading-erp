@@ -1,0 +1,14 @@
+STEP2103-2202 VALIDATION RESULTS
+
+PASS: npm run check:production-setup (preflight only)
+PASS: npm run validate:consolidated — 1000/1000 source audit checks; 8/8 scripted regression checks
+PASS: JavaScript syntax — 116/116
+PASS: JSON syntax — 5/5
+PASS: SQL migration inventory — 23 files; latest 052_auth_session_hardening.sql
+PASS: .env.example and README present
+FAIL/BLOCKED: npm ci — npm error Exit handler never called!
+BLOCKED: npm run check:build — missing Next.js CLI and TypeScript compiler
+BLOCKED: PostgreSQL — psql, pg_isready, Docker unavailable; no test DB
+BLOCKED: DB migrations/integration, ledger reconciliation, FIFO, ageing, DSR runtime, backup/restore, browser tests, production startup
+
+No live DB was accessed or modified. Do not use for live business data until all blocked gates pass.

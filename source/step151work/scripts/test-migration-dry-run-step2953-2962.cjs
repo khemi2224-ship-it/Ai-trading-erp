@@ -1,0 +1,20 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
+const path = require('node:path');
+const runner = path.join(__dirname, 'migrate.cjs');
+let assertions = 0;
+function check(fn, label) { fn(); assertions++; console.log(`PASS ${label}`); }
+const dry = spawnSync(process.execPath, [runner, '--check-only'], { encoding: 'utf8', env: { PATH: process.env.PATH, HOME: process.env.HOME } });
+check(() => assert.equal(dry.status, 0, dry.stderr), 'migration dry-run succeeds without DATABASE_URL');
+check(() => assert.match(dry.stdout, /Migration preflight passed\. \d+ file\(s\) checked; no database connection was opened\./), 'dry-run explicitly confirms no database connection');
+check(() => assert.match(dry.stdout, /^CHECK \d+_[a-z0-9_-]+\.sql [a-f0-9]{64}$/m), 'dry-run prints deterministic SHA-256 checksums');
+check(() => assert.ok((dry.stdout.match(/^CHECK /gm) || []).length >= 20), 'dry-run checks the complete migration inventory');
+check(() => assert.doesNotMatch(dry.stdout, /APPLIED |SKIP /), 'dry-run does not claim migrations were applied');
+check(() => assert.doesNotMatch(dry.stdout, /connected|database changed/i), 'dry-run makes no database-change claim');
+const bad = spawnSync(process.execPath, [runner, '--unknown-option'], { encoding: 'utf8' });
+check(() => assert.notEqual(bad.status, 0), 'unknown migration option exits non-zero');
+check(() => assert.match(bad.stderr, /Unknown migration option/), 'unknown option failure explains supported command');
+check(() => assert.match(bad.stderr, /Supported: --check-only/), 'error lists the supported dry-run option');
+check(() => assert.ok(dry.stdout.indexOf('CHECK ') >= 0 && dry.stdout.indexOf('Migration preflight passed') > dry.stdout.indexOf('CHECK ')), 'summary appears only after every migration is checked');
+console.log(`STEP2953-2962 migration dry-run: ${assertions}/${assertions} assertions passed.`);

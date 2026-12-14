@@ -1,0 +1,17 @@
+AI TRADING ERP — STEP 2933–2942 VALIDATION LOG
+
+PASS: npm run validate:step2933-2942
+PASS: backup/restore safety regression — 18/18 assertions
+PASS: unsafe backup object key rejected before psql/AWS access
+PASS: invalid S3 bucket rejected before psql/AWS access
+PASS: backup job rejects invalid bucket before backup tools
+PASS: npm run validate:consolidated (exit 0)
+PASS: consolidated static audit — 1,000/1,000
+PASS: consolidated scripted regression — 8/8
+PASS: backup-db.sh and restore-verify.sh Bash syntax checks
+
+LIMITATIONS:
+- No real PostgreSQL connection or restore rehearsal.
+- No real AWS S3 access or object upload/download.
+- No production build or browser acceptance.
+- Production data untouched.

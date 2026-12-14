@@ -1,0 +1,31 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
+const env = read('.env.example');
+const readme = read('README.md');
+const guide = read('FINAL-RUN-SETUP-GUIDE-UR-EN.md');
+const admin = read('manuals/AI-TRADING-ADMIN-MANUAL-EN-UR.md');
+const db = read('src/lib/db.ts');
+const pkg = JSON.parse(read('package.json'));
+const migrationFiles = fs.readdirSync(path.join(root, 'migrations')).filter((name) => /^\d+.*\.sql$/.test(name));
+const checks = [];
+function check(label, ok) { checks.push({ label, ok }); console.log(`${ok ? 'PASS' : 'FAIL'} ${label}`); }
+function value(key) { const line = env.split(/\r?\n/).find((x) => x.startsWith(`${key}=`)); return line ? line.slice(key.length + 1).trim() : ''; }
+const live = value('DATABASE_URL');
+const test = value('TEST_DATABASE_URL');
+check('Environment template defines a non-production development DATABASE_URL', live.includes('ai_trading_erp_dev'));
+check('Environment template defines a separate TEST_DATABASE_URL', test.includes('ai_trading_erp_test'));
+check('Development and Test database examples have distinct database names', live !== '' && test !== '' && live !== test && live.split('/').pop() !== test.split('/').pop());
+check('Database mode implementation fails closed when either URL is missing', db.includes('if (!liveUrl || !testUrl)') && db.includes('TEST mode is disabled'));
+check('Database mode implementation rejects identical database identities', db.includes('normalizedConnectionIdentity(liveUrl) === normalizedConnectionIdentity(testUrl)'));
+check('README explains separate development and Test databases', readme.includes('disposable development database') && readme.includes('TEST_DATABASE_URL'));
+check('Windows run guide explains separate development and Test databases', guide.includes('TEST_DATABASE_URL') && guide.includes('never the company live database'));
+check('Bilingual admin manual documents the Test database isolation rule', admin.includes('TEST_DATABASE_URL') && admin.includes('Test Mode ke liye'));
+check('Validation command is registered in package scripts', pkg.scripts?.['validate:database-environment-docs:step3193-3202'] === 'node scripts/validate-database-environment-docs-step3193-3202.cjs');
+check('No real credentials are present in the template', !/(postgres(?:ql)?:\/\/[^:]+:(?!CHANGE_ME)[^@]+@|AUTH_SECRET=(?!REPLACE_).+|ADMIN_PASSWORD=(?!REPLACE_).+)/i.test(env));
+check('README migration inventory matches actual SQL files', readme.includes(`${migrationFiles.length} numbered SQL migrations`) && migrationFiles.length === 24);
+const failed = checks.filter((x) => !x.ok).length;
+console.log(`\nSTEP3193-3202: ${checks.length - failed}/${checks.length} PASS`);
+if (failed) process.exit(1);

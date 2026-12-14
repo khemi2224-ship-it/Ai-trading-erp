@@ -1,0 +1,9 @@
+Node.js v22.16.0; npm 10.9.2
+npm ping: BLOCKED, EAI_AGAIN resolving registry.npmjs.org
+npm cache verify: 0 content entries
+npm ci --offline: BLOCKED, ENOTCACHED for zod-3.25.76.tgz
+npm ci online: timed out; npm debug log shows repeated EAI_AGAIN package tarball fetch failures
+npm run check:production-setup -- --check-only: PASS (preflight only)
+npm run check:build: BLOCKED (local Next.js CLI and TypeScript compiler missing)
+.env: missing; no credentials generated
+PostgreSQL/Docker tools: unavailable

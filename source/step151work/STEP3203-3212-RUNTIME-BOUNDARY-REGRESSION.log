@@ -1,0 +1,14 @@
+PASS All 45 business API routes enter signed request database context — 45 routes; 0 missing wrappers
+PASS PostgreSQL Pool construction remains centralized — src/lib/db.ts
+PASS Server-rendered dashboard queries use signed request database context — dashboard mode context
+PASS ERP layout branding query uses the same signed request database context — layout branding mode context
+PASS All non-API app DB entrypoints are explicitly mode-scoped — src/app/(erp)/dashboard/page.tsx, src/app/(erp)/layout.tsx
+PASS Business services receive the caller-scoped Pool instead of constructing their own — src/services/advanceAdjustment.service.ts, src/services/customerReceipt.service.ts, src/services/paymentReversal.service.ts, src/services/reports.service.ts, src/services/salesmanSettlement.service.ts, src/services/vendorPayment.service.ts
+PASS Login throttling remains on LIVE auth/control-plane database
+PASS Unscoped/background database access defaults to LIVE
+PASS Mode indicator is always rendered, including initial loading and API failure
+PASS Unknown mode cannot offer a database switch action
+PASS Status fetch is uncached and validates server mode enum
+PASS No unreviewed server-action entrypoints exist — none
+
+RESULT 12/12 PASS

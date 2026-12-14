@@ -1,0 +1,8 @@
+STEP3303-3312: Owner Preview network recovery / bounded install
+PASS 10/10 new source-level regression checks.
+PASS prior focused suites: 59/59 (STEP3213-3222 through STEP3293-3302).
+PASS combined focused source-level checks: 69/69.
+PASS package.json JSON parse.
+BLOCKED: npm offline install (ENOTCACHED; npm cache has 0 content entries).
+NOT VERIFIED: Windows PowerShell, online dependency installation, production build, PostgreSQL, migrations, browser login, owner review, business UAT, PDF/printing, mobile UAT, backup/restore.
+Phase 1: IN PROGRESS. Phase 2: NOT STARTED.

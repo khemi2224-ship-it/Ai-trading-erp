@@ -1,0 +1,112 @@
+STEP3243-3252 consolidated validation
+UTC 2026-12-13 22:10:43
+\n### npm run validate:step3243-3252
+
+> ai-trading-erp@1.0.0 validate:step3243-3252
+> npm run test:owner-preview-test-default:step3243-3252
+
+
+> ai-trading-erp@1.0.0 test:owner-preview-test-default:step3243-3252
+> node scripts/test-owner-preview-test-default-step3243-3252.cjs
+
+PASS preview mode defaults to TEST when no mode cookie exists
+PASS preview TEST default rechecks separate TEST database isolation
+PASS preview mode cannot set LIVE cookie server-side
+PASS mode status response identifies Owner Preview lock
+PASS HTTP mode API rejects LIVE switch in preview
+PASS UI displays persistent preview lock in TEST label
+PASS UI hides Live Mode control during Owner Preview
+PASS launcher forces Owner Preview mode for child app process
+PASS launcher restores caller preview environment after exit
+PASS launcher does not require OWNER_PREVIEW_MODE in .env
+STEP3243-3252 Owner Preview TEST-default safety tests: 10/10 PASS
+\n### npm run validate:step3233-3242
+
+> ai-trading-erp@1.0.0 validate:step3233-3242
+> npm run test:owner-preview-production-launcher:step3233-3242
+
+
+> ai-trading-erp@1.0.0 test:owner-preview-production-launcher:step3233-3242
+> node scripts/test-owner-preview-production-launcher-step3233-3242.cjs
+
+PASS production launcher refuses to run without project .env
+PASS production launcher loads all required credentials from project .env
+PASS production launcher enforces minimum secret and admin password lengths
+PASS production launcher rechecks both PostgreSQL targets before serving
+PASS production launcher requires a completed Next.js production build
+PASS production launcher starts Next.js production server and never dev server
+PASS launcher restores inherited process environment after server exits
+PASS bootstrap creates production build before migration and documents TEST-only review
+STEP3233-3242 production launcher contract tests: 8/8 PASS
+\n### npm run validate:step3213-3222
+
+> ai-trading-erp@1.0.0 validate:step3213-3222
+> npm run test:owner-preview-db:step3213-3222
+
+
+> ai-trading-erp@1.0.0 test:owner-preview-db:step3213-3222
+> node scripts/test-owner-preview-db-preflight-step3213-3222.cjs
+
+PASS parses PostgreSQL URL and default port
+PASS normalizes host case and explicit default port
+PASS rejects missing and malformed URLs
+PASS rejects non-PostgreSQL protocols and missing database names
+PASS requires clearly named disposable development and TEST databases
+PASS rejects production/live database names
+PASS preflight performs read-only SELECT and does not run migrations
+PASS base schema initializer is non-destructive and transactional for empty databases
+PASS package scripts expose preflight and test commands
+PASS Windows bootstrap checks both DBs before build and migrates the configured disposable databases
+PASS Windows preview launcher loads project credentials and restores the caller environment
+STEP3213-3222 Owner Preview DB preflight tests: 11/11 PASS
+\n### npm run validate:step3203-3212
+
+> ai-trading-erp@1.0.0 validate:step3203-3212
+> npm run test:release-gate-audit:step3203-3212
+
+
+> ai-trading-erp@1.0.0 test:release-gate-audit:step3203-3212
+> node scripts/test-release-gates-audit-step3203-3212.cjs
+
+PASS release-gate audit recognizes implemented signed Test Mode
+PASS release-gate audit verifies isolated database and wrapped business routes
+PASS release-gate audit retains missing build dependencies as a blocker
+PASS audit does not falsely fail the implemented Test Mode checks
+PASS audit output explicitly reports a build blocker and exits non-zero
+STEP3203-3212 release-gate audit regression: 5/5 PASS
+\n### npm run validate:step3163-3172
+
+> ai-trading-erp@1.0.0 validate:step3163-3172
+> node scripts/validate-step3163-3172.cjs && node scripts/test-layout-branding-database-mode-step3163-3172.cjs
+
+PASS ERP layout mounts the database mode control for Super Admin
+PASS LIVE label identifies real business data
+PASS TEST label identifies dummy data
+PASS Unknown mode is visibly fail-closed
+PASS TEST switch is disabled until isolated TEST database is confirmed
+PASS ERP branding is loaded only after signed request mode resolution
+PASS Branding uses centralized database proxy
+PASS Unscoped DB access defaults to LIVE
+PASS TEST database must be distinct from LIVE database
+STEP3163-3172 current-state validation: 9/9 passed.
+PASS ERP layout resolves signed mode before loading company branding
+PASS Company branding query executes inside selected AsyncLocalStorage database mode
+PASS Branding continues to use the centralized mode-aware database proxy
+PASS Mode resolution remains server-side and validates the signed Super Admin selector
+PASS Unscoped database access still defaults to LIVE
+PASS TEST mode still requires distinct configured PostgreSQL database
+
+RESULT 6/6 PASS
+\n### node scripts/audit-release-gates-step3033-3042.cjs (expected nonzero while build blocked)
+PASS API route authentication coverage: 48 route files scanned; auth login/logout are the only expected public routes.
+PASS Session cookie uses HttpOnly and SameSite protections: Session cookie configuration inspected in src/lib/auth.ts.
+PASS Production session cookie requires HTTPS: Secure cookie flag is tied to production environment.
+PASS JWT issuer, audience, expiry and algorithm are constrained: JWT creation and verification constraints inspected.
+PASS Login endpoint has database-backed brute-force throttling: Checks login route integration, hashed-key rate-limit service and migration 053.
+PASS Owner Preview/Test Mode is implemented in runtime source: Signed server-side mode selector, Super Admin UI indicator, and explicit TEST label are present.
+PASS Test Mode has isolated database boundary and protected selection: 45 private business routes checked; each must use the signed request-mode wrapper and the TEST database must differ from LIVE.
+PASS Printable Super Admin and employee user manuals exist: Bilingual standalone Markdown manuals are present under manuals/; print from a Markdown viewer or browser to PDF.
+PASS Middleware sets baseline browser security headers: X-Frame-Options, nosniff and Referrer-Policy are present.
+BLOCKER Build dependencies are installed locally: Next.js and TypeScript binaries are absent; no production build can run.
+Release gate source audit: 9/10 passed; 1 blockers; 0 review items.
+EXPECTED BLOCKED EXIT: release audit reports missing local build dependencies.

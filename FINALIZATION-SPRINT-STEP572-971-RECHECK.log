@@ -1,0 +1,450 @@
+
+> ai-trading-erp@1.0.0 validate:step572-971
+> node scripts/validate-step572-971.cjs && npm run test:erp-quality:step572-971
+
+PASS required artifact src/lib/csv.ts
+PASS required artifact src/app/api/activity-history/route.ts
+PASS required artifact src/components/ChequesManager.tsx
+PASS required artifact src/components/ReconciliationAuditDashboard.tsx
+PASS required artifact scripts/test-erp-quality-step572-971.cjs
+PASS required artifact STEP572-971-SECURITY-AND-DATA-QUALITY-AUDIT.md
+PASS required artifact STEP572-971-VALIDATION-OUTPUT.log
+PASS target test script registered
+PASS target validator registered
+PASS consolidated validation includes target
+STEP572-971 package validation: 10/10 passed.
+
+> ai-trading-erp@1.0.0 test:erp-quality:step572-971
+> node scripts/test-erp-quality-step572-971.cjs
+
+PASS STEP572 src/app/api/activity-history/route.ts: exports at least one HTTP method
+PASS STEP573 src/app/api/activity-history/route.ts: returns a structured HTTP response
+PASS STEP574 src/app/api/activity-history/route.ts: enforces an access or authentication boundary
+PASS STEP575 src/app/api/activity-history/route.ts: contains errors at the route boundary
+PASS STEP576 src/app/api/activity-history/summary/route.ts: exports at least one HTTP method
+PASS STEP577 src/app/api/activity-history/summary/route.ts: returns a structured HTTP response
+PASS STEP578 src/app/api/activity-history/summary/route.ts: enforces an access or authentication boundary
+PASS STEP579 src/app/api/activity-history/summary/route.ts: contains errors at the route boundary
+PASS STEP580 src/app/api/advance-adjustments/route.ts: exports at least one HTTP method
+PASS STEP581 src/app/api/advance-adjustments/route.ts: returns a structured HTTP response
+PASS STEP582 src/app/api/advance-adjustments/route.ts: enforces an access or authentication boundary
+PASS STEP583 src/app/api/advance-adjustments/route.ts: contains errors at the route boundary
+PASS STEP584 src/app/api/ageing/route.ts: exports at least one HTTP method
+PASS STEP585 src/app/api/ageing/route.ts: returns a structured HTTP response
+PASS STEP586 src/app/api/ageing/route.ts: enforces an access or authentication boundary
+PASS STEP587 src/app/api/ageing/route.ts: contains errors at the route boundary
+PASS STEP588 src/app/api/audit-exceptions/reviews/route.ts: exports at least one HTTP method
+PASS STEP589 src/app/api/audit-exceptions/reviews/route.ts: returns a structured HTTP response
+PASS STEP590 src/app/api/audit-exceptions/reviews/route.ts: enforces an access or authentication boundary
+PASS STEP591 src/app/api/audit-exceptions/reviews/route.ts: contains errors at the route boundary
+PASS STEP592 src/app/api/auth/login/route.ts: exports at least one HTTP method
+PASS STEP593 src/app/api/auth/login/route.ts: returns a structured HTTP response
+PASS STEP594 src/app/api/auth/login/route.ts: enforces an access or authentication boundary
+PASS STEP595 src/app/api/auth/login/route.ts: contains errors at the route boundary
+PASS STEP596 src/app/api/auth/logout/route.ts: exports at least one HTTP method
+PASS STEP597 src/app/api/auth/logout/route.ts: returns a structured HTTP response
+PASS STEP598 src/app/api/auth/logout/route.ts: enforces an access or authentication boundary
+PASS STEP599 src/app/api/auth/logout/route.ts: contains errors at the route boundary
+PASS STEP600 src/app/api/balance-sheet/route.ts: exports at least one HTTP method
+PASS STEP601 src/app/api/balance-sheet/route.ts: returns a structured HTTP response
+PASS STEP602 src/app/api/balance-sheet/route.ts: enforces an access or authentication boundary
+PASS STEP603 src/app/api/balance-sheet/route.ts: contains errors at the route boundary
+PASS STEP604 src/app/api/bank-reconciliation/[id]/reopen/route.ts: exports at least one HTTP method
+PASS STEP605 src/app/api/bank-reconciliation/[id]/reopen/route.ts: returns a structured HTTP response
+PASS STEP606 src/app/api/bank-reconciliation/[id]/reopen/route.ts: enforces an access or authentication boundary
+PASS STEP607 src/app/api/bank-reconciliation/[id]/reopen/route.ts: contains errors at the route boundary
+PASS STEP608 src/app/api/bank-reconciliation/route.ts: exports at least one HTTP method
+PASS STEP609 src/app/api/bank-reconciliation/route.ts: returns a structured HTTP response
+PASS STEP610 src/app/api/bank-reconciliation/route.ts: enforces an access or authentication boundary
+PASS STEP611 src/app/api/bank-reconciliation/route.ts: contains errors at the route boundary
+PASS STEP612 src/app/api/cash-adjustments/route.ts: exports at least one HTTP method
+PASS STEP613 src/app/api/cash-adjustments/route.ts: returns a structured HTTP response
+PASS STEP614 src/app/api/cash-adjustments/route.ts: enforces an access or authentication boundary
+PASS STEP615 src/app/api/cash-adjustments/route.ts: contains errors at the route boundary
+PASS STEP616 src/app/api/cash-bank/reconciliation/route.ts: exports at least one HTTP method
+PASS STEP617 src/app/api/cash-bank/reconciliation/route.ts: returns a structured HTTP response
+PASS STEP618 src/app/api/cash-bank/reconciliation/route.ts: enforces an access or authentication boundary
+PASS STEP619 src/app/api/cash-bank/reconciliation/route.ts: contains errors at the route boundary
+PASS STEP620 src/app/api/cash-bank/route.ts: exports at least one HTTP method
+PASS STEP621 src/app/api/cash-bank/route.ts: returns a structured HTTP response
+PASS STEP622 src/app/api/cash-bank/route.ts: enforces an access or authentication boundary
+PASS STEP623 src/app/api/cash-bank/route.ts: contains errors at the route boundary
+PASS STEP624 src/app/api/cash-book/route.ts: exports at least one HTTP method
+PASS STEP625 src/app/api/cash-book/route.ts: returns a structured HTTP response
+PASS STEP626 src/app/api/cash-book/route.ts: enforces an access or authentication boundary
+PASS STEP627 src/app/api/cash-book/route.ts: contains errors at the route boundary
+PASS STEP628 src/app/api/cheques/route.ts: exports at least one HTTP method
+PASS STEP629 src/app/api/cheques/route.ts: returns a structured HTTP response
+PASS STEP630 src/app/api/cheques/route.ts: enforces an access or authentication boundary
+PASS STEP631 src/app/api/cheques/route.ts: contains errors at the route boundary
+PASS STEP632 src/app/api/customer-receipts/[id]/reverse/route.ts: exports at least one HTTP method
+PASS STEP633 src/app/api/customer-receipts/[id]/reverse/route.ts: returns a structured HTTP response
+PASS STEP634 src/app/api/customer-receipts/[id]/reverse/route.ts: enforces an access or authentication boundary
+PASS STEP635 src/app/api/customer-receipts/[id]/reverse/route.ts: contains errors at the route boundary
+PASS STEP636 src/app/api/customer-receipts/route.ts: exports at least one HTTP method
+PASS STEP637 src/app/api/customer-receipts/route.ts: returns a structured HTTP response
+PASS STEP638 src/app/api/customer-receipts/route.ts: enforces an access or authentication boundary
+PASS STEP639 src/app/api/customer-receipts/route.ts: contains errors at the route boundary
+PASS STEP640 src/app/api/customers/route.ts: exports at least one HTTP method
+PASS STEP641 src/app/api/customers/route.ts: returns a structured HTTP response
+PASS STEP642 src/app/api/customers/route.ts: enforces an access or authentication boundary
+PASS STEP643 src/app/api/customers/route.ts: contains errors at the route boundary
+PASS STEP644 src/app/api/daily-cash-closing/route.ts: exports at least one HTTP method
+PASS STEP645 src/app/api/daily-cash-closing/route.ts: returns a structured HTTP response
+PASS STEP646 src/app/api/daily-cash-closing/route.ts: enforces an access or authentication boundary
+PASS STEP647 src/app/api/daily-cash-closing/route.ts: contains errors at the route boundary
+PASS STEP648 src/app/api/damage-stock/reconciliation/route.ts: exports at least one HTTP method
+PASS STEP649 src/app/api/damage-stock/reconciliation/route.ts: returns a structured HTTP response
+PASS STEP650 src/app/api/damage-stock/reconciliation/route.ts: enforces an access or authentication boundary
+PASS STEP651 src/app/api/damage-stock/reconciliation/route.ts: contains errors at the route boundary
+PASS STEP652 src/app/api/damage-stock/route.ts: exports at least one HTTP method
+PASS STEP653 src/app/api/damage-stock/route.ts: returns a structured HTTP response
+PASS STEP654 src/app/api/damage-stock/route.ts: enforces an access or authentication boundary
+PASS STEP655 src/app/api/damage-stock/route.ts: contains errors at the route boundary
+PASS STEP656 src/app/api/expenses/route.ts: exports at least one HTTP method
+PASS STEP657 src/app/api/expenses/route.ts: returns a structured HTTP response
+PASS STEP658 src/app/api/expenses/route.ts: enforces an access or authentication boundary
+PASS STEP659 src/app/api/expenses/route.ts: contains errors at the route boundary
+PASS STEP660 src/app/api/general-ledger/route.ts: exports at least one HTTP method
+PASS STEP661 src/app/api/general-ledger/route.ts: returns a structured HTTP response
+PASS STEP662 src/app/api/general-ledger/route.ts: enforces an access or authentication boundary
+PASS STEP663 src/app/api/general-ledger/route.ts: contains errors at the route boundary
+PASS STEP664 src/app/api/inventory/accounting-reconciliation/route.ts: exports at least one HTTP method
+PASS STEP665 src/app/api/inventory/accounting-reconciliation/route.ts: returns a structured HTTP response
+PASS STEP666 src/app/api/inventory/accounting-reconciliation/route.ts: enforces an access or authentication boundary
+PASS STEP667 src/app/api/inventory/accounting-reconciliation/route.ts: contains errors at the route boundary
+PASS STEP668 src/app/api/inventory/ledger-audit/route.ts: exports at least one HTTP method
+PASS STEP669 src/app/api/inventory/ledger-audit/route.ts: returns a structured HTTP response
+PASS STEP670 src/app/api/inventory/ledger-audit/route.ts: enforces an access or authentication boundary
+PASS STEP671 src/app/api/inventory/ledger-audit/route.ts: contains errors at the route boundary
+PASS STEP672 src/app/api/inventory/opening-stock-audit/route.ts: exports at least one HTTP method
+PASS STEP673 src/app/api/inventory/opening-stock-audit/route.ts: returns a structured HTTP response
+PASS STEP674 src/app/api/inventory/opening-stock-audit/route.ts: enforces an access or authentication boundary
+PASS STEP675 src/app/api/inventory/opening-stock-audit/route.ts: contains errors at the route boundary
+PASS STEP676 src/app/api/inventory/reconciliation/route.ts: exports at least one HTTP method
+PASS STEP677 src/app/api/inventory/reconciliation/route.ts: returns a structured HTTP response
+PASS STEP678 src/app/api/inventory/reconciliation/route.ts: enforces an access or authentication boundary
+PASS STEP679 src/app/api/inventory/reconciliation/route.ts: contains errors at the route boundary
+PASS STEP680 src/app/api/inventory/route.ts: exports at least one HTTP method
+PASS STEP681 src/app/api/inventory/route.ts: returns a structured HTTP response
+PASS STEP682 src/app/api/inventory/route.ts: enforces an access or authentication boundary
+PASS STEP683 src/app/api/inventory/route.ts: contains errors at the route boundary
+PASS STEP684 src/app/api/journal-vouchers/route.ts: exports at least one HTTP method
+PASS STEP685 src/app/api/journal-vouchers/route.ts: returns a structured HTTP response
+PASS STEP686 src/app/api/journal-vouchers/route.ts: enforces an access or authentication boundary
+PASS STEP687 src/app/api/journal-vouchers/route.ts: contains errors at the route boundary
+PASS STEP688 src/app/api/party-ledger/reconciliation/route.ts: exports at least one HTTP method
+PASS STEP689 src/app/api/party-ledger/reconciliation/route.ts: returns a structured HTTP response
+PASS STEP690 src/app/api/party-ledger/reconciliation/route.ts: enforces an access or authentication boundary
+PASS STEP691 src/app/api/party-ledger/reconciliation/route.ts: contains errors at the route boundary
+PASS STEP692 src/app/api/purchase-returns/route.ts: exports at least one HTTP method
+PASS STEP693 src/app/api/purchase-returns/route.ts: returns a structured HTTP response
+PASS STEP694 src/app/api/purchase-returns/route.ts: enforces an access or authentication boundary
+PASS STEP695 src/app/api/purchase-returns/route.ts: contains errors at the route boundary
+PASS STEP696 src/app/api/purchases/route.ts: exports at least one HTTP method
+PASS STEP697 src/app/api/purchases/route.ts: returns a structured HTTP response
+PASS STEP698 src/app/api/purchases/route.ts: enforces an access or authentication boundary
+PASS STEP699 src/app/api/purchases/route.ts: contains errors at the route boundary
+PASS STEP700 src/app/api/reports/ageing/route.ts: exports at least one HTTP method
+PASS STEP701 src/app/api/reports/ageing/route.ts: returns a structured HTTP response
+PASS STEP702 src/app/api/reports/ageing/route.ts: enforces an access or authentication boundary
+PASS STEP703 src/app/api/reports/ageing/route.ts: contains errors at the route boundary
+PASS STEP704 src/app/api/reports/dsr/route.ts: exports at least one HTTP method
+PASS STEP705 src/app/api/reports/dsr/route.ts: returns a structured HTTP response
+PASS STEP706 src/app/api/reports/dsr/route.ts: enforces an access or authentication boundary
+PASS STEP707 src/app/api/reports/dsr/route.ts: contains errors at the route boundary
+PASS STEP708 src/app/api/reports/profit-loss/route.ts: exports at least one HTTP method
+PASS STEP709 src/app/api/reports/profit-loss/route.ts: returns a structured HTTP response
+PASS STEP710 src/app/api/reports/profit-loss/route.ts: enforces an access or authentication boundary
+PASS STEP711 src/app/api/reports/profit-loss/route.ts: contains errors at the route boundary
+PASS STEP712 src/app/api/sales-returns/route.ts: exports at least one HTTP method
+PASS STEP713 src/app/api/sales-returns/route.ts: returns a structured HTTP response
+PASS STEP714 src/app/api/sales-returns/route.ts: enforces an access or authentication boundary
+PASS STEP715 src/app/api/sales-returns/route.ts: contains errors at the route boundary
+PASS STEP716 src/app/api/sales/route.ts: exports at least one HTTP method
+PASS STEP717 src/app/api/sales/route.ts: returns a structured HTTP response
+PASS STEP718 src/app/api/sales/route.ts: enforces an access or authentication boundary
+PASS STEP719 src/app/api/sales/route.ts: contains errors at the route boundary
+PASS STEP720 src/app/api/salesman-settlements/route.ts: exports at least one HTTP method
+PASS STEP721 src/app/api/salesman-settlements/route.ts: returns a structured HTTP response
+PASS STEP722 src/app/api/salesman-settlements/route.ts: enforces an access or authentication boundary
+PASS STEP723 src/app/api/salesman-settlements/route.ts: contains errors at the route boundary
+PASS STEP724 src/app/api/settings/company/route.ts: exports at least one HTTP method
+PASS STEP725 src/app/api/settings/company/route.ts: returns a structured HTTP response
+PASS STEP726 src/app/api/settings/company/route.ts: enforces an access or authentication boundary
+PASS STEP727 src/app/api/settings/company/route.ts: contains errors at the route boundary
+PASS STEP728 src/app/api/settings/database-mode/route.ts: exports at least one HTTP method
+PASS STEP729 src/app/api/settings/database-mode/route.ts: returns a structured HTTP response
+PASS STEP730 src/app/api/settings/database-mode/route.ts: enforces an access or authentication boundary
+PASS STEP731 src/app/api/settings/database-mode/route.ts: contains errors at the route boundary
+PASS STEP732 src/app/api/staff/route.ts: exports at least one HTTP method
+PASS STEP733 src/app/api/staff/route.ts: returns a structured HTTP response
+PASS STEP734 src/app/api/staff/route.ts: enforces an access or authentication boundary
+PASS STEP735 src/app/api/staff/route.ts: contains errors at the route boundary
+PASS STEP736 src/app/api/stock-operations/route.ts: exports at least one HTTP method
+PASS STEP737 src/app/api/stock-operations/route.ts: returns a structured HTTP response
+PASS STEP738 src/app/api/stock-operations/route.ts: enforces an access or authentication boundary
+PASS STEP739 src/app/api/stock-operations/route.ts: contains errors at the route boundary
+PASS STEP740 src/app/api/trial-balance/route.ts: exports at least one HTTP method
+PASS STEP741 src/app/api/trial-balance/route.ts: returns a structured HTTP response
+PASS STEP742 src/app/api/trial-balance/route.ts: enforces an access or authentication boundary
+PASS STEP743 src/app/api/trial-balance/route.ts: contains errors at the route boundary
+PASS STEP744 src/app/api/users/route.ts: exports at least one HTTP method
+PASS STEP745 src/app/api/users/route.ts: returns a structured HTTP response
+PASS STEP746 src/app/api/users/route.ts: enforces an access or authentication boundary
+PASS STEP747 src/app/api/users/route.ts: contains errors at the route boundary
+PASS STEP748 src/app/api/vehicles/route.ts: exports at least one HTTP method
+PASS STEP749 src/app/api/vehicles/route.ts: returns a structured HTTP response
+PASS STEP750 src/app/api/vehicles/route.ts: enforces an access or authentication boundary
+PASS STEP751 src/app/api/vehicles/route.ts: contains errors at the route boundary
+PASS STEP752 src/app/api/vendor-payments/[id]/reverse/route.ts: exports at least one HTTP method
+PASS STEP753 src/app/api/vendor-payments/[id]/reverse/route.ts: returns a structured HTTP response
+PASS STEP754 src/app/api/vendor-payments/[id]/reverse/route.ts: enforces an access or authentication boundary
+PASS STEP755 src/app/api/vendor-payments/[id]/reverse/route.ts: contains errors at the route boundary
+PASS STEP756 src/app/api/vendor-payments/route.ts: exports at least one HTTP method
+PASS STEP757 src/app/api/vendor-payments/route.ts: returns a structured HTTP response
+PASS STEP758 src/app/api/vendor-payments/route.ts: enforces an access or authentication boundary
+PASS STEP759 src/app/api/vendor-payments/route.ts: contains errors at the route boundary
+PASS STEP760 src/app/api/vendors/route.ts: exports at least one HTTP method
+PASS STEP761 src/app/api/vendors/route.ts: returns a structured HTTP response
+PASS STEP762 src/app/api/vendors/route.ts: enforces an access or authentication boundary
+PASS STEP763 src/app/api/vendors/route.ts: contains errors at the route boundary
+PASS STEP764 schema company_settings: table declaration exists
+PASS STEP765 schema company_settings: primary key is defined
+PASS STEP766 schema company_settings: at least one integrity constraint exists
+PASS STEP767 schema roles: table declaration exists
+PASS STEP768 schema roles: primary key is defined
+PASS STEP769 schema roles: at least one integrity constraint exists
+PASS STEP770 schema users: table declaration exists
+PASS STEP771 schema users: primary key is defined
+PASS STEP772 schema users: at least one integrity constraint exists
+PASS STEP773 schema user_permissions: table declaration exists
+PASS STEP774 schema user_permissions: primary key is defined
+PASS STEP775 schema user_permissions: at least one integrity constraint exists
+PASS STEP776 schema document_sequences: table declaration exists
+PASS STEP777 schema document_sequences: primary key is defined
+PASS STEP778 schema document_sequences: at least one integrity constraint exists
+PASS STEP779 schema chart_of_accounts: table declaration exists
+PASS STEP780 schema chart_of_accounts: primary key is defined
+PASS STEP781 schema chart_of_accounts: at least one integrity constraint exists
+PASS STEP782 schema journal_entries: table declaration exists
+PASS STEP783 schema journal_entries: primary key is defined
+PASS STEP784 schema journal_entries: at least one integrity constraint exists
+PASS STEP785 schema journal_lines: table declaration exists
+PASS STEP786 schema journal_lines: primary key is defined
+PASS STEP787 schema journal_lines: at least one integrity constraint exists
+PASS STEP788 schema cash_bank_accounts: table declaration exists
+PASS STEP789 schema cash_bank_accounts: primary key is defined
+PASS STEP790 schema cash_bank_accounts: at least one integrity constraint exists
+PASS STEP791 schema cash_bank_transactions: table declaration exists
+PASS STEP792 schema cash_bank_transactions: primary key is defined
+PASS STEP793 schema cash_bank_transactions: at least one integrity constraint exists
+PASS STEP794 schema daily_cash_closings: table declaration exists
+PASS STEP795 schema daily_cash_closings: primary key is defined
+PASS STEP796 schema daily_cash_closings: at least one integrity constraint exists
+PASS STEP797 schema customers: table declaration exists
+PASS STEP798 schema customers: primary key is defined
+PASS STEP799 schema customers: at least one integrity constraint exists
+PASS STEP800 schema vendors: table declaration exists
+PASS STEP801 schema vendors: primary key is defined
+PASS STEP802 schema vendors: at least one integrity constraint exists
+PASS STEP803 schema order_bookers: table declaration exists
+PASS STEP804 schema order_bookers: primary key is defined
+PASS STEP805 schema order_bookers: at least one integrity constraint exists
+PASS STEP806 schema salesmen: table declaration exists
+PASS STEP807 schema salesmen: primary key is defined
+PASS STEP808 schema salesmen: at least one integrity constraint exists
+PASS STEP809 schema vehicles: table declaration exists
+PASS STEP810 schema vehicles: primary key is defined
+PASS STEP811 schema vehicles: at least one integrity constraint exists
+PASS STEP812 schema categories: table declaration exists
+PASS STEP813 schema categories: primary key is defined
+PASS STEP814 schema categories: at least one integrity constraint exists
+PASS STEP815 schema units: table declaration exists
+PASS STEP816 schema units: primary key is defined
+PASS STEP817 schema units: at least one integrity constraint exists
+PASS STEP818 schema warehouses: table declaration exists
+PASS STEP819 schema warehouses: primary key is defined
+PASS STEP820 schema warehouses: at least one integrity constraint exists
+PASS STEP821 schema products: table declaration exists
+PASS STEP822 schema products: primary key is defined
+PASS STEP823 schema products: at least one integrity constraint exists
+PASS STEP824 schema warehouse_stock: table declaration exists
+PASS STEP825 schema warehouse_stock: primary key is defined
+PASS STEP826 schema warehouse_stock: at least one integrity constraint exists
+PASS STEP827 schema stock_ledger: table declaration exists
+PASS STEP828 schema stock_ledger: primary key is defined
+PASS STEP829 schema stock_ledger: at least one integrity constraint exists
+PASS STEP830 schema stock_transfers: table declaration exists
+PASS STEP831 schema stock_transfers: primary key is defined
+PASS STEP832 schema stock_transfers: at least one integrity constraint exists
+PASS STEP833 schema stock_transfer_items: table declaration exists
+PASS STEP834 schema stock_transfer_items: primary key is defined
+PASS STEP835 schema stock_transfer_items: at least one integrity constraint exists
+PASS STEP836 schema stock_adjustments: table declaration exists
+PASS STEP837 schema stock_adjustments: primary key is defined
+PASS STEP838 schema stock_adjustments: at least one integrity constraint exists
+PASS STEP839 schema sales_invoices: table declaration exists
+PASS STEP840 schema sales_invoices: primary key is defined
+PASS STEP841 schema sales_invoices: at least one integrity constraint exists
+PASS STEP842 schema sales_invoice_items: table declaration exists
+PASS STEP843 schema sales_invoice_items: primary key is defined
+PASS STEP844 schema sales_invoice_items: at least one integrity constraint exists
+PASS STEP845 schema sales_returns: table declaration exists
+PASS STEP846 schema sales_returns: primary key is defined
+PASS STEP847 schema sales_returns: at least one integrity constraint exists
+PASS STEP848 schema sales_return_items: table declaration exists
+PASS STEP849 schema sales_return_items: primary key is defined
+PASS STEP850 schema sales_return_items: at least one integrity constraint exists
+PASS STEP851 schema damage_stock_entries: table declaration exists
+PASS STEP852 schema damage_stock_entries: primary key is defined
+PASS STEP853 schema damage_stock_entries: at least one integrity constraint exists
+PASS STEP854 schema damage_stock_items: table declaration exists
+PASS STEP855 schema damage_stock_items: primary key is defined
+PASS STEP856 schema damage_stock_items: at least one integrity constraint exists
+PASS STEP857 schema purchase_invoices: table declaration exists
+PASS STEP858 schema purchase_invoices: primary key is defined
+PASS STEP859 schema purchase_invoices: at least one integrity constraint exists
+PASS STEP860 schema purchase_invoice_items: table declaration exists
+PASS STEP861 schema purchase_invoice_items: primary key is defined
+PASS STEP862 schema purchase_invoice_items: at least one integrity constraint exists
+PASS STEP863 schema purchase_returns: table declaration exists
+PASS STEP864 schema purchase_returns: primary key is defined
+PASS STEP865 schema purchase_returns: at least one integrity constraint exists
+PASS STEP866 schema purchase_return_items: table declaration exists
+PASS STEP867 schema purchase_return_items: primary key is defined
+PASS STEP868 schema purchase_return_items: at least one integrity constraint exists
+PASS STEP869 schema customer_receipts: table declaration exists
+PASS STEP870 schema customer_receipts: primary key is defined
+PASS STEP871 schema customer_receipts: at least one integrity constraint exists
+PASS STEP872 schema customer_payment_allocations: table declaration exists
+PASS STEP873 schema customer_payment_allocations: primary key is defined
+PASS STEP874 schema customer_payment_allocations: at least one integrity constraint exists
+PASS STEP875 schema vendor_payments: table declaration exists
+PASS STEP876 schema vendor_payments: primary key is defined
+PASS STEP877 schema vendor_payments: at least one integrity constraint exists
+PASS STEP878 schema vendor_payment_allocations: table declaration exists
+PASS STEP879 schema vendor_payment_allocations: primary key is defined
+PASS STEP880 schema vendor_payment_allocations: at least one integrity constraint exists
+PASS STEP881 schema salesman_settlements: table declaration exists
+PASS STEP882 schema salesman_settlements: primary key is defined
+PASS STEP883 schema salesman_settlements: at least one integrity constraint exists
+PASS STEP884 schema salesman_settlement_lines: table declaration exists
+PASS STEP885 schema salesman_settlement_lines: primary key is defined
+PASS STEP886 schema salesman_settlement_lines: at least one integrity constraint exists
+PASS STEP887 schema cheques: table declaration exists
+PASS STEP888 schema cheques: primary key is defined
+PASS STEP889 schema cheques: at least one integrity constraint exists
+PASS STEP890 schema cheque_journal_links: table declaration exists
+PASS STEP891 schema cheque_journal_links: primary key is defined
+PASS STEP892 schema cheque_journal_links: at least one integrity constraint exists
+PASS STEP893 schema expense_categories: table declaration exists
+PASS STEP894 schema expense_categories: primary key is defined
+PASS STEP895 schema expense_categories: at least one integrity constraint exists
+PASS STEP896 schema expenses: table declaration exists
+PASS STEP897 schema expenses: primary key is defined
+PASS STEP898 schema expenses: at least one integrity constraint exists
+PASS STEP899 schema attachments: table declaration exists
+PASS STEP900 schema attachments: primary key is defined
+PASS STEP901 schema attachments: at least one integrity constraint exists
+PASS STEP902 schema audit_logs: table declaration exists
+PASS STEP903 schema audit_logs: primary key is defined
+PASS STEP904 schema audit_logs: at least one integrity constraint exists
+PASS STEP905 schema backup_logs: table declaration exists
+PASS STEP906 schema backup_logs: primary key is defined
+PASS STEP907 schema backup_logs: at least one integrity constraint exists
+PASS STEP908 src/components/ActivityHistoryManager.tsx: component source is readable
+PASS STEP909 src/components/ActivityHistoryManager.tsx: exports a React component
+PASS STEP910 src/components/AdvanceAdjustmentsManager.tsx: component source is readable
+PASS STEP911 src/components/AdvanceAdjustmentsManager.tsx: exports a React component
+PASS STEP912 src/components/AgeingManager.tsx: component source is readable
+PASS STEP913 src/components/AgeingManager.tsx: exports a React component
+PASS STEP914 src/components/AuditExceptionReviewsManager.tsx: component source is readable
+PASS STEP915 src/components/AuditExceptionReviewsManager.tsx: exports a React component
+PASS STEP916 src/components/BalanceSheetManager.tsx: component source is readable
+PASS STEP917 src/components/BalanceSheetManager.tsx: exports a React component
+PASS STEP918 src/components/BankReconciliationManager.tsx: component source is readable
+PASS STEP919 src/components/BankReconciliationManager.tsx: exports a React component
+PASS STEP920 src/components/CashAdjustmentsManager.tsx: component source is readable
+PASS STEP921 src/components/CashAdjustmentsManager.tsx: exports a React component
+PASS STEP922 src/components/CashBankManager.tsx: component source is readable
+PASS STEP923 src/components/CashBankManager.tsx: exports a React component
+PASS STEP924 src/components/CashBookManager.tsx: component source is readable
+PASS STEP925 src/components/CashBookManager.tsx: exports a React component
+PASS STEP926 src/components/ChequesManager.tsx: component source is readable
+PASS STEP927 src/components/ChequesManager.tsx: exports a React component
+PASS STEP928 src/components/CompanySettingsManager.tsx: component source is readable
+PASS STEP929 src/components/CompanySettingsManager.tsx: exports a React component
+PASS STEP930 src/components/CustomerReceiptsManager.tsx: component source is readable
+PASS STEP931 src/components/CustomerReceiptsManager.tsx: exports a React component
+PASS STEP932 src/components/CustomersManager.tsx: component source is readable
+PASS STEP933 src/components/CustomersManager.tsx: exports a React component
+PASS STEP934 src/components/DailyCashClosingManager.tsx: component source is readable
+PASS STEP935 src/components/DailyCashClosingManager.tsx: exports a React component
+PASS STEP936 src/components/DsrManager.tsx: component source is readable
+PASS STEP937 src/components/DsrManager.tsx: exports a React component
+PASS STEP938 src/components/ExpensesManager.tsx: component source is readable
+PASS STEP939 src/components/ExpensesManager.tsx: exports a React component
+PASS STEP940 src/components/GeneralLedgerManager.tsx: component source is readable
+PASS STEP941 src/components/GeneralLedgerManager.tsx: exports a React component
+PASS STEP942 src/components/InventoryManager.tsx: component source is readable
+PASS STEP943 src/components/InventoryManager.tsx: exports a React component
+PASS STEP944 src/components/JournalVouchersManager.tsx: component source is readable
+PASS STEP945 src/components/JournalVouchersManager.tsx: exports a React component
+PASS STEP946 src/components/ProfitLossManager.tsx: component source is readable
+PASS STEP947 src/components/ProfitLossManager.tsx: exports a React component
+PASS STEP948 src/components/PurchaseInvoiceManager.tsx: component source is readable
+PASS STEP949 src/components/PurchaseInvoiceManager.tsx: exports a React component
+PASS STEP950 src/components/PurchaseReturnsManager.tsx: component source is readable
+PASS STEP951 src/components/PurchaseReturnsManager.tsx: exports a React component
+PASS STEP952 src/components/ReconciliationAuditDashboard.tsx: component source is readable
+PASS STEP953 src/components/ReconciliationAuditDashboard.tsx: exports a React component
+PASS STEP954 src/components/ReportsHub.tsx: component source is readable
+PASS STEP955 src/components/ReportsHub.tsx: exports a React component
+PASS STEP956 src/components/SalesInvoiceManager.tsx: component source is readable
+PASS STEP957 src/components/SalesInvoiceManager.tsx: exports a React component
+PASS STEP958 src/components/SalesReturnsManager.tsx: component source is readable
+PASS STEP959 src/components/SalesReturnsManager.tsx: exports a React component
+PASS STEP960 src/components/SalesmanSettlementManager.tsx: component source is readable
+PASS STEP961 src/components/SalesmanSettlementManager.tsx: exports a React component
+PASS STEP962 src/components/StaffManager.tsx: component source is readable
+PASS STEP963 src/components/StaffManager.tsx: exports a React component
+PASS STEP964 src/components/StockOperationsManager.tsx: component source is readable
+PASS STEP965 src/components/StockOperationsManager.tsx: exports a React component
+PASS STEP966 src/components/TrialBalanceManager.tsx: component source is readable
+PASS STEP967 src/components/TrialBalanceManager.tsx: exports a React component
+PASS STEP968 src/components/UserManagementManager.tsx: component source is readable
+PASS STEP969 src/components/UserManagementManager.tsx: exports a React component
+PASS STEP970 src/components/VehiclesManager.tsx: component source is readable
+PASS STEP971 src/components/VehiclesManager.tsx: exports a React component
+PASS STEP972 src/components/VendorPaymentsManager.tsx: component source is readable
+PASS STEP973 src/components/VendorPaymentsManager.tsx: exports a React component
+PASS STEP974 src/components/VendorsManager.tsx: component source is readable
+PASS STEP975 src/components/VendorsManager.tsx: exports a React component
+PASS REGRESSION activity-history rejects impossible calendar dates
+PASS REGRESSION activity-history uses shared CSV-safe cell formatter
+PASS REGRESSION CSV formatter prefixes spreadsheet formula strings
+PASS REGRESSION CSV formatter escapes embedded quote characters
+PASS REGRESSION cheque register export uses shared CSV-safe formatter
+PASS REGRESSION cheque audit history export uses shared CSV-safe formatter
+PASS REGRESSION reconciliation export uses shared CSV-safe formatter
+PASS REGRESSION CSV helper preserves numeric values as numeric cells
+PASS RUNTIME formula equals neutralized
+PASS RUNTIME formula plus neutralized
+PASS RUNTIME formula minus neutralized
+PASS RUNTIME formula at neutralized
+PASS RUNTIME leading whitespace formula neutralized
+PASS RUNTIME leading tab formula neutralized
+PASS RUNTIME ordinary text unchanged
+PASS RUNTIME embedded commas quoted
+PASS RUNTIME embedded quotes doubled
+PASS RUNTIME null becomes empty cell
+PASS RUNTIME numeric negative remains numeric
+PASS RUNTIME numeric amount remains numeric
+PASS RUNTIME object serialized and quoted
+PASS RUNTIME formula with CR prefix neutralized
+PASS RUNTIME formula with newline prefix neutralized
+PASS RUNTIME formula after Unicode BOM neutralized
+PASS RUNTIME formula after non-breaking space neutralized
+PASS RUNTIME formula after Unicode line separator neutralized
+STEP572-971: numbered source/schema checks 404/404; regression 8/8; runtime 18/18.

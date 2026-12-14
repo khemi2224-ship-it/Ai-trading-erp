@@ -1,0 +1,11 @@
+PASS user manual includes English and Urdu guidance
+PASS admin manual includes English and Urdu guidance
+PASS user workflows cover sales, purchases, returns, receipts and payments
+PASS user reporting guide covers DSR, ageing and Profit & Loss
+PASS admin guide documents roles and permission controls
+PASS admin guide clearly marks Test Mode as release blocker
+PASS admin guide covers backup and isolated restore
+PASS admin guide lists production release gates
+PASS both manuals state current limitations honestly
+PASS manual source files are non-empty and printable Markdown
+STEP3063-3072 manual validation: 10/10 passed.

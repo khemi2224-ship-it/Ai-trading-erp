@@ -1,0 +1,15 @@
+
+> ai-trading-erp@1.0.0 audit:release-gates:step3033-3042
+> node scripts/audit-release-gates-step3033-3042.cjs
+
+PASS API route authentication coverage: 47 route handlers scanned; auth login/logout are the only expected public routes.
+PASS Session cookie uses HttpOnly and SameSite protections: Session cookie configuration inspected in src/lib/auth.ts.
+PASS Production session cookie requires HTTPS: Secure cookie flag is tied to production environment.
+PASS JWT issuer, audience, expiry and algorithm are constrained: JWT creation and verification constraints inspected.
+PASS Login endpoint has database-backed brute-force throttling: Checks login route integration, hashed-key rate-limit service and migration 053.
+BLOCKER Owner Preview/Test Mode is implemented in runtime source: No runtime Test Mode/Owner Preview implementation was found; the setup guide mentions the requirement but does not implement isolation.
+BLOCKER Test Mode has isolated database/storage boundary: No enforceable separate Test Mode database/schema/storage boundary was found.
+PASS Printable Super Admin and employee user manuals exist: Bilingual standalone Markdown manuals are present under manuals/; print from a Markdown viewer or browser to PDF.
+PASS Middleware sets baseline browser security headers: X-Frame-Options, nosniff and Referrer-Policy are present.
+BLOCKER Build dependencies are installed locally: Next.js and TypeScript binaries are absent; no production build can run.
+Release gate source audit: 7/10 passed; 3 blockers; 0 review items.

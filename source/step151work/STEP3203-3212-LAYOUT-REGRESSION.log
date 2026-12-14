@@ -1,0 +1,8 @@
+PASS ERP layout resolves signed mode before loading company branding
+PASS Company branding query executes inside selected AsyncLocalStorage database mode
+PASS Branding continues to use the centralized mode-aware database proxy
+PASS Mode resolution remains server-side and validates the signed Super Admin selector
+PASS Unscoped database access still defaults to LIVE
+PASS TEST mode still requires distinct configured PostgreSQL database
+
+RESULT 6/6 PASS

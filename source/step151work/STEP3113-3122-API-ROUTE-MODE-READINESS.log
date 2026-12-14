@@ -1,0 +1,12 @@
+PASS exactly 47 API route files are present
+PASS all discovered HTTP handlers are named standard methods
+PASS login lifecycle route is excluded from private mode switching
+PASS logout lifecycle route is excluded from private mode switching
+PASS private routes are separately counted
+PASS all private routes have a visible auth helper
+PASS direct database call sites are counted
+PASS current route wrapper coverage is explicitly zero
+PASS inventory contains every route file
+PASS report explicitly warns static analysis does not activate Test Mode
+INVENTORY routes=47 handlers=80 private=45 auth-helper=45 missing-auth=0 direct-db-calls=125 wrapped=0
+RESULT 10/10 PASS

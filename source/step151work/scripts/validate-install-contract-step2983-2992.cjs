@@ -1,0 +1,23 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
+const entries = Object.entries(lock.packages || {}).filter(([name]) => name);
+const root = lock.packages && lock.packages[''];
+const checks = [];
+function check(label, fn) { try { fn(); checks.push([label, true]); } catch (e) { checks.push([label, false, e.message]); } }
+check('package manager is pinned to the verified npm major/minor baseline', () => assert.equal(pkg.packageManager, 'npm@10.9.2'));
+check('Node engine minimum is compatible with the Next.js 15 baseline', () => assert.equal(pkg.engines && pkg.engines.node, '>=20.9.0'));
+check('npm engine minimum is declared for consistent lockfile handling', () => assert.equal(pkg.engines && pkg.engines.npm, '>=10.9.0'));
+check('lockfile root identity and lockfile version match project', () => { assert.equal(lock.lockfileVersion, 3); assert.equal(root.name, pkg.name); assert.equal(root.version, pkg.version); });
+check('direct production dependencies are represented exactly in lockfile root', () => assert.deepEqual(root.dependencies || {}, pkg.dependencies || {}));
+check('direct development dependencies are represented exactly in lockfile root', () => assert.deepEqual(root.devDependencies || {}, pkg.devDependencies || {}));
+check('all external packages use HTTPS npm registry tarballs', () => { for (const [name, item] of entries) { if (item.link) continue; assert.ok(typeof item.resolved === 'string' && item.resolved.startsWith('https://registry.npmjs.org/'), `${name} has non-approved resolved URL`); } });
+check('no git, local file, workspace or URL dependencies are present', () => { for (const [name, item] of entries) { const r=item.resolved||''; assert.ok(!/^(git\+|git:|file:|link:|https?:\/\/(?!registry\.npmjs\.org\/))/.test(r), `${name} uses unsupported source ${r}`); } for (const group of [pkg.dependencies||{},pkg.devDependencies||{}]) for (const [name,spec] of Object.entries(group)) assert.ok(!/^(git\+|git:|file:|workspace:|https?:)/.test(spec), `${name} uses unsupported spec ${spec}`); });
+check('lockfile package paths contain no traversal segments', () => { for (const [name] of entries) { const normalized=path.posix.normalize(name); assert.ok(!normalized.startsWith('../') && normalized===name, `unsafe package path ${name}`); } });
+check('every resolved registry package has integrity and every required install command exists', () => { for (const [name,item] of entries) if (item.resolved) assert.ok(item.integrity, `${name} missing integrity`); for (const s of ['dev','build','start','check:build','validate:install-contract:step2983-2992']) assert.ok(pkg.scripts[s], `missing script ${s}`); });
+for (const [label, ok, err] of checks) console.log(`${ok ? 'PASS' : 'FAIL'} ${label}${err ? `: ${err}` : ''}`);
+console.log(`STEP2983-2992 install contract: ${checks.filter(x=>x[1]).length}/${checks.length} passed; locked packages: ${entries.length}.`);
+if (checks.some(x=>!x[1])) process.exit(1);

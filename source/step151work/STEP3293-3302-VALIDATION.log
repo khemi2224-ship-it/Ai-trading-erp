@@ -1,0 +1,11 @@
+PASS package engine requires Node 20.9.0+
+PASS package engine requires npm 10.9.0+
+PASS Windows bootstrap enforces Node 20.9.0+
+PASS Windows bootstrap enforces npm 10.9.0+
+PASS bootstrap fails before install when Node is too old
+PASS bootstrap fails before install when npm is too old
+PASS Windows manual states exact Node minimum
+PASS Windows manual states exact npm minimum
+PASS runtime launcher rechecks database preflight before start
+PASS runtime launcher restores preview environment after exit
+STEP3293-3302 Owner Preview toolchain checks: 10/10 PASS

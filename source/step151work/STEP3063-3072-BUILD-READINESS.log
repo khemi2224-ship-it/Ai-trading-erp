@@ -1,0 +1,16 @@
+
+> ai-trading-erp@1.0.0 check:build-readiness:step3003-3012
+> node scripts/check-build-readiness-step3003-3012.cjs
+
+PASS TypeScript strict mode enabled
+PASS TypeScript noEmit enabled for app type-check
+PASS TypeScript bundler module resolution configured
+PASS TypeScript alias maps @/* to src/*
+PASS Next.js build command registered
+PASS Development and production server commands registered
+PASS Next.js config file exists
+PASS Next Intl request configuration exists
+PASS Lockfile v3 matches package identity
+FAIL Build toolchain availability reported accurately
+Build readiness configuration checks: 9/10 passed
+BLOCKED: local Next.js/TypeScript binaries are absent; install dependencies before claiming type-check or production-build success.

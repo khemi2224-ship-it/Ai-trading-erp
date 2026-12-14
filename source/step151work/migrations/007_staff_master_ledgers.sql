@@ -1,0 +1,10 @@
+BEGIN;
+ALTER TABLE order_bookers ADD COLUMN IF NOT EXISTS joining_date DATE;
+ALTER TABLE order_bookers ADD COLUMN IF NOT EXISTS leaving_date DATE;
+ALTER TABLE order_bookers ADD COLUMN IF NOT EXISTS ledger_account_id INT REFERENCES chart_of_accounts(id);
+ALTER TABLE salesmen ADD COLUMN IF NOT EXISTS joining_date DATE;
+ALTER TABLE salesmen ADD COLUMN IF NOT EXISTS leaving_date DATE;
+ALTER TABLE salesmen ADD COLUMN IF NOT EXISTS ledger_account_id INT REFERENCES chart_of_accounts(id);
+ALTER TABLE journal_lines DROP CONSTRAINT IF EXISTS journal_lines_party_type_check;
+ALTER TABLE journal_lines ADD CONSTRAINT journal_lines_party_type_check CHECK (party_type IN ('CUSTOMER','VENDOR','SALESMAN','ORDER_BOOKER','CASH_BANK'));
+COMMIT;

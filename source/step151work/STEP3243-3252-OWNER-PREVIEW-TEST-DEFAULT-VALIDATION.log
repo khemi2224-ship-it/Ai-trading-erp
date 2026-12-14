@@ -1,0 +1,31 @@
+AI TRADING ERP — STEP3243–3252
+Owner Preview TEST-default safety validation
+Date: 2026-12-14
+
+PASS 10/10 focused static source-contract checks:
+- No-cookie Owner Preview session defaults to TEST.
+- TEST default revalidates distinct TEST database identity.
+- LIVE cookie selection is blocked in Owner Preview.
+- Mode status API reports preview lock.
+- HTTP mode API rejects LIVE switch with 403.
+- UI displays TEST MODE / DUMMY DATA / PREVIEW LOCK.
+- UI hides Live Mode control in preview.
+- Windows launcher forces OWNER_PREVIEW_MODE=1 for app process.
+- Launcher restores prior OWNER_PREVIEW_MODE after app exits.
+- Launcher does not require this internal flag in .env.
+
+Regression reruns:
+- STEP3233–3242 production launcher: 8/8 PASS.
+- STEP3213–3222 database preflight/bootstrap: 11/11 PASS.
+- STEP3203–3212 release audit regression: 5/5 PASS.
+- STEP3163–3172 layout/branding mode regressions: 15/15 PASS.
+- Current release-gate source audit: 9/10 PASS, 1 blocker.
+
+BLOCKER (unchanged): production build dependencies unavailable in this runtime;
+Next.js and TypeScript local binaries absent. npm registry DNS EAI_AGAIN previously
+prevented dependency installation. PowerShell and PostgreSQL are unavailable here.
+No actual production build, database connection/migration, browser launch, login,
+transaction reconciliation, print/PDF, mobile UAT or restore rehearsal was run.
+
+Conclusion: source-level preview safety improvement validated. Phase 1 Owner Preview
+remains INCOMPLETE and is not approved for live business use.

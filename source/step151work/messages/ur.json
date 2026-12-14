@@ -1,0 +1,21 @@
+{
+  "common": { "currency": "روپے", "save": "محفوظ کریں", "cancel": "منسوخ کریں", "print": "پرنٹ کریں", "downloadPdf": "پی ڈی ایف ڈاؤن لوڈ", "search": "تلاش کریں...", "logout": "لاگ آؤٹ", "language": "English" },
+  "auth": { "signInTitle": "اپنے اکاؤنٹ میں سائن ان کریں", "username": "صارف کا نام", "password": "پاس ورڈ", "signInButton": "لاگ ان", "invalidCredentials": "صارف کا نام یا پاس ورڈ غلط ہے" },
+  "nav": {
+    "dashboard": "ڈیش بورڈ", "customers": "گاہک (کسٹمرز)", "vendors": "سپلائرز (وینڈرز)",
+    "products": "مصنوعات اور اسٹاک", "warehouses": "گودام", "salesInvoices": "سیلز انوائس",
+    "salesReturns": "سیلز ریٹرن", "damageStock": "خراب اسٹاک (ڈیمیج)", "dsr": "روزانہ سیلز رپورٹ (DSR)",
+    "salesmanSettlement": "سیلز مین سیٹلمنٹ", "purchaseInvoices": "خریداری انوائس", "purchaseReturns": "خریداری ریٹرن",
+    "customerReceipts": "گاہک وصولیاں", "vendorPayments": "سپلائر ادائیگیاں", "cashBank": "کیش اور بینک",
+    "cheques": "چیک مینجمنٹ", "expenses": "اخراجات", "customerAgeing": "گاہک ایجنگ رپورٹ",
+    "vendorAgeing": "سپلائر ایجنگ رپورٹ", "profitLoss": "نفع و نقصان", "totalExpensesReport": "کل اخراجات رپورٹ",
+    "reportsCentre": "رپورٹس سینٹر", "employees": "ملازمین اور اختیارات", "auditLog": "آڈٹ لاگ",
+    "backups": "بیک اپ اور ریکوری", "settings": "کمپنی کی ترتیبات"
+  },
+  "dashboard": {
+    "totalSales": "کل فروخت", "totalPurchases": "کل خریداری", "customerOutstanding": "گاہکوں کے ذمے واجبات",
+    "vendorOutstanding": "سپلائرز کو واجب الادا", "cashInHand": "نقد رقم (کیش ان ہینڈ)", "bankBalances": "بینک بیلنس",
+    "totalStock": "کل اسٹاک مالیت", "todaysExpenses": "آج کے اخراجات", "todaysSales": "آج کی فروخت",
+    "todaysPurchases": "آج کی خریداری", "profitLossSummary": "نفع و نقصان کا خلاصہ", "lowStockAlerts": "کم اسٹاک الرٹس"
+  }
+}

@@ -1,0 +1,22 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const pkg = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'package.json'), 'utf8'));
+const ts = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'tsconfig.json'), 'utf8'));
+const lock = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'package-lock.json'), 'utf8'));
+const checks = [];
+const check = (name, ok, detail='') => checks.push({name, ok:!!ok, detail});
+check('TypeScript strict mode enabled', ts.compilerOptions?.strict === true);
+check('TypeScript noEmit enabled for app type-check', ts.compilerOptions?.noEmit === true);
+check('TypeScript bundler module resolution configured', ts.compilerOptions?.moduleResolution === 'bundler');
+check('TypeScript alias maps @/* to src/*', ts.compilerOptions?.paths?.['@/*']?.[0] === './src/*');
+check('Next.js build command registered', typeof pkg.scripts?.build === 'string' && pkg.scripts.build.includes('next build'));
+check('Development and production server commands registered', ['dev','start'].every(k => typeof pkg.scripts?.[k] === 'string'));
+check('Next.js config file exists', fs.existsSync(path.join(process.cwd(), 'next.config.ts')));
+check('Next Intl request configuration exists', fs.existsSync(path.join(process.cwd(), 'src/i18n/request.ts')));
+check('Lockfile v3 matches package identity', lock.lockfileVersion === 3 && lock.packages?.['']?.name === pkg.name && lock.packages?.['']?.version === pkg.version);
+check('Build toolchain availability reported accurately', fs.existsSync(path.join(process.cwd(), 'node_modules/.bin/next')) && fs.existsSync(path.join(process.cwd(), 'node_modules/.bin/tsc')));
+for (const c of checks) console.log(`${c.ok?'PASS':'FAIL'} ${c.name}${c.detail?`: ${c.detail}`:''}`);
+console.log(`Build readiness configuration checks: ${checks.filter(x=>x.ok).length}/${checks.length} passed`);
+if (!checks[9].ok) console.log('BLOCKED: local Next.js/TypeScript binaries are absent; install dependencies before claiming type-check or production-build success.');
+// A missing compiler or framework CLI is a release blocker, not a successful readiness check.
+process.exitCode = checks.every(x=>x.ok) ? 0 : 1;

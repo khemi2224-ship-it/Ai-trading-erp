@@ -1,0 +1,25 @@
+STEP3213-3222 Owner Preview database preflight regression
+Environment: Node v22.16.0 / npm 10.9.2
+
+PASS parses PostgreSQL URL and default port
+PASS normalizes host case and explicit default port
+PASS rejects missing and malformed URLs
+PASS rejects non-PostgreSQL protocols and missing database names
+PASS requires clearly named disposable development and TEST databases
+PASS rejects production/live database names
+PASS preflight performs read-only SELECT and does not run migrations
+PASS package scripts expose preflight and test commands
+PASS Windows bootstrap checks both DBs before build and migrates the configured disposable databases
+PASS base schema initializer only initializes empty databases and preserves existing tables/data
+PASS Windows bootstrap applies schema, migrations and admin seed in safe order
+PASS Windows preview launcher loads .env for the server and restores caller environment
+RESULT 11/11 PASS
+
+Safety boundary:
+- Preflight uses BEGIN READ ONLY and SELECT current_database(), inet_server_addr(), inet_server_port().
+- It compares server-side identities and never prints connection strings, usernames or passwords.
+- The Windows bootstrap loads the URLs from the project's .env into child-process environment and restores the caller's prior environment afterward.
+- The bootstrap requires clearly named disposable dev/demo/preview/staging and test/testing/preview database names.
+- It creates the base schema transactionally only when a target database has zero public tables; non-empty databases must contain the expected core tables.
+- It applies migrations only after the build succeeds, first to the configured disposable development/auth DB and then to the separate TEST DB; Super Admin seeding is limited to the development/auth DB.
+- No PostgreSQL connection was made in this execution environment; DB preflight itself remains unexecuted here.
