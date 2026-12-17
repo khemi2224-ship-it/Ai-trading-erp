@@ -5,8 +5,10 @@ on:
   push:
     branches:
       - build/windows-installer-foundation-step7444
+      - fix/windows-owner-preview-diagnostics-step7445
     paths:
       - 'source/step151work/installer/**'
+      - 'source/step151work/owner-preview-tools/**'
       - '.github/workflows/windows-installer.yml'
 
 jobs:
