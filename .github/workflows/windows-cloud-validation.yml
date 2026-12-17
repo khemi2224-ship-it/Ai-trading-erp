@@ -56,4 +56,4 @@ jobs:
         run: npm install --save-dev electron electron-builder
 
       - name: Package Windows installer
-        run: npx electron-builder --win nsis
+        run: npx electron-builder --win nsis --publish never
