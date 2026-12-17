@@ -48,6 +48,9 @@
       "package.json",
       ".next/standalone/**/*"
     ],
+    "asarUnpack": [
+      ".next/standalone/**/*"
+    ],
     "win": {
       "target": [
         {
