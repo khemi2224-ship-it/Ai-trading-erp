@@ -20,10 +20,35 @@ jobs:
       - name: Compile installer
         shell: pwsh
         run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "source\step151work\installer\AI-TRADING-ERP-Setup.iss"'
-      - name: Upload Setup.exe artifact
+      - name: Prepare install package with instructions and checksum
+        shell: pwsh
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP 'AI-TRADING-ERP-Setup-Package'
+          New-Item -ItemType Directory -Path $stage -Force | Out-Null
+          $exe = 'installer-output\AI-TRADING-ERP-Setup.exe'
+          Copy-Item $exe $stage
+          $hash = (Get-FileHash (Join-Path $stage 'AI-TRADING-ERP-Setup.exe') -Algorithm SHA256).Hash.ToLower()
+          @"
+          AI TRADING ERP - Windows Setup Package
+
+          1. Extract this ZIP to a folder.
+          2. Run AI-TRADING-ERP-Setup.exe. Windows may request administrator permission.
+          3. From the Start Menu, launch AI TRADING ERP - Setup Assistant.
+          4. Configure only disposable DEVELOPMENT and TEST PostgreSQL databases.
+          5. Complete prerequisite checks and Owner Preview setup.
+
+          Important: This is an installer foundation, not a standalone runtime bundle.
+          Node.js and PostgreSQL prerequisites are not bundled. Owner Preview is not
+          accepted for live business use until clean-PC installation and validation.
+
+          SHA-256 (AI-TRADING-ERP-Setup.exe):
+          $hash
+          "@ | Set-Content -Path (Join-Path $stage 'INSTALL-README.txt') -Encoding UTF8
+          Compress-Archive -Path (Join-Path $stage '*') -DestinationPath 'installer-output\AI-TRADING-ERP-Setup-Package.zip' -Force
+      - name: Upload Setup package artifact
         uses: actions/upload-artifact@v4
         with:
           name: AI-TRADING-ERP-Windows-Setup
-          path: installer-output/AI-TRADING-ERP-Setup.exe
+          path: installer-output/AI-TRADING-ERP-Setup-Package.zip
           if-no-files-found: error
           retention-days: 14
