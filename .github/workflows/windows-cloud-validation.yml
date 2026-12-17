@@ -29,7 +29,6 @@ jobs:
       - name: Run production build
         run: npm run build
         env:
-          # Build-time placeholders only; never use production credentials here.
           DATABASE_URL: postgresql://ci_user:ci_password@127.0.0.1:5432/ci_database
           JWT_SECRET: ci-only-placeholder-secret-not-for-production
           NEXT_TELEMETRY_DISABLED: 1
@@ -52,3 +51,9 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
+
+      - name: Install Electron tooling
+        run: npm install --save-dev electron electron-builder
+
+      - name: Package Windows installer
+        run: npx electron-builder --win nsis
