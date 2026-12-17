@@ -57,3 +57,12 @@ jobs:
 
       - name: Package Windows installer
         run: npx electron-builder --win nsis --publish never
+
+      - name: Upload Windows installer
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-trading-erp-windows-installer-${{ github.run_number }}
+          path: release/*.exe
+          if-no-files-found: error
+          retention-days: 7
