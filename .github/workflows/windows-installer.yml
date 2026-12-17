@@ -1,0 +1,29 @@
+# Windows installer compile workflow
+name: Build AI TRADING ERP Windows Setup
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - build/windows-installer-foundation-step7444
+    paths:
+      - 'source/step151work/installer/**'
+      - '.github/workflows/windows-installer.yml'
+
+jobs:
+  compile:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+      - name: Compile installer
+        shell: pwsh
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "source\step151work\installer\AI-TRADING-ERP-Setup.iss"'
+      - name: Upload Setup.exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AI-TRADING-ERP-Windows-Setup
+          path: installer-output/AI-TRADING-ERP-Setup.exe
+          if-no-files-found: error
+          retention-days: 14
