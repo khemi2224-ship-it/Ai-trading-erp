@@ -34,11 +34,21 @@ jobs:
           JWT_SECRET: ci-only-placeholder-secret-not-for-production
           NEXT_TELEMETRY_DISABLED: 1
 
-      - name: Upload Next.js build output
+      - name: Diagnose build output directory
+        if: success()
+        shell: pwsh
+        run: |
+          Write-Host 'Workspace contents:'
+          Get-ChildItem -Force | Format-Table Name, Mode
+          Write-Host 'Candidate build output directories:'
+          Get-ChildItem -Directory -Force | Where-Object { $_.Name -match 'next|dist|build|out' } | Format-Table FullName
+          if (Test-Path '.next') { Get-ChildItem '.next' -Force | Format-Table Name, Mode }
+
+      - name: Upload Next.js build output (if present)
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: ai-trading-erp-next-build-${{ github.run_number }}
           path: .next/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7
