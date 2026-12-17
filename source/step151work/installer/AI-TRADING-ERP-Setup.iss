@@ -33,6 +33,7 @@ Source: "..\*"; DestDir: "{app}\source"; Excludes: "node_modules\*,.next\*,.git\
 
 [Icons]
 Name: "{group}\AI TRADING ERP - Setup Assistant"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\source\installer\FIRST-RUN-SETUP.ps1"""; WorkingDir: "{app}\source"
+Name: "{group}\AI TRADING ERP - Owner Preview (TEST Mode)"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -NoExit -File ""{app}\source\owner-preview-tools\RUN-OWNER-PREVIEW-WINDOWS.ps1"""; WorkingDir: "{app}\source"
 Name: "{commondesktop}\AI TRADING ERP - Setup Assistant"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\source\installer\FIRST-RUN-SETUP.ps1"""; WorkingDir: "{app}\source"; Tasks: desktopicon
 
 [Run]
