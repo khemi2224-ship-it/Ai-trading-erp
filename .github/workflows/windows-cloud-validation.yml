@@ -40,15 +40,15 @@ jobs:
         run: |
           Write-Host 'Workspace contents:'
           Get-ChildItem -Force | Format-Table Name, Mode
-          Write-Host 'Candidate build output directories:'
-          Get-ChildItem -Directory -Force | Where-Object { $_.Name -match 'next|dist|build|out' } | Format-Table FullName
-          if (Test-Path '.next') { Get-ChildItem '.next' -Force | Format-Table Name, Mode }
+          Write-Host 'Next build output file count:'
+          (Get-ChildItem '.next' -File -Recurse -Force | Measure-Object).Count
 
-      - name: Upload Next.js build output (if present)
+      - name: Upload Next.js build output
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: ai-trading-erp-next-build-${{ github.run_number }}
-          path: .next/
-          if-no-files-found: warn
+          path: .next/**/*
+          include-hidden-files: true
+          if-no-files-found: error
           retention-days: 7
