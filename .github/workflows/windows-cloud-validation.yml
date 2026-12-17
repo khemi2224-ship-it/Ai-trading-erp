@@ -33,6 +33,21 @@ jobs:
           JWT_SECRET: ci-only-placeholder-secret-not-for-production
           NEXT_TELEMETRY_DISABLED: 1
 
+      - name: Prepare standalone assets
+        if: success()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force '.next/standalone/.next/static' | Out-Null
+          if (Test-Path '.next/static') {
+            Copy-Item '.next/static/*' '.next/standalone/.next/static/' -Recurse -Force
+          }
+          if (Test-Path 'public') {
+            Copy-Item 'public' '.next/standalone/public' -Recurse -Force
+          }
+          if (-not (Test-Path '.next/standalone/server.js')) {
+            throw 'Next standalone server.js was not produced.'
+          }
+
       - name: Diagnose build output directory
         if: success()
         shell: pwsh
