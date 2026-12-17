@@ -2,6 +2,9 @@
   "name": "ai-trading-erp",
   "version": "1.0.0",
   "private": true,
+  "main": "electron/main.cjs",
+  "description": "AI TRADING ERP desktop application",
+  "author": "AI TRADING ERP",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -33,5 +36,30 @@
     "tailwindcss": "^3.4.16",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
+  },
+  "build": {
+    "appId": "com.aitrading.erp",
+    "productName": "AI TRADING ERP",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
   }
 }
