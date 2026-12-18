@@ -1,0 +1,23 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
+const path = require('node:path');
+const runner = path.join(__dirname, 'migrate.cjs');
+let assertions = 0;
+function check(fn, label) { fn(); assertions++; console.log(`PASS ${label}`); }
+const run = () => spawnSync(process.execPath, [runner, '--check-only', '--json'], { encoding: 'utf8', env: { PATH: process.env.PATH, HOME: process.env.HOME } });
+const first = run();
+check(() => assert.equal(first.status, 0, first.stderr), 'JSON preflight succeeds without database credentials');
+const payload = JSON.parse(first.stdout);
+check(() => assert.equal(payload.status, 'passed'), 'JSON manifest reports passed status');
+check(() => assert.equal(payload.databaseConnected, false), 'JSON manifest explicitly confirms database was not connected');
+check(() => assert.equal(payload.count, payload.migrations.length), 'JSON manifest count matches migration entries');
+check(() => assert.ok(payload.count >= 20), 'JSON manifest includes complete migration inventory');
+check(() => assert.ok(payload.migrations.every((m) => /^\d+_[a-z0-9_-]+\.sql$/i.test(m.name))), 'every JSON entry has a valid migration filename');
+check(() => assert.ok(payload.migrations.every((m) => /^[a-f0-9]{64}$/.test(m.checksum))), 'every JSON entry has a SHA-256 checksum');
+check(() => assert.deepEqual(payload.migrations.map((m) => m.name), [...payload.migrations.map((m) => m.name)].sort((a,b) => BigInt(a.match(/^\d+_/)[0].slice(0,-1)) < BigInt(b.match(/^\d+_/)[0].slice(0,-1)) ? -1 : BigInt(a.match(/^\d+_/)[0].slice(0,-1)) > BigInt(b.match(/^\d+_/)[0].slice(0,-1)) ? 1 : a.localeCompare(b))), 'manifest preserves numeric migration order');
+const second = run();
+check(() => assert.deepEqual(JSON.parse(second.stdout), payload), 'repeated JSON preflight produces identical manifest');
+const invalid = spawnSync(process.execPath, [runner, '--json'], { encoding: 'utf8' });
+check(() => assert.notEqual(invalid.status, 0) && /only with --check-only/.test(invalid.stderr), 'JSON output is rejected unless check-only is enabled');
+console.log(`STEP2963-2972 JSON migration manifest: ${assertions}/${assertions} assertions passed.`);

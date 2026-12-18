@@ -1,0 +1,16 @@
+STEP3143-3152 TEST MODE UI BOUNDARY VALIDATION
+Date: 2026-12-13
+node --check scripts/test-test-mode-ui-boundary-step3143-3152.cjs: PASS
+npm run test:test-mode-ui-boundary:step3143-3152:
+PASS Mode control is client-side and loads authoritative status
+PASS Persistent LIVE/TEST indicator is visibly labeled
+PASS Only Super Admin receives the mode control
+PASS Mode changes are sent to server control endpoint
+PASS TEST control disabled until server confirms isolated DB
+PASS Server mode switch enforces Super Admin role
+PASS TEST selection verifies distinct database identity
+PASS All business API route files are mode-wrapped — 45 business routes; 45 wrapped
+PASS Auth and mode-control routes remain explicit control-plane exceptions — 48 total API routes
+PASS No secondary unscoped PostgreSQL pool constructors in app source — src/lib/db.ts
+RESULT 10/10 PASS
+No TypeScript compile, Next.js build, PostgreSQL staging test, browser test, or UAT performed.

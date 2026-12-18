@@ -1,0 +1,22 @@
+AI TRADING ERP Owner Preview dependency/build gate — 14 December 2026
+
+Node.js: v22.16.0 (meets >=20.9.0)
+npm: 10.9.2 (meets >=10.9.0)
+package-lock.json: lockfileVersion 3; 224 package entries including root; 223 registry-resolved package entries.
+node_modules: absent.
+npm cache: 0 entries.
+
+Network check:
+Command: npm ping --fetch-timeout=10000 --fetch-retries=0
+Result: BLOCKED — EAI_AGAIN resolving registry.npmjs.org.
+
+Offline install check:
+Command: npm ci --offline --ignore-scripts --no-audit --no-fund
+Result: BLOCKED — ENOTCACHED for zod@3.25.76; npm cache audit confirms 0/223 locked registry tarballs available locally.
+
+Build preflight:
+Command: npm run check:build
+Result: BLOCKED — TypeScript compiler and Next.js CLI missing.
+
+Safety:
+No lockfile edits, dependency substitution, migrations, LIVE database connections, or business data changes were made.

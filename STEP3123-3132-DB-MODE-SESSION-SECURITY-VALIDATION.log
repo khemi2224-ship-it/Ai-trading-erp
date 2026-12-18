@@ -1,0 +1,6 @@
+STEP3123-3132 DB Mode Session Security Validation
+Command: node scripts/test-db-mode-session-step3123-3132.cjs
+Result: 13/13 PASS
+Command: node --check scripts/test-db-mode-session-step3123-3132.cjs
+Result: PASS
+Scope: Static source-contract checks only. No TypeScript compiler, PostgreSQL server, TEST_DATABASE_URL, route integration, browser, or runtime cookie test was available.

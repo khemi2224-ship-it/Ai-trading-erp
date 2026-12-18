@@ -1,0 +1,14 @@
+PASS dedicated database-mode cookie
+PASS cookie is HttpOnly
+PASS cookie uses SameSite strict
+PASS cookie expires after one hour
+PASS selector JWT has dedicated issuer and audience
+PASS mode change checks server-side Super Admin
+PASS TEST selector is signed with AUTH_SECRET
+PASS TEST selection revalidates active session identity/version
+PASS TEST database isolation is rechecked
+PASS request wrapper resolves mode before executing handler
+PASS auth user reads remain forced to LIVE
+PASS invalid selector fails closed
+PASS signed request-mode wrapper is integrated across all 45 private route files
+RESULT 13/13 PASS

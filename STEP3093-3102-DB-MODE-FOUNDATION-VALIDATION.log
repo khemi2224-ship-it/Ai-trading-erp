@@ -1,0 +1,12 @@
+PASS database mode is a closed LIVE/TEST union
+PASS request context uses AsyncLocalStorage
+PASS default database mode is LIVE
+PASS TEST requires TEST_DATABASE_URL
+PASS TEST requires DATABASE_URL too
+PASS same database identity is rejected
+PASS TEST pool has a smaller independent pool limit
+PASS transactions acquire clients from the active mode pool
+PASS client-controlled mode headers are not used
+PASS all API routes are still blocked pending authenticated wrappers
+API wrappers present: 0/47
+STEP3093-3102 DB mode foundation: 10/10 PASS

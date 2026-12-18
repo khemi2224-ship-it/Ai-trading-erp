@@ -1,0 +1,21 @@
+{
+  "common": { "currency": "PKR", "save": "Save", "cancel": "Cancel", "print": "Print", "downloadPdf": "Download PDF", "search": "Search...", "logout": "Logout", "language": "اردو" },
+  "auth": { "signInTitle": "Sign in to your account", "username": "Username", "password": "Password", "signInButton": "Sign In", "invalidCredentials": "Invalid username or password" },
+  "nav": {
+    "dashboard": "Dashboard", "customers": "Customers", "vendors": "Vendors / Suppliers",
+    "products": "Products & Stock", "warehouses": "Warehouses", "salesInvoices": "Sales Invoices",
+    "salesReturns": "Sales Returns", "damageStock": "Damage Stock", "dsr": "Daily Sales Report (DSR)",
+    "salesmanSettlement": "Salesman Settlement", "purchaseInvoices": "Purchase Invoices", "purchaseReturns": "Purchase Returns",
+    "customerReceipts": "Customer Receipts", "vendorPayments": "Vendor Payments", "cashBank": "Cash & Bank",
+    "cheques": "Cheque Management", "expenses": "Expenses", "customerAgeing": "Customer Ageing",
+    "vendorAgeing": "Vendor Ageing", "profitLoss": "Profit & Loss", "totalExpensesReport": "Total Expenses Report",
+    "reportsCentre": "Reports Centre", "employees": "Employees & Permissions", "auditLog": "Audit Log",
+    "backups": "Backup & Recovery", "settings": "Company Settings"
+  },
+  "dashboard": {
+    "totalSales": "Total Sales", "totalPurchases": "Total Purchases", "customerOutstanding": "Customer Outstanding",
+    "vendorOutstanding": "Vendor Outstanding", "cashInHand": "Cash in Hand", "bankBalances": "Bank Balances",
+    "totalStock": "Total Stock Value", "todaysExpenses": "Today's Expenses", "todaysSales": "Today's Sales",
+    "todaysPurchases": "Today's Purchases", "profitLossSummary": "Profit & Loss Summary", "lowStockAlerts": "Low Stock Alerts"
+  }
+}

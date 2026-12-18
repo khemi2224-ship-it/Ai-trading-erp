@@ -1,0 +1,8 @@
+STEP3293-3302 — Owner Preview toolchain version gate
+Node minimum enforced: 20.9.0
+npm minimum enforced: 10.9.0
+Windows setup guide updated.
+Focused tests: 59/59 PASS across STEP3213-3222, 3243-3252, 3253-3262, 3263-3272, 3273-3282, 3283-3292 and 3293-3302.
+Install attempt: timed out contacting npm registry; node_modules remains incomplete.
+Production build / PostgreSQL / Windows / browser UAT: NOT VERIFIED.
+Phase 1 Owner Preview: IN PROGRESS; owner review still required. Phase 2 not started.

@@ -1,0 +1,11 @@
+PASS rate-limit test and validator commands registered
+PASS login checks blocked status before password verification
+PASS failed credentials increment the persistent counter
+PASS successful login clears throttle before issuing session cookie
+PASS temporary block returns HTTP 429
+PASS account and trusted proxy address are HMAC hashed
+PASS raw username and address are not written to database
+PASS atomic upsert increments/reset window safely
+PASS migration creates constrained persistent storage
+PASS limit is bounded to eight failures and fifteen-minute windows
+STEP3043-3052 source regression: 10/10 passed; live PostgreSQL concurrency tests were not available.

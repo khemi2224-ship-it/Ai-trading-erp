@@ -1,0 +1,23 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = process.cwd();
+const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
+const lockRoot = lock.packages && lock.packages[''];
+const checks = [];
+function check(label, fn) { try { fn(); checks.push([label, true]); } catch (e) { checks.push([label, false, e.message]); } }
+check('package manifest has valid project identity', () => { assert.equal(pkg.name, 'ai-trading-erp'); assert.ok(pkg.version); });
+check('npm lockfile v3 exists', () => assert.equal(lock.lockfileVersion, 3));
+check('lockfile root identity matches package manifest', () => { assert.equal(lockRoot.name, pkg.name); assert.equal(lockRoot.version, pkg.version); });
+check('production dependency declarations match lockfile root', () => assert.deepEqual(lockRoot.dependencies || {}, pkg.dependencies || {}));
+check('development dependency declarations match lockfile root', () => assert.deepEqual(lockRoot.devDependencies || {}, pkg.devDependencies || {}));
+check('all locked package entries have resolved versions', () => { for (const [name, item] of Object.entries(lock.packages)) if (name && !item.version) throw new Error(`${name} has no locked version`); });
+check('lockfile package entries include integrity for registry tarballs', () => { for (const [name, item] of Object.entries(lock.packages)) if (name && item.resolved && !item.integrity) throw new Error(`${name} has no integrity hash`); });
+check('local install and build commands are declared', () => { for (const s of ['dev','build','start','check:build']) assert.ok(pkg.scripts[s], `missing ${s}`); });
+check('environment template exists and does not contain populated secret values', () => { const p = path.join(root,'.env.example'); assert.ok(fs.existsSync(p)); const body = fs.readFileSync(p,'utf8'); assert.ok(body.trim().length > 0); for (const line of body.split(/\r?\n/)) if (/^[A-Z0-9_]*(SECRET|PASSWORD|TOKEN|PRIVATE_KEY)[A-Z0-9_]*\s*=\s*\S+/i.test(line) && !/=\s*(your_|change_me|replace_me|replace_with|example|<|$)/i.test(line)) throw new Error(`possible populated secret in .env.example: ${line.split('=')[0]}`); });
+check('generated and local secret files are excluded from version control', () => { const gi=fs.readFileSync(path.join(root,'.gitignore'),'utf8'); for (const p of ['node_modules/','.next/','.env','.env.local']) assert.ok(gi.split(/\r?\n/).includes(p), `missing ignore rule ${p}`); });
+for (const [label, ok, err] of checks) console.log(`${ok?'PASS':'FAIL'} ${label}${err?`: ${err}`:''}`);
+console.log(`STEP2973-2982 dependency preflight: ${checks.filter(x=>x[1]).length}/${checks.length} passed.`);
+if (checks.some(x=>!x[1])) process.exit(1);

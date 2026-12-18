@@ -1,0 +1,8 @@
+
+> ai-trading-erp@1.0.0 check:build
+> node scripts/check-build-step80.cjs
+
+BUILD BLOCKED: required local dependencies are missing:
+ - TypeScript compiler
+ - Next.js CLI
+Run: npm ci --no-audit --no-fund

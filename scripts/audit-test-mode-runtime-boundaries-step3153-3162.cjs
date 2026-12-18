@@ -1,0 +1,37 @@
+const fs = require('fs');
+const path = require('path');
+const root = process.cwd();
+const read = p => fs.readFileSync(path.join(root,p),'utf8');
+const results=[];
+function check(name,ok,detail=''){results.push({name,ok});console.log(`${ok?'PASS':'FAIL'} ${name}${detail?` — ${detail}`:''}`)}
+function files(dir, out=[]){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())files(p,out);else if(/\.(ts|tsx|js|cjs)$/.test(e.name))out.push(p)}return out}
+const srcFiles=files(path.join(root,'src'));
+const routeFiles=files(path.join(root,'src/app/api')).filter(p=>p.endsWith(`${path.sep}route.ts`));
+const rel=p=>path.relative(root,p).split(path.sep).join('/');
+const business=routeFiles.filter(p=>!rel(p).includes('/auth/')&&!rel(p).endsWith('/settings/database-mode/route.ts'));
+const unwrapped=business.filter(p=>!read(rel(p)).includes('withRequestDatabaseMode'));
+check('All 45 business API routes enter signed request database context',business.length===45&&unwrapped.length===0,`${business.length} routes; ${unwrapped.length} missing wrappers`);
+const poolConstructors=srcFiles.filter(p=>read(rel(p)).includes('new Pool(')).map(rel);
+check('PostgreSQL Pool construction remains centralized',poolConstructors.length===1&&poolConstructors[0]==='src/lib/db.ts',poolConstructors.join(', '));
+const nonApiDb=srcFiles.filter(p=>rel(p).startsWith('src/app/')&&!rel(p).startsWith('src/app/api/')&&/from ['"]@\/lib\/db|from ['"].*\/lib\/db|pool\.(query|connect)|withTransaction/.test(read(rel(p)))).map(rel);
+const dashboard=read('src/app/(erp)/dashboard/page.tsx');
+const layout=read('src/app/(erp)/layout.tsx');
+check('Server-rendered dashboard queries use signed request database context',dashboard.includes('resolveRequestDatabaseMode()')&&dashboard.includes('runWithDatabaseMode(databaseMode'), 'dashboard mode context');
+check('ERP layout branding query uses the same signed request database context',layout.includes('resolveRequestDatabaseMode()')&&layout.includes('runWithDatabaseMode(databaseMode, () => getCompanyBranding())'), 'layout branding mode context');
+check('All non-API app DB entrypoints are explicitly mode-scoped',nonApiDb.length===2&&nonApiDb.includes('src/app/(erp)/dashboard/page.tsx')&&nonApiDb.includes('src/app/(erp)/layout.tsx'),nonApiDb.join(', ')||'none');
+const services=srcFiles.filter(p=>rel(p).startsWith('src/services/')&&/pool\.(query|connect)|withTransaction/.test(read(rel(p)))).map(rel);
+check('Business services receive the caller-scoped Pool instead of constructing their own',services.length===6&&services.every(p=>/pool\s*:\s*Pool/.test(read(p))||read(p).includes("from '@/lib/db'")),services.join(', ')||'none');
+const auth=read('src/lib/auth.ts');
+const limiter=read('src/lib/login-rate-limit.ts');
+check('Login throttling remains on LIVE auth/control-plane database',auth.includes("runWithDatabaseMode('LIVE'")&&limiter.includes("from './db'"));
+const db=read('src/lib/db.ts');
+check('Unscoped/background database access defaults to LIVE',db.includes("modeContext.getStore() ?? 'LIVE'")&&db.includes('TEST mode is disabled'));
+const component=read('src/components/DatabaseModeControl.tsx');
+check('Mode indicator is always rendered, including initial loading and API failure',component.includes('MODE UNKNOWN · TRANSACTIONS NOT VERIFIED')&&!component.includes('if (!state) return null'));
+check('Unknown mode cannot offer a database switch action',component.includes('{state ? <>')&&component.includes('Retry mode check'));
+check('Status fetch is uncached and validates server mode enum',component.includes("cache: 'no-store'")&&component.includes("data.mode !== 'LIVE' && data.mode !== 'TEST'"));
+const all=srcFiles.map(rel).filter(p=>/server\.action\.|'use server'|"use server"/.test(read(p)));
+check('No unreviewed server-action entrypoints exist',all.length===0,all.join(', ')||'none');
+const failed=results.filter(x=>!x.ok).length;
+console.log(`\nRESULT ${results.length-failed}/${results.length} PASS`);
+if(failed)process.exit(1);

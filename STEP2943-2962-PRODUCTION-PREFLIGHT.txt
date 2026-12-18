@@ -1,0 +1,7 @@
+
+> ai-trading-erp@1.0.0 check:production-setup
+> node scripts/setup-production.cjs --check-only
+
+Environment OK: Node v22.16.0; npm npm/10.9.2 node/v22.16.0 linux x64 workspaces/false
+Lockfile and required build dependencies declarations verified.
+CHECK ONLY: no packages installed and no build attempted.

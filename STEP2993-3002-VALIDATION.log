@@ -1,0 +1,20 @@
+
+> ai-trading-erp@1.0.0 validate:logging:step2993-3002
+> node scripts/validate-logging-standards-step2993-3002.cjs && npm run test:safe-logger:step2993-3002
+
+PASS central server logger exists and exports logError
+PASS logger emits structured JSON with timestamp and severity
+PASS logger never serializes error message or stack
+PASS logger validates stable event identifiers
+PASS logger type declaration is available to TypeScript
+PASS login failure path uses central logger
+PASS login route no longer logs raw error objects
+PASS safe logger regression test is registered
+PASS logging validator is registered
+PASS log payload is deliberately limited to non-sensitive fields
+STEP2993-3002 logging standards: 10/10 passed.
+
+> ai-trading-erp@1.0.0 test:safe-logger:step2993-3002
+> node scripts/test-safe-logger-step2993-3002.cjs
+
+STEP2993-3002 safe logger tests: 8/8 assertions passed.

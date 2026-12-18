@@ -1,0 +1,11 @@
+step,status,evidence
+2973,DONE,"Inspected dependency manifest, lockfile, npm config, gitignore and environment template"
+2974,DONE,"Recorded Node v22.16.0 and npm 10.9.2; package does not declare engines"
+2975,DONE,"Confirmed npm lockfile v3 and root dependency parity"
+2976,DONE,"Added dependency preflight script and npm command"
+2977,DONE,"Confirmed local environment and generated folders are ignored"
+2978,DONE,"Added integrity metadata and environment-template checks"
+2979,DONE,"Confirmed build gate fails closed when local compiler dependencies are absent"
+2980,DONE,"Added 10 focused automated assertions"
+2981,DONE,"Focused checks 10/10; consolidated validator exit 0"
+2982,DONE,"Documented blockers and recovery instructions"

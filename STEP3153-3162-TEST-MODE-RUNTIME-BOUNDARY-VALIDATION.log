@@ -1,0 +1,1635 @@
+
+> ai-trading-erp@1.0.0 audit:test-mode-runtime-boundaries:step3153-3162
+> node scripts/audit-test-mode-runtime-boundaries-step3153-3162.cjs
+
+PASS All 45 business API routes enter signed request database context — 45 routes; 0 missing wrappers
+PASS PostgreSQL Pool construction remains centralized — src/lib/db.ts
+PASS Server-rendered dashboard queries use signed request database context — src/app/(erp)/dashboard/page.tsx
+PASS Business services receive the caller-scoped Pool instead of constructing their own — src/services/advanceAdjustment.service.ts, src/services/customerReceipt.service.ts, src/services/paymentReversal.service.ts, src/services/reports.service.ts, src/services/salesmanSettlement.service.ts, src/services/vendorPayment.service.ts
+PASS Login throttling remains on LIVE auth/control-plane database
+PASS Unscoped/background database access defaults to LIVE
+PASS Mode indicator is always rendered, including initial loading and API failure
+PASS Unknown mode cannot offer a database switch action
+PASS Status fetch is uncached and validates server mode enum
+PASS No unreviewed server-action entrypoints exist — none
+
+RESULT 10/10 PASS
+
+> ai-trading-erp@1.0.0 test:test-mode-ui-boundary:step3143-3152
+> node scripts/test-test-mode-ui-boundary-step3143-3152.cjs
+
+PASS Mode control is client-side and loads authoritative status
+PASS Persistent LIVE/TEST indicator is visibly labeled
+PASS Only Super Admin receives the mode control
+PASS Mode changes are sent to server control endpoint
+PASS TEST control disabled until server confirms isolated DB
+PASS Server mode switch enforces Super Admin role
+PASS TEST selection verifies distinct database identity
+PASS All business API route files are mode-wrapped — 45 business routes; 45 wrapped
+PASS Auth and mode-control routes remain explicit control-plane exceptions — 48 total API routes
+PASS No secondary unscoped PostgreSQL pool constructors in app source — src/lib/db.ts
+
+RESULT 10/10 PASS
+
+> ai-trading-erp@1.0.0 test:api-database-mode:step3133-3142
+> node scripts/test-api-database-mode-integration-step3133-3142.cjs
+
+PASS activity-history/route.ts: every exported handler is wrapped
+PASS activity-history/summary/route.ts: every exported handler is wrapped
+PASS advance-adjustments/route.ts: every exported handler is wrapped
+PASS ageing/route.ts: every exported handler is wrapped
+PASS audit-exceptions/reviews/route.ts: every exported handler is wrapped
+PASS balance-sheet/route.ts: every exported handler is wrapped
+PASS bank-reconciliation/[id]/reopen/route.ts: every exported handler is wrapped
+PASS bank-reconciliation/route.ts: every exported handler is wrapped
+PASS cash-adjustments/route.ts: every exported handler is wrapped
+PASS cash-bank/reconciliation/route.ts: every exported handler is wrapped
+PASS cash-bank/route.ts: every exported handler is wrapped
+PASS cash-book/route.ts: every exported handler is wrapped
+PASS cheques/route.ts: every exported handler is wrapped
+PASS customer-receipts/[id]/reverse/route.ts: every exported handler is wrapped
+PASS customer-receipts/route.ts: every exported handler is wrapped
+PASS customers/route.ts: every exported handler is wrapped
+PASS daily-cash-closing/route.ts: every exported handler is wrapped
+PASS damage-stock/reconciliation/route.ts: every exported handler is wrapped
+PASS damage-stock/route.ts: every exported handler is wrapped
+PASS expenses/route.ts: every exported handler is wrapped
+PASS general-ledger/route.ts: every exported handler is wrapped
+PASS inventory/accounting-reconciliation/route.ts: every exported handler is wrapped
+PASS inventory/ledger-audit/route.ts: every exported handler is wrapped
+PASS inventory/opening-stock-audit/route.ts: every exported handler is wrapped
+PASS inventory/reconciliation/route.ts: every exported handler is wrapped
+PASS inventory/route.ts: every exported handler is wrapped
+PASS journal-vouchers/route.ts: every exported handler is wrapped
+PASS party-ledger/reconciliation/route.ts: every exported handler is wrapped
+PASS purchase-returns/route.ts: every exported handler is wrapped
+PASS purchases/route.ts: every exported handler is wrapped
+PASS reports/ageing/route.ts: every exported handler is wrapped
+PASS reports/dsr/route.ts: every exported handler is wrapped
+PASS reports/profit-loss/route.ts: every exported handler is wrapped
+PASS sales/route.ts: every exported handler is wrapped
+PASS sales-returns/route.ts: every exported handler is wrapped
+PASS salesman-settlements/route.ts: every exported handler is wrapped
+PASS settings/company/route.ts: every exported handler is wrapped
+PASS staff/route.ts: every exported handler is wrapped
+PASS stock-operations/route.ts: every exported handler is wrapped
+PASS trial-balance/route.ts: every exported handler is wrapped
+PASS users/route.ts: every exported handler is wrapped
+PASS vehicles/route.ts: every exported handler is wrapped
+PASS vendor-payments/[id]/reverse/route.ts: every exported handler is wrapped
+PASS vendor-payments/route.ts: every exported handler is wrapped
+PASS vendors/route.ts: every exported handler is wrapped
+PASS public login and logout remain excluded
+PASS mode control endpoint requires server-side Super Admin
+PASS mode control endpoint only accepts LIVE or TEST
+PASS mode control endpoint sets signed mode cookie through helper
+PASS authentication and permission lookups remain on LIVE database
+PASS exactly 45 private route files integrated
+PASS all 78 currently exported private handlers integrated
+RESULT 52/52 PASS; routeFiles=48; privateFiles=45; wrappedHandlers=78
+
+> ai-trading-erp@1.0.0 test:db-mode-foundation:step3093-3102
+> node scripts/test-db-mode-foundation-step3093-3102.cjs
+
+PASS database mode is a closed LIVE/TEST union
+PASS request context uses AsyncLocalStorage
+PASS default database mode is LIVE
+PASS TEST requires TEST_DATABASE_URL
+PASS TEST requires DATABASE_URL too
+PASS same database identity is rejected
+PASS TEST pool has a smaller independent pool limit
+PASS transactions acquire clients from the active mode pool
+PASS client-controlled mode headers are not used
+PASS all private API routes are wrapped; public auth and mode control remain excluded
+API wrappers present: 45/48
+STEP3093-3102 DB mode foundation: 10/10 PASS
+
+> ai-trading-erp@1.0.0 test:live-auth-boundary:step3103-3112
+> node scripts/test-live-auth-boundary-step3103-3112.cjs
+
+PASS auth imports request-scoped mode runner
+PASS session user lookup is forced to LIVE
+PASS user permission map lookup is forced to LIVE
+PASS permission enforcement lookup is forced to LIVE
+PASS DB mode still defaults to LIVE
+PASS TEST mode still fails closed without separate DB URL
+PASS public login route is identified and excluded from private route count
+PASS public logout route is identified and excluded from private route count
+PASS all API route files inventoried, including the new mode-control route
+PASS all private routes use the signed request-mode wrapper while auth and control routes stay excluded
+RESULT 10/10 PASS
+
+> ai-trading-erp@1.0.0 test:db-mode-session:step3123-3132
+> node scripts/test-db-mode-session-step3123-3132.cjs
+
+PASS dedicated database-mode cookie
+PASS cookie is HttpOnly
+PASS cookie uses SameSite strict
+PASS cookie expires after one hour
+PASS selector JWT has dedicated issuer and audience
+PASS mode change checks server-side Super Admin
+PASS TEST selector is signed with AUTH_SECRET
+PASS TEST selection revalidates active session identity/version
+PASS TEST database isolation is rechecked
+PASS request wrapper resolves mode before executing handler
+PASS auth user reads remain forced to LIVE
+PASS invalid selector fails closed
+PASS signed request-mode wrapper is integrated across all 45 private route files
+RESULT 13/13 PASS
+
+> ai-trading-erp@1.0.0 audit:api-route-mode-readiness:step3113-3122
+> node scripts/audit-api-route-mode-readiness-step3113-3122.cjs
+
+PASS exactly 48 API route files are present
+PASS all discovered HTTP handlers are named standard methods
+PASS login lifecycle route is excluded from private mode switching
+PASS logout lifecycle route is excluded from private mode switching
+PASS private routes are separately counted
+PASS all private routes have a visible auth helper
+PASS direct database call sites are counted
+PASS all 45 private routes use the request mode wrapper
+PASS inventory contains every route file
+PASS report explicitly warns static analysis does not activate Test Mode
+INVENTORY routes=48 handlers=82 private=46 auth-helper=46 missing-auth=0 direct-db-calls=125 wrapped=45
+RESULT 10/10 PASS
+
+> ai-trading-erp@1.0.0 test:erp-quality:step572-971
+> node scripts/test-erp-quality-step572-971.cjs
+
+PASS STEP572 src/app/api/activity-history/route.ts: exports at least one HTTP method
+PASS STEP573 src/app/api/activity-history/route.ts: returns a structured HTTP response
+PASS STEP574 src/app/api/activity-history/route.ts: enforces an access or authentication boundary
+PASS STEP575 src/app/api/activity-history/route.ts: contains errors at the route boundary
+PASS STEP576 src/app/api/activity-history/summary/route.ts: exports at least one HTTP method
+PASS STEP577 src/app/api/activity-history/summary/route.ts: returns a structured HTTP response
+PASS STEP578 src/app/api/activity-history/summary/route.ts: enforces an access or authentication boundary
+PASS STEP579 src/app/api/activity-history/summary/route.ts: contains errors at the route boundary
+PASS STEP580 src/app/api/advance-adjustments/route.ts: exports at least one HTTP method
+PASS STEP581 src/app/api/advance-adjustments/route.ts: returns a structured HTTP response
+PASS STEP582 src/app/api/advance-adjustments/route.ts: enforces an access or authentication boundary
+PASS STEP583 src/app/api/advance-adjustments/route.ts: contains errors at the route boundary
+PASS STEP584 src/app/api/ageing/route.ts: exports at least one HTTP method
+PASS STEP585 src/app/api/ageing/route.ts: returns a structured HTTP response
+PASS STEP586 src/app/api/ageing/route.ts: enforces an access or authentication boundary
+PASS STEP587 src/app/api/ageing/route.ts: contains errors at the route boundary
+PASS STEP588 src/app/api/audit-exceptions/reviews/route.ts: exports at least one HTTP method
+PASS STEP589 src/app/api/audit-exceptions/reviews/route.ts: returns a structured HTTP response
+PASS STEP590 src/app/api/audit-exceptions/reviews/route.ts: enforces an access or authentication boundary
+PASS STEP591 src/app/api/audit-exceptions/reviews/route.ts: contains errors at the route boundary
+PASS STEP592 src/app/api/auth/login/route.ts: exports at least one HTTP method
+PASS STEP593 src/app/api/auth/login/route.ts: returns a structured HTTP response
+PASS STEP594 src/app/api/auth/login/route.ts: enforces an access or authentication boundary
+PASS STEP595 src/app/api/auth/login/route.ts: contains errors at the route boundary
+PASS STEP596 src/app/api/auth/logout/route.ts: exports at least one HTTP method
+PASS STEP597 src/app/api/auth/logout/route.ts: returns a structured HTTP response
+PASS STEP598 src/app/api/auth/logout/route.ts: enforces an access or authentication boundary
+PASS STEP599 src/app/api/auth/logout/route.ts: contains errors at the route boundary
+PASS STEP600 src/app/api/balance-sheet/route.ts: exports at least one HTTP method
+PASS STEP601 src/app/api/balance-sheet/route.ts: returns a structured HTTP response
+PASS STEP602 src/app/api/balance-sheet/route.ts: enforces an access or authentication boundary
+PASS STEP603 src/app/api/balance-sheet/route.ts: contains errors at the route boundary
+PASS STEP604 src/app/api/bank-reconciliation/[id]/reopen/route.ts: exports at least one HTTP method
+PASS STEP605 src/app/api/bank-reconciliation/[id]/reopen/route.ts: returns a structured HTTP response
+PASS STEP606 src/app/api/bank-reconciliation/[id]/reopen/route.ts: enforces an access or authentication boundary
+PASS STEP607 src/app/api/bank-reconciliation/[id]/reopen/route.ts: contains errors at the route boundary
+PASS STEP608 src/app/api/bank-reconciliation/route.ts: exports at least one HTTP method
+PASS STEP609 src/app/api/bank-reconciliation/route.ts: returns a structured HTTP response
+PASS STEP610 src/app/api/bank-reconciliation/route.ts: enforces an access or authentication boundary
+PASS STEP611 src/app/api/bank-reconciliation/route.ts: contains errors at the route boundary
+PASS STEP612 src/app/api/cash-adjustments/route.ts: exports at least one HTTP method
+PASS STEP613 src/app/api/cash-adjustments/route.ts: returns a structured HTTP response
+PASS STEP614 src/app/api/cash-adjustments/route.ts: enforces an access or authentication boundary
+PASS STEP615 src/app/api/cash-adjustments/route.ts: contains errors at the route boundary
+PASS STEP616 src/app/api/cash-bank/reconciliation/route.ts: exports at least one HTTP method
+PASS STEP617 src/app/api/cash-bank/reconciliation/route.ts: returns a structured HTTP response
+PASS STEP618 src/app/api/cash-bank/reconciliation/route.ts: enforces an access or authentication boundary
+PASS STEP619 src/app/api/cash-bank/reconciliation/route.ts: contains errors at the route boundary
+PASS STEP620 src/app/api/cash-bank/route.ts: exports at least one HTTP method
+PASS STEP621 src/app/api/cash-bank/route.ts: returns a structured HTTP response
+PASS STEP622 src/app/api/cash-bank/route.ts: enforces an access or authentication boundary
+PASS STEP623 src/app/api/cash-bank/route.ts: contains errors at the route boundary
+PASS STEP624 src/app/api/cash-book/route.ts: exports at least one HTTP method
+PASS STEP625 src/app/api/cash-book/route.ts: returns a structured HTTP response
+PASS STEP626 src/app/api/cash-book/route.ts: enforces an access or authentication boundary
+PASS STEP627 src/app/api/cash-book/route.ts: contains errors at the route boundary
+PASS STEP628 src/app/api/cheques/route.ts: exports at least one HTTP method
+PASS STEP629 src/app/api/cheques/route.ts: returns a structured HTTP response
+PASS STEP630 src/app/api/cheques/route.ts: enforces an access or authentication boundary
+PASS STEP631 src/app/api/cheques/route.ts: contains errors at the route boundary
+PASS STEP632 src/app/api/customer-receipts/[id]/reverse/route.ts: exports at least one HTTP method
+PASS STEP633 src/app/api/customer-receipts/[id]/reverse/route.ts: returns a structured HTTP response
+PASS STEP634 src/app/api/customer-receipts/[id]/reverse/route.ts: enforces an access or authentication boundary
+PASS STEP635 src/app/api/customer-receipts/[id]/reverse/route.ts: contains errors at the route boundary
+PASS STEP636 src/app/api/customer-receipts/route.ts: exports at least one HTTP method
+PASS STEP637 src/app/api/customer-receipts/route.ts: returns a structured HTTP response
+PASS STEP638 src/app/api/customer-receipts/route.ts: enforces an access or authentication boundary
+PASS STEP639 src/app/api/customer-receipts/route.ts: contains errors at the route boundary
+PASS STEP640 src/app/api/customers/route.ts: exports at least one HTTP method
+PASS STEP641 src/app/api/customers/route.ts: returns a structured HTTP response
+PASS STEP642 src/app/api/customers/route.ts: enforces an access or authentication boundary
+PASS STEP643 src/app/api/customers/route.ts: contains errors at the route boundary
+PASS STEP644 src/app/api/daily-cash-closing/route.ts: exports at least one HTTP method
+PASS STEP645 src/app/api/daily-cash-closing/route.ts: returns a structured HTTP response
+PASS STEP646 src/app/api/daily-cash-closing/route.ts: enforces an access or authentication boundary
+PASS STEP647 src/app/api/daily-cash-closing/route.ts: contains errors at the route boundary
+PASS STEP648 src/app/api/damage-stock/reconciliation/route.ts: exports at least one HTTP method
+PASS STEP649 src/app/api/damage-stock/reconciliation/route.ts: returns a structured HTTP response
+PASS STEP650 src/app/api/damage-stock/reconciliation/route.ts: enforces an access or authentication boundary
+PASS STEP651 src/app/api/damage-stock/reconciliation/route.ts: contains errors at the route boundary
+PASS STEP652 src/app/api/damage-stock/route.ts: exports at least one HTTP method
+PASS STEP653 src/app/api/damage-stock/route.ts: returns a structured HTTP response
+PASS STEP654 src/app/api/damage-stock/route.ts: enforces an access or authentication boundary
+PASS STEP655 src/app/api/damage-stock/route.ts: contains errors at the route boundary
+PASS STEP656 src/app/api/expenses/route.ts: exports at least one HTTP method
+PASS STEP657 src/app/api/expenses/route.ts: returns a structured HTTP response
+PASS STEP658 src/app/api/expenses/route.ts: enforces an access or authentication boundary
+PASS STEP659 src/app/api/expenses/route.ts: contains errors at the route boundary
+PASS STEP660 src/app/api/general-ledger/route.ts: exports at least one HTTP method
+PASS STEP661 src/app/api/general-ledger/route.ts: returns a structured HTTP response
+PASS STEP662 src/app/api/general-ledger/route.ts: enforces an access or authentication boundary
+PASS STEP663 src/app/api/general-ledger/route.ts: contains errors at the route boundary
+PASS STEP664 src/app/api/inventory/accounting-reconciliation/route.ts: exports at least one HTTP method
+PASS STEP665 src/app/api/inventory/accounting-reconciliation/route.ts: returns a structured HTTP response
+PASS STEP666 src/app/api/inventory/accounting-reconciliation/route.ts: enforces an access or authentication boundary
+PASS STEP667 src/app/api/inventory/accounting-reconciliation/route.ts: contains errors at the route boundary
+PASS STEP668 src/app/api/inventory/ledger-audit/route.ts: exports at least one HTTP method
+PASS STEP669 src/app/api/inventory/ledger-audit/route.ts: returns a structured HTTP response
+PASS STEP670 src/app/api/inventory/ledger-audit/route.ts: enforces an access or authentication boundary
+PASS STEP671 src/app/api/inventory/ledger-audit/route.ts: contains errors at the route boundary
+PASS STEP672 src/app/api/inventory/opening-stock-audit/route.ts: exports at least one HTTP method
+PASS STEP673 src/app/api/inventory/opening-stock-audit/route.ts: returns a structured HTTP response
+PASS STEP674 src/app/api/inventory/opening-stock-audit/route.ts: enforces an access or authentication boundary
+PASS STEP675 src/app/api/inventory/opening-stock-audit/route.ts: contains errors at the route boundary
+PASS STEP676 src/app/api/inventory/reconciliation/route.ts: exports at least one HTTP method
+PASS STEP677 src/app/api/inventory/reconciliation/route.ts: returns a structured HTTP response
+PASS STEP678 src/app/api/inventory/reconciliation/route.ts: enforces an access or authentication boundary
+PASS STEP679 src/app/api/inventory/reconciliation/route.ts: contains errors at the route boundary
+PASS STEP680 src/app/api/inventory/route.ts: exports at least one HTTP method
+PASS STEP681 src/app/api/inventory/route.ts: returns a structured HTTP response
+PASS STEP682 src/app/api/inventory/route.ts: enforces an access or authentication boundary
+PASS STEP683 src/app/api/inventory/route.ts: contains errors at the route boundary
+PASS STEP684 src/app/api/journal-vouchers/route.ts: exports at least one HTTP method
+PASS STEP685 src/app/api/journal-vouchers/route.ts: returns a structured HTTP response
+PASS STEP686 src/app/api/journal-vouchers/route.ts: enforces an access or authentication boundary
+PASS STEP687 src/app/api/journal-vouchers/route.ts: contains errors at the route boundary
+PASS STEP688 src/app/api/party-ledger/reconciliation/route.ts: exports at least one HTTP method
+PASS STEP689 src/app/api/party-ledger/reconciliation/route.ts: returns a structured HTTP response
+PASS STEP690 src/app/api/party-ledger/reconciliation/route.ts: enforces an access or authentication boundary
+PASS STEP691 src/app/api/party-ledger/reconciliation/route.ts: contains errors at the route boundary
+PASS STEP692 src/app/api/purchase-returns/route.ts: exports at least one HTTP method
+PASS STEP693 src/app/api/purchase-returns/route.ts: returns a structured HTTP response
+PASS STEP694 src/app/api/purchase-returns/route.ts: enforces an access or authentication boundary
+PASS STEP695 src/app/api/purchase-returns/route.ts: contains errors at the route boundary
+PASS STEP696 src/app/api/purchases/route.ts: exports at least one HTTP method
+PASS STEP697 src/app/api/purchases/route.ts: returns a structured HTTP response
+PASS STEP698 src/app/api/purchases/route.ts: enforces an access or authentication boundary
+PASS STEP699 src/app/api/purchases/route.ts: contains errors at the route boundary
+PASS STEP700 src/app/api/reports/ageing/route.ts: exports at least one HTTP method
+PASS STEP701 src/app/api/reports/ageing/route.ts: returns a structured HTTP response
+PASS STEP702 src/app/api/reports/ageing/route.ts: enforces an access or authentication boundary
+PASS STEP703 src/app/api/reports/ageing/route.ts: contains errors at the route boundary
+PASS STEP704 src/app/api/reports/dsr/route.ts: exports at least one HTTP method
+PASS STEP705 src/app/api/reports/dsr/route.ts: returns a structured HTTP response
+PASS STEP706 src/app/api/reports/dsr/route.ts: enforces an access or authentication boundary
+PASS STEP707 src/app/api/reports/dsr/route.ts: contains errors at the route boundary
+PASS STEP708 src/app/api/reports/profit-loss/route.ts: exports at least one HTTP method
+PASS STEP709 src/app/api/reports/profit-loss/route.ts: returns a structured HTTP response
+PASS STEP710 src/app/api/reports/profit-loss/route.ts: enforces an access or authentication boundary
+PASS STEP711 src/app/api/reports/profit-loss/route.ts: contains errors at the route boundary
+PASS STEP712 src/app/api/sales-returns/route.ts: exports at least one HTTP method
+PASS STEP713 src/app/api/sales-returns/route.ts: returns a structured HTTP response
+PASS STEP714 src/app/api/sales-returns/route.ts: enforces an access or authentication boundary
+PASS STEP715 src/app/api/sales-returns/route.ts: contains errors at the route boundary
+PASS STEP716 src/app/api/sales/route.ts: exports at least one HTTP method
+PASS STEP717 src/app/api/sales/route.ts: returns a structured HTTP response
+PASS STEP718 src/app/api/sales/route.ts: enforces an access or authentication boundary
+PASS STEP719 src/app/api/sales/route.ts: contains errors at the route boundary
+PASS STEP720 src/app/api/salesman-settlements/route.ts: exports at least one HTTP method
+PASS STEP721 src/app/api/salesman-settlements/route.ts: returns a structured HTTP response
+PASS STEP722 src/app/api/salesman-settlements/route.ts: enforces an access or authentication boundary
+PASS STEP723 src/app/api/salesman-settlements/route.ts: contains errors at the route boundary
+PASS STEP724 src/app/api/settings/company/route.ts: exports at least one HTTP method
+PASS STEP725 src/app/api/settings/company/route.ts: returns a structured HTTP response
+PASS STEP726 src/app/api/settings/company/route.ts: enforces an access or authentication boundary
+PASS STEP727 src/app/api/settings/company/route.ts: contains errors at the route boundary
+PASS STEP728 src/app/api/settings/database-mode/route.ts: exports at least one HTTP method
+PASS STEP729 src/app/api/settings/database-mode/route.ts: returns a structured HTTP response
+PASS STEP730 src/app/api/settings/database-mode/route.ts: enforces an access or authentication boundary
+PASS STEP731 src/app/api/settings/database-mode/route.ts: contains errors at the route boundary
+PASS STEP732 src/app/api/staff/route.ts: exports at least one HTTP method
+PASS STEP733 src/app/api/staff/route.ts: returns a structured HTTP response
+PASS STEP734 src/app/api/staff/route.ts: enforces an access or authentication boundary
+PASS STEP735 src/app/api/staff/route.ts: contains errors at the route boundary
+PASS STEP736 src/app/api/stock-operations/route.ts: exports at least one HTTP method
+PASS STEP737 src/app/api/stock-operations/route.ts: returns a structured HTTP response
+PASS STEP738 src/app/api/stock-operations/route.ts: enforces an access or authentication boundary
+PASS STEP739 src/app/api/stock-operations/route.ts: contains errors at the route boundary
+PASS STEP740 src/app/api/trial-balance/route.ts: exports at least one HTTP method
+PASS STEP741 src/app/api/trial-balance/route.ts: returns a structured HTTP response
+PASS STEP742 src/app/api/trial-balance/route.ts: enforces an access or authentication boundary
+PASS STEP743 src/app/api/trial-balance/route.ts: contains errors at the route boundary
+PASS STEP744 src/app/api/users/route.ts: exports at least one HTTP method
+PASS STEP745 src/app/api/users/route.ts: returns a structured HTTP response
+PASS STEP746 src/app/api/users/route.ts: enforces an access or authentication boundary
+PASS STEP747 src/app/api/users/route.ts: contains errors at the route boundary
+PASS STEP748 src/app/api/vehicles/route.ts: exports at least one HTTP method
+PASS STEP749 src/app/api/vehicles/route.ts: returns a structured HTTP response
+PASS STEP750 src/app/api/vehicles/route.ts: enforces an access or authentication boundary
+PASS STEP751 src/app/api/vehicles/route.ts: contains errors at the route boundary
+PASS STEP752 src/app/api/vendor-payments/[id]/reverse/route.ts: exports at least one HTTP method
+PASS STEP753 src/app/api/vendor-payments/[id]/reverse/route.ts: returns a structured HTTP response
+PASS STEP754 src/app/api/vendor-payments/[id]/reverse/route.ts: enforces an access or authentication boundary
+PASS STEP755 src/app/api/vendor-payments/[id]/reverse/route.ts: contains errors at the route boundary
+PASS STEP756 src/app/api/vendor-payments/route.ts: exports at least one HTTP method
+PASS STEP757 src/app/api/vendor-payments/route.ts: returns a structured HTTP response
+PASS STEP758 src/app/api/vendor-payments/route.ts: enforces an access or authentication boundary
+PASS STEP759 src/app/api/vendor-payments/route.ts: contains errors at the route boundary
+PASS STEP760 src/app/api/vendors/route.ts: exports at least one HTTP method
+PASS STEP761 src/app/api/vendors/route.ts: returns a structured HTTP response
+PASS STEP762 src/app/api/vendors/route.ts: enforces an access or authentication boundary
+PASS STEP763 src/app/api/vendors/route.ts: contains errors at the route boundary
+PASS STEP764 schema company_settings: table declaration exists
+PASS STEP765 schema company_settings: primary key is defined
+PASS STEP766 schema company_settings: at least one integrity constraint exists
+PASS STEP767 schema roles: table declaration exists
+PASS STEP768 schema roles: primary key is defined
+PASS STEP769 schema roles: at least one integrity constraint exists
+PASS STEP770 schema users: table declaration exists
+PASS STEP771 schema users: primary key is defined
+PASS STEP772 schema users: at least one integrity constraint exists
+PASS STEP773 schema user_permissions: table declaration exists
+PASS STEP774 schema user_permissions: primary key is defined
+PASS STEP775 schema user_permissions: at least one integrity constraint exists
+PASS STEP776 schema document_sequences: table declaration exists
+PASS STEP777 schema document_sequences: primary key is defined
+PASS STEP778 schema document_sequences: at least one integrity constraint exists
+PASS STEP779 schema chart_of_accounts: table declaration exists
+PASS STEP780 schema chart_of_accounts: primary key is defined
+PASS STEP781 schema chart_of_accounts: at least one integrity constraint exists
+PASS STEP782 schema journal_entries: table declaration exists
+PASS STEP783 schema journal_entries: primary key is defined
+PASS STEP784 schema journal_entries: at least one integrity constraint exists
+PASS STEP785 schema journal_lines: table declaration exists
+PASS STEP786 schema journal_lines: primary key is defined
+PASS STEP787 schema journal_lines: at least one integrity constraint exists
+PASS STEP788 schema cash_bank_accounts: table declaration exists
+PASS STEP789 schema cash_bank_accounts: primary key is defined
+PASS STEP790 schema cash_bank_accounts: at least one integrity constraint exists
+PASS STEP791 schema cash_bank_transactions: table declaration exists
+PASS STEP792 schema cash_bank_transactions: primary key is defined
+PASS STEP793 schema cash_bank_transactions: at least one integrity constraint exists
+PASS STEP794 schema daily_cash_closings: table declaration exists
+PASS STEP795 schema daily_cash_closings: primary key is defined
+PASS STEP796 schema daily_cash_closings: at least one integrity constraint exists
+PASS STEP797 schema customers: table declaration exists
+PASS STEP798 schema customers: primary key is defined
+PASS STEP799 schema customers: at least one integrity constraint exists
+PASS STEP800 schema vendors: table declaration exists
+PASS STEP801 schema vendors: primary key is defined
+PASS STEP802 schema vendors: at least one integrity constraint exists
+PASS STEP803 schema order_bookers: table declaration exists
+PASS STEP804 schema order_bookers: primary key is defined
+PASS STEP805 schema order_bookers: at least one integrity constraint exists
+PASS STEP806 schema salesmen: table declaration exists
+PASS STEP807 schema salesmen: primary key is defined
+PASS STEP808 schema salesmen: at least one integrity constraint exists
+PASS STEP809 schema vehicles: table declaration exists
+PASS STEP810 schema vehicles: primary key is defined
+PASS STEP811 schema vehicles: at least one integrity constraint exists
+PASS STEP812 schema categories: table declaration exists
+PASS STEP813 schema categories: primary key is defined
+PASS STEP814 schema categories: at least one integrity constraint exists
+PASS STEP815 schema units: table declaration exists
+PASS STEP816 schema units: primary key is defined
+PASS STEP817 schema units: at least one integrity constraint exists
+PASS STEP818 schema warehouses: table declaration exists
+PASS STEP819 schema warehouses: primary key is defined
+PASS STEP820 schema warehouses: at least one integrity constraint exists
+PASS STEP821 schema products: table declaration exists
+PASS STEP822 schema products: primary key is defined
+PASS STEP823 schema products: at least one integrity constraint exists
+PASS STEP824 schema warehouse_stock: table declaration exists
+PASS STEP825 schema warehouse_stock: primary key is defined
+PASS STEP826 schema warehouse_stock: at least one integrity constraint exists
+PASS STEP827 schema stock_ledger: table declaration exists
+PASS STEP828 schema stock_ledger: primary key is defined
+PASS STEP829 schema stock_ledger: at least one integrity constraint exists
+PASS STEP830 schema stock_transfers: table declaration exists
+PASS STEP831 schema stock_transfers: primary key is defined
+PASS STEP832 schema stock_transfers: at least one integrity constraint exists
+PASS STEP833 schema stock_transfer_items: table declaration exists
+PASS STEP834 schema stock_transfer_items: primary key is defined
+PASS STEP835 schema stock_transfer_items: at least one integrity constraint exists
+PASS STEP836 schema stock_adjustments: table declaration exists
+PASS STEP837 schema stock_adjustments: primary key is defined
+PASS STEP838 schema stock_adjustments: at least one integrity constraint exists
+PASS STEP839 schema sales_invoices: table declaration exists
+PASS STEP840 schema sales_invoices: primary key is defined
+PASS STEP841 schema sales_invoices: at least one integrity constraint exists
+PASS STEP842 schema sales_invoice_items: table declaration exists
+PASS STEP843 schema sales_invoice_items: primary key is defined
+PASS STEP844 schema sales_invoice_items: at least one integrity constraint exists
+PASS STEP845 schema sales_returns: table declaration exists
+PASS STEP846 schema sales_returns: primary key is defined
+PASS STEP847 schema sales_returns: at least one integrity constraint exists
+PASS STEP848 schema sales_return_items: table declaration exists
+PASS STEP849 schema sales_return_items: primary key is defined
+PASS STEP850 schema sales_return_items: at least one integrity constraint exists
+PASS STEP851 schema damage_stock_entries: table declaration exists
+PASS STEP852 schema damage_stock_entries: primary key is defined
+PASS STEP853 schema damage_stock_entries: at least one integrity constraint exists
+PASS STEP854 schema damage_stock_items: table declaration exists
+PASS STEP855 schema damage_stock_items: primary key is defined
+PASS STEP856 schema damage_stock_items: at least one integrity constraint exists
+PASS STEP857 schema purchase_invoices: table declaration exists
+PASS STEP858 schema purchase_invoices: primary key is defined
+PASS STEP859 schema purchase_invoices: at least one integrity constraint exists
+PASS STEP860 schema purchase_invoice_items: table declaration exists
+PASS STEP861 schema purchase_invoice_items: primary key is defined
+PASS STEP862 schema purchase_invoice_items: at least one integrity constraint exists
+PASS STEP863 schema purchase_returns: table declaration exists
+PASS STEP864 schema purchase_returns: primary key is defined
+PASS STEP865 schema purchase_returns: at least one integrity constraint exists
+PASS STEP866 schema purchase_return_items: table declaration exists
+PASS STEP867 schema purchase_return_items: primary key is defined
+PASS STEP868 schema purchase_return_items: at least one integrity constraint exists
+PASS STEP869 schema customer_receipts: table declaration exists
+PASS STEP870 schema customer_receipts: primary key is defined
+PASS STEP871 schema customer_receipts: at least one integrity constraint exists
+PASS STEP872 schema customer_payment_allocations: table declaration exists
+PASS STEP873 schema customer_payment_allocations: primary key is defined
+PASS STEP874 schema customer_payment_allocations: at least one integrity constraint exists
+PASS STEP875 schema vendor_payments: table declaration exists
+PASS STEP876 schema vendor_payments: primary key is defined
+PASS STEP877 schema vendor_payments: at least one integrity constraint exists
+PASS STEP878 schema vendor_payment_allocations: table declaration exists
+PASS STEP879 schema vendor_payment_allocations: primary key is defined
+PASS STEP880 schema vendor_payment_allocations: at least one integrity constraint exists
+PASS STEP881 schema salesman_settlements: table declaration exists
+PASS STEP882 schema salesman_settlements: primary key is defined
+PASS STEP883 schema salesman_settlements: at least one integrity constraint exists
+PASS STEP884 schema salesman_settlement_lines: table declaration exists
+PASS STEP885 schema salesman_settlement_lines: primary key is defined
+PASS STEP886 schema salesman_settlement_lines: at least one integrity constraint exists
+PASS STEP887 schema cheques: table declaration exists
+PASS STEP888 schema cheques: primary key is defined
+PASS STEP889 schema cheques: at least one integrity constraint exists
+PASS STEP890 schema cheque_journal_links: table declaration exists
+PASS STEP891 schema cheque_journal_links: primary key is defined
+PASS STEP892 schema cheque_journal_links: at least one integrity constraint exists
+PASS STEP893 schema expense_categories: table declaration exists
+PASS STEP894 schema expense_categories: primary key is defined
+PASS STEP895 schema expense_categories: at least one integrity constraint exists
+PASS STEP896 schema expenses: table declaration exists
+PASS STEP897 schema expenses: primary key is defined
+PASS STEP898 schema expenses: at least one integrity constraint exists
+PASS STEP899 schema attachments: table declaration exists
+PASS STEP900 schema attachments: primary key is defined
+PASS STEP901 schema attachments: at least one integrity constraint exists
+PASS STEP902 schema audit_logs: table declaration exists
+PASS STEP903 schema audit_logs: primary key is defined
+PASS STEP904 schema audit_logs: at least one integrity constraint exists
+PASS STEP905 schema backup_logs: table declaration exists
+PASS STEP906 schema backup_logs: primary key is defined
+PASS STEP907 schema backup_logs: at least one integrity constraint exists
+PASS STEP908 src/components/ActivityHistoryManager.tsx: component source is readable
+PASS STEP909 src/components/ActivityHistoryManager.tsx: exports a React component
+PASS STEP910 src/components/AdvanceAdjustmentsManager.tsx: component source is readable
+PASS STEP911 src/components/AdvanceAdjustmentsManager.tsx: exports a React component
+PASS STEP912 src/components/AgeingManager.tsx: component source is readable
+PASS STEP913 src/components/AgeingManager.tsx: exports a React component
+PASS STEP914 src/components/AuditExceptionReviewsManager.tsx: component source is readable
+PASS STEP915 src/components/AuditExceptionReviewsManager.tsx: exports a React component
+PASS STEP916 src/components/BalanceSheetManager.tsx: component source is readable
+PASS STEP917 src/components/BalanceSheetManager.tsx: exports a React component
+PASS STEP918 src/components/BankReconciliationManager.tsx: component source is readable
+PASS STEP919 src/components/BankReconciliationManager.tsx: exports a React component
+PASS STEP920 src/components/CashAdjustmentsManager.tsx: component source is readable
+PASS STEP921 src/components/CashAdjustmentsManager.tsx: exports a React component
+PASS STEP922 src/components/CashBankManager.tsx: component source is readable
+PASS STEP923 src/components/CashBankManager.tsx: exports a React component
+PASS STEP924 src/components/CashBookManager.tsx: component source is readable
+PASS STEP925 src/components/CashBookManager.tsx: exports a React component
+PASS STEP926 src/components/ChequesManager.tsx: component source is readable
+PASS STEP927 src/components/ChequesManager.tsx: exports a React component
+PASS STEP928 src/components/CompanySettingsManager.tsx: component source is readable
+PASS STEP929 src/components/CompanySettingsManager.tsx: exports a React component
+PASS STEP930 src/components/CustomerReceiptsManager.tsx: component source is readable
+PASS STEP931 src/components/CustomerReceiptsManager.tsx: exports a React component
+PASS STEP932 src/components/CustomersManager.tsx: component source is readable
+PASS STEP933 src/components/CustomersManager.tsx: exports a React component
+PASS STEP934 src/components/DailyCashClosingManager.tsx: component source is readable
+PASS STEP935 src/components/DailyCashClosingManager.tsx: exports a React component
+PASS STEP936 src/components/DsrManager.tsx: component source is readable
+PASS STEP937 src/components/DsrManager.tsx: exports a React component
+PASS STEP938 src/components/ExpensesManager.tsx: component source is readable
+PASS STEP939 src/components/ExpensesManager.tsx: exports a React component
+PASS STEP940 src/components/GeneralLedgerManager.tsx: component source is readable
+PASS STEP941 src/components/GeneralLedgerManager.tsx: exports a React component
+PASS STEP942 src/components/InventoryManager.tsx: component source is readable
+PASS STEP943 src/components/InventoryManager.tsx: exports a React component
+PASS STEP944 src/components/JournalVouchersManager.tsx: component source is readable
+PASS STEP945 src/components/JournalVouchersManager.tsx: exports a React component
+PASS STEP946 src/components/ProfitLossManager.tsx: component source is readable
+PASS STEP947 src/components/ProfitLossManager.tsx: exports a React component
+PASS STEP948 src/components/PurchaseInvoiceManager.tsx: component source is readable
+PASS STEP949 src/components/PurchaseInvoiceManager.tsx: exports a React component
+PASS STEP950 src/components/PurchaseReturnsManager.tsx: component source is readable
+PASS STEP951 src/components/PurchaseReturnsManager.tsx: exports a React component
+PASS STEP952 src/components/ReconciliationAuditDashboard.tsx: component source is readable
+PASS STEP953 src/components/ReconciliationAuditDashboard.tsx: exports a React component
+PASS STEP954 src/components/ReportsHub.tsx: component source is readable
+PASS STEP955 src/components/ReportsHub.tsx: exports a React component
+PASS STEP956 src/components/SalesInvoiceManager.tsx: component source is readable
+PASS STEP957 src/components/SalesInvoiceManager.tsx: exports a React component
+PASS STEP958 src/components/SalesReturnsManager.tsx: component source is readable
+PASS STEP959 src/components/SalesReturnsManager.tsx: exports a React component
+PASS STEP960 src/components/SalesmanSettlementManager.tsx: component source is readable
+PASS STEP961 src/components/SalesmanSettlementManager.tsx: exports a React component
+PASS STEP962 src/components/StaffManager.tsx: component source is readable
+PASS STEP963 src/components/StaffManager.tsx: exports a React component
+PASS STEP964 src/components/StockOperationsManager.tsx: component source is readable
+PASS STEP965 src/components/StockOperationsManager.tsx: exports a React component
+PASS STEP966 src/components/TrialBalanceManager.tsx: component source is readable
+PASS STEP967 src/components/TrialBalanceManager.tsx: exports a React component
+PASS STEP968 src/components/UserManagementManager.tsx: component source is readable
+PASS STEP969 src/components/UserManagementManager.tsx: exports a React component
+PASS STEP970 src/components/VehiclesManager.tsx: component source is readable
+PASS STEP971 src/components/VehiclesManager.tsx: exports a React component
+PASS STEP972 src/components/VendorPaymentsManager.tsx: component source is readable
+PASS STEP973 src/components/VendorPaymentsManager.tsx: exports a React component
+PASS STEP974 src/components/VendorsManager.tsx: component source is readable
+PASS STEP975 src/components/VendorsManager.tsx: exports a React component
+PASS REGRESSION activity-history rejects impossible calendar dates
+PASS REGRESSION activity-history uses shared CSV-safe cell formatter
+PASS REGRESSION CSV formatter prefixes spreadsheet formula strings
+PASS REGRESSION CSV formatter escapes embedded quote characters
+PASS REGRESSION cheque register export uses shared CSV-safe formatter
+PASS REGRESSION cheque audit history export uses shared CSV-safe formatter
+PASS REGRESSION reconciliation export uses shared CSV-safe formatter
+PASS REGRESSION CSV helper preserves numeric values as numeric cells
+PASS RUNTIME formula equals neutralized
+PASS RUNTIME formula plus neutralized
+PASS RUNTIME formula minus neutralized
+PASS RUNTIME formula at neutralized
+PASS RUNTIME leading whitespace formula neutralized
+PASS RUNTIME leading tab formula neutralized
+PASS RUNTIME ordinary text unchanged
+PASS RUNTIME embedded commas quoted
+PASS RUNTIME embedded quotes doubled
+PASS RUNTIME null becomes empty cell
+PASS RUNTIME numeric negative remains numeric
+PASS RUNTIME numeric amount remains numeric
+PASS RUNTIME object serialized and quoted
+PASS RUNTIME formula with CR prefix neutralized
+PASS RUNTIME formula with newline prefix neutralized
+PASS RUNTIME formula after Unicode BOM neutralized
+PASS RUNTIME formula after non-breaking space neutralized
+PASS RUNTIME formula after Unicode line separator neutralized
+STEP572-971: numbered source/schema checks 404/404; regression 8/8; runtime 18/18.
+
+> ai-trading-erp@1.0.0 test:erp-quality:step972-1971
+> node scripts/test-erp-quality-step972-1971.cjs
+
+PASS REGRESSION CSV formula after BOM is neutralized
+PASS REGRESSION CSV formula after NBSP is neutralized
+PASS REGRESSION CSV formula after Unicode line separator is neutralized
+PASS REGRESSION CSV formula after tab is neutralized
+PASS REGRESSION CSV numeric negative remains a numeric cell
+PASS REGRESSION CSV embedded quote is escaped
+PASS REGRESSION CSV null becomes empty cell
+PASS REGRESSION CSV ordinary text remains unchanged
+PASS STEP972 src/app/api/activity-history/route.ts: source is present and substantive
+PASS STEP973 src/app/api/activity-history/route.ts: exports an HTTP handler
+PASS STEP974 src/app/api/activity-history/route.ts: returns a structured response
+PASS STEP975 src/app/api/activity-history/route.ts: has an explicit access boundary
+PASS STEP976 src/app/api/activity-history/route.ts: handles route failures
+PASS STEP977 src/app/api/activity-history/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP978 src/app/api/activity-history/route.ts: contains no dynamic code execution
+PASS STEP979 src/app/api/activity-history/route.ts: contains no obvious hard-coded credential
+PASS STEP980 src/app/api/activity-history/summary/route.ts: source is present and substantive
+PASS STEP981 src/app/api/activity-history/summary/route.ts: exports an HTTP handler
+PASS STEP982 src/app/api/activity-history/summary/route.ts: returns a structured response
+PASS STEP983 src/app/api/activity-history/summary/route.ts: has an explicit access boundary
+PASS STEP984 src/app/api/activity-history/summary/route.ts: handles route failures
+PASS STEP985 src/app/api/activity-history/summary/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP986 src/app/api/activity-history/summary/route.ts: contains no dynamic code execution
+PASS STEP987 src/app/api/activity-history/summary/route.ts: contains no obvious hard-coded credential
+PASS STEP988 src/app/api/advance-adjustments/route.ts: source is present and substantive
+PASS STEP989 src/app/api/advance-adjustments/route.ts: exports an HTTP handler
+PASS STEP990 src/app/api/advance-adjustments/route.ts: returns a structured response
+PASS STEP991 src/app/api/advance-adjustments/route.ts: has an explicit access boundary
+PASS STEP992 src/app/api/advance-adjustments/route.ts: handles route failures
+PASS STEP993 src/app/api/advance-adjustments/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP994 src/app/api/advance-adjustments/route.ts: contains no dynamic code execution
+PASS STEP995 src/app/api/advance-adjustments/route.ts: contains no obvious hard-coded credential
+PASS STEP996 src/app/api/ageing/route.ts: source is present and substantive
+PASS STEP997 src/app/api/ageing/route.ts: exports an HTTP handler
+PASS STEP998 src/app/api/ageing/route.ts: returns a structured response
+PASS STEP999 src/app/api/ageing/route.ts: has an explicit access boundary
+PASS STEP1000 src/app/api/ageing/route.ts: handles route failures
+PASS STEP1001 src/app/api/ageing/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1002 src/app/api/ageing/route.ts: contains no dynamic code execution
+PASS STEP1003 src/app/api/ageing/route.ts: contains no obvious hard-coded credential
+PASS STEP1004 src/app/api/audit-exceptions/reviews/route.ts: source is present and substantive
+PASS STEP1005 src/app/api/audit-exceptions/reviews/route.ts: exports an HTTP handler
+PASS STEP1006 src/app/api/audit-exceptions/reviews/route.ts: returns a structured response
+PASS STEP1007 src/app/api/audit-exceptions/reviews/route.ts: has an explicit access boundary
+PASS STEP1008 src/app/api/audit-exceptions/reviews/route.ts: handles route failures
+PASS STEP1009 src/app/api/audit-exceptions/reviews/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1010 src/app/api/audit-exceptions/reviews/route.ts: contains no dynamic code execution
+PASS STEP1011 src/app/api/audit-exceptions/reviews/route.ts: contains no obvious hard-coded credential
+PASS STEP1012 src/app/api/auth/login/route.ts: source is present and substantive
+PASS STEP1013 src/app/api/auth/login/route.ts: exports an HTTP handler
+PASS STEP1014 src/app/api/auth/login/route.ts: returns a structured response
+PASS STEP1015 src/app/api/auth/login/route.ts: has an explicit access boundary
+PASS STEP1016 src/app/api/auth/login/route.ts: handles route failures
+PASS STEP1017 src/app/api/auth/login/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1018 src/app/api/auth/login/route.ts: contains no dynamic code execution
+PASS STEP1019 src/app/api/auth/login/route.ts: contains no obvious hard-coded credential
+PASS STEP1020 src/app/api/auth/logout/route.ts: source is present and substantive
+PASS STEP1021 src/app/api/auth/logout/route.ts: exports an HTTP handler
+PASS STEP1022 src/app/api/auth/logout/route.ts: returns a structured response
+PASS STEP1023 src/app/api/auth/logout/route.ts: has an explicit access boundary
+PASS STEP1024 src/app/api/auth/logout/route.ts: handles route failures
+PASS STEP1025 src/app/api/auth/logout/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1026 src/app/api/auth/logout/route.ts: contains no dynamic code execution
+PASS STEP1027 src/app/api/auth/logout/route.ts: contains no obvious hard-coded credential
+PASS STEP1028 src/app/api/balance-sheet/route.ts: source is present and substantive
+PASS STEP1029 src/app/api/balance-sheet/route.ts: exports an HTTP handler
+PASS STEP1030 src/app/api/balance-sheet/route.ts: returns a structured response
+PASS STEP1031 src/app/api/balance-sheet/route.ts: has an explicit access boundary
+PASS STEP1032 src/app/api/balance-sheet/route.ts: handles route failures
+PASS STEP1033 src/app/api/balance-sheet/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1034 src/app/api/balance-sheet/route.ts: contains no dynamic code execution
+PASS STEP1035 src/app/api/balance-sheet/route.ts: contains no obvious hard-coded credential
+PASS STEP1036 src/app/api/bank-reconciliation/[id]/reopen/route.ts: source is present and substantive
+PASS STEP1037 src/app/api/bank-reconciliation/[id]/reopen/route.ts: exports an HTTP handler
+PASS STEP1038 src/app/api/bank-reconciliation/[id]/reopen/route.ts: returns a structured response
+PASS STEP1039 src/app/api/bank-reconciliation/[id]/reopen/route.ts: has an explicit access boundary
+PASS STEP1040 src/app/api/bank-reconciliation/[id]/reopen/route.ts: handles route failures
+PASS STEP1041 src/app/api/bank-reconciliation/[id]/reopen/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1042 src/app/api/bank-reconciliation/[id]/reopen/route.ts: contains no dynamic code execution
+PASS STEP1043 src/app/api/bank-reconciliation/[id]/reopen/route.ts: contains no obvious hard-coded credential
+PASS STEP1044 src/app/api/bank-reconciliation/route.ts: source is present and substantive
+PASS STEP1045 src/app/api/bank-reconciliation/route.ts: exports an HTTP handler
+PASS STEP1046 src/app/api/bank-reconciliation/route.ts: returns a structured response
+PASS STEP1047 src/app/api/bank-reconciliation/route.ts: has an explicit access boundary
+PASS STEP1048 src/app/api/bank-reconciliation/route.ts: handles route failures
+PASS STEP1049 src/app/api/bank-reconciliation/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1050 src/app/api/bank-reconciliation/route.ts: contains no dynamic code execution
+PASS STEP1051 src/app/api/bank-reconciliation/route.ts: contains no obvious hard-coded credential
+PASS STEP1052 src/app/api/cash-adjustments/route.ts: source is present and substantive
+PASS STEP1053 src/app/api/cash-adjustments/route.ts: exports an HTTP handler
+PASS STEP1054 src/app/api/cash-adjustments/route.ts: returns a structured response
+PASS STEP1055 src/app/api/cash-adjustments/route.ts: has an explicit access boundary
+PASS STEP1056 src/app/api/cash-adjustments/route.ts: handles route failures
+PASS STEP1057 src/app/api/cash-adjustments/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1058 src/app/api/cash-adjustments/route.ts: contains no dynamic code execution
+PASS STEP1059 src/app/api/cash-adjustments/route.ts: contains no obvious hard-coded credential
+PASS STEP1060 src/app/api/cash-bank/reconciliation/route.ts: source is present and substantive
+PASS STEP1061 src/app/api/cash-bank/reconciliation/route.ts: exports an HTTP handler
+PASS STEP1062 src/app/api/cash-bank/reconciliation/route.ts: returns a structured response
+PASS STEP1063 src/app/api/cash-bank/reconciliation/route.ts: has an explicit access boundary
+PASS STEP1064 src/app/api/cash-bank/reconciliation/route.ts: handles route failures
+PASS STEP1065 src/app/api/cash-bank/reconciliation/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1066 src/app/api/cash-bank/reconciliation/route.ts: contains no dynamic code execution
+PASS STEP1067 src/app/api/cash-bank/reconciliation/route.ts: contains no obvious hard-coded credential
+PASS STEP1068 src/app/api/cash-bank/route.ts: source is present and substantive
+PASS STEP1069 src/app/api/cash-bank/route.ts: exports an HTTP handler
+PASS STEP1070 src/app/api/cash-bank/route.ts: returns a structured response
+PASS STEP1071 src/app/api/cash-bank/route.ts: has an explicit access boundary
+PASS STEP1072 src/app/api/cash-bank/route.ts: handles route failures
+PASS STEP1073 src/app/api/cash-bank/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1074 src/app/api/cash-bank/route.ts: contains no dynamic code execution
+PASS STEP1075 src/app/api/cash-bank/route.ts: contains no obvious hard-coded credential
+PASS STEP1076 src/app/api/cash-book/route.ts: source is present and substantive
+PASS STEP1077 src/app/api/cash-book/route.ts: exports an HTTP handler
+PASS STEP1078 src/app/api/cash-book/route.ts: returns a structured response
+PASS STEP1079 src/app/api/cash-book/route.ts: has an explicit access boundary
+PASS STEP1080 src/app/api/cash-book/route.ts: handles route failures
+PASS STEP1081 src/app/api/cash-book/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1082 src/app/api/cash-book/route.ts: contains no dynamic code execution
+PASS STEP1083 src/app/api/cash-book/route.ts: contains no obvious hard-coded credential
+PASS STEP1084 src/app/api/cheques/route.ts: source is present and substantive
+PASS STEP1085 src/app/api/cheques/route.ts: exports an HTTP handler
+PASS STEP1086 src/app/api/cheques/route.ts: returns a structured response
+PASS STEP1087 src/app/api/cheques/route.ts: has an explicit access boundary
+PASS STEP1088 src/app/api/cheques/route.ts: handles route failures
+PASS STEP1089 src/app/api/cheques/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1090 src/app/api/cheques/route.ts: contains no dynamic code execution
+PASS STEP1091 src/app/api/cheques/route.ts: contains no obvious hard-coded credential
+PASS STEP1092 src/app/api/customer-receipts/[id]/reverse/route.ts: source is present and substantive
+PASS STEP1093 src/app/api/customer-receipts/[id]/reverse/route.ts: exports an HTTP handler
+PASS STEP1094 src/app/api/customer-receipts/[id]/reverse/route.ts: returns a structured response
+PASS STEP1095 src/app/api/customer-receipts/[id]/reverse/route.ts: has an explicit access boundary
+PASS STEP1096 src/app/api/customer-receipts/[id]/reverse/route.ts: handles route failures
+PASS STEP1097 src/app/api/customer-receipts/[id]/reverse/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1098 src/app/api/customer-receipts/[id]/reverse/route.ts: contains no dynamic code execution
+PASS STEP1099 src/app/api/customer-receipts/[id]/reverse/route.ts: contains no obvious hard-coded credential
+PASS STEP1100 src/app/api/customer-receipts/route.ts: source is present and substantive
+PASS STEP1101 src/app/api/customer-receipts/route.ts: exports an HTTP handler
+PASS STEP1102 src/app/api/customer-receipts/route.ts: returns a structured response
+PASS STEP1103 src/app/api/customer-receipts/route.ts: has an explicit access boundary
+PASS STEP1104 src/app/api/customer-receipts/route.ts: handles route failures
+PASS STEP1105 src/app/api/customer-receipts/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1106 src/app/api/customer-receipts/route.ts: contains no dynamic code execution
+PASS STEP1107 src/app/api/customer-receipts/route.ts: contains no obvious hard-coded credential
+PASS STEP1108 src/app/api/customers/route.ts: source is present and substantive
+PASS STEP1109 src/app/api/customers/route.ts: exports an HTTP handler
+PASS STEP1110 src/app/api/customers/route.ts: returns a structured response
+PASS STEP1111 src/app/api/customers/route.ts: has an explicit access boundary
+PASS STEP1112 src/app/api/customers/route.ts: handles route failures
+PASS STEP1113 src/app/api/customers/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1114 src/app/api/customers/route.ts: contains no dynamic code execution
+PASS STEP1115 src/app/api/customers/route.ts: contains no obvious hard-coded credential
+PASS STEP1116 src/app/api/daily-cash-closing/route.ts: source is present and substantive
+PASS STEP1117 src/app/api/daily-cash-closing/route.ts: exports an HTTP handler
+PASS STEP1118 src/app/api/daily-cash-closing/route.ts: returns a structured response
+PASS STEP1119 src/app/api/daily-cash-closing/route.ts: has an explicit access boundary
+PASS STEP1120 src/app/api/daily-cash-closing/route.ts: handles route failures
+PASS STEP1121 src/app/api/daily-cash-closing/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1122 src/app/api/daily-cash-closing/route.ts: contains no dynamic code execution
+PASS STEP1123 src/app/api/daily-cash-closing/route.ts: contains no obvious hard-coded credential
+PASS STEP1124 src/app/api/damage-stock/reconciliation/route.ts: source is present and substantive
+PASS STEP1125 src/app/api/damage-stock/reconciliation/route.ts: exports an HTTP handler
+PASS STEP1126 src/app/api/damage-stock/reconciliation/route.ts: returns a structured response
+PASS STEP1127 src/app/api/damage-stock/reconciliation/route.ts: has an explicit access boundary
+PASS STEP1128 src/app/api/damage-stock/reconciliation/route.ts: handles route failures
+PASS STEP1129 src/app/api/damage-stock/reconciliation/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1130 src/app/api/damage-stock/reconciliation/route.ts: contains no dynamic code execution
+PASS STEP1131 src/app/api/damage-stock/reconciliation/route.ts: contains no obvious hard-coded credential
+PASS STEP1132 src/app/api/damage-stock/route.ts: source is present and substantive
+PASS STEP1133 src/app/api/damage-stock/route.ts: exports an HTTP handler
+PASS STEP1134 src/app/api/damage-stock/route.ts: returns a structured response
+PASS STEP1135 src/app/api/damage-stock/route.ts: has an explicit access boundary
+PASS STEP1136 src/app/api/damage-stock/route.ts: handles route failures
+PASS STEP1137 src/app/api/damage-stock/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1138 src/app/api/damage-stock/route.ts: contains no dynamic code execution
+PASS STEP1139 src/app/api/damage-stock/route.ts: contains no obvious hard-coded credential
+PASS STEP1140 src/app/api/expenses/route.ts: source is present and substantive
+PASS STEP1141 src/app/api/expenses/route.ts: exports an HTTP handler
+PASS STEP1142 src/app/api/expenses/route.ts: returns a structured response
+PASS STEP1143 src/app/api/expenses/route.ts: has an explicit access boundary
+PASS STEP1144 src/app/api/expenses/route.ts: handles route failures
+PASS STEP1145 src/app/api/expenses/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1146 src/app/api/expenses/route.ts: contains no dynamic code execution
+PASS STEP1147 src/app/api/expenses/route.ts: contains no obvious hard-coded credential
+PASS STEP1148 src/app/api/general-ledger/route.ts: source is present and substantive
+PASS STEP1149 src/app/api/general-ledger/route.ts: exports an HTTP handler
+PASS STEP1150 src/app/api/general-ledger/route.ts: returns a structured response
+PASS STEP1151 src/app/api/general-ledger/route.ts: has an explicit access boundary
+PASS STEP1152 src/app/api/general-ledger/route.ts: handles route failures
+PASS STEP1153 src/app/api/general-ledger/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1154 src/app/api/general-ledger/route.ts: contains no dynamic code execution
+PASS STEP1155 src/app/api/general-ledger/route.ts: contains no obvious hard-coded credential
+PASS STEP1156 src/app/api/inventory/accounting-reconciliation/route.ts: source is present and substantive
+PASS STEP1157 src/app/api/inventory/accounting-reconciliation/route.ts: exports an HTTP handler
+PASS STEP1158 src/app/api/inventory/accounting-reconciliation/route.ts: returns a structured response
+PASS STEP1159 src/app/api/inventory/accounting-reconciliation/route.ts: has an explicit access boundary
+PASS STEP1160 src/app/api/inventory/accounting-reconciliation/route.ts: handles route failures
+PASS STEP1161 src/app/api/inventory/accounting-reconciliation/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1162 src/app/api/inventory/accounting-reconciliation/route.ts: contains no dynamic code execution
+PASS STEP1163 src/app/api/inventory/accounting-reconciliation/route.ts: contains no obvious hard-coded credential
+PASS STEP1164 src/app/api/inventory/ledger-audit/route.ts: source is present and substantive
+PASS STEP1165 src/app/api/inventory/ledger-audit/route.ts: exports an HTTP handler
+PASS STEP1166 src/app/api/inventory/ledger-audit/route.ts: returns a structured response
+PASS STEP1167 src/app/api/inventory/ledger-audit/route.ts: has an explicit access boundary
+PASS STEP1168 src/app/api/inventory/ledger-audit/route.ts: handles route failures
+PASS STEP1169 src/app/api/inventory/ledger-audit/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1170 src/app/api/inventory/ledger-audit/route.ts: contains no dynamic code execution
+PASS STEP1171 src/app/api/inventory/ledger-audit/route.ts: contains no obvious hard-coded credential
+PASS STEP1172 src/app/api/inventory/opening-stock-audit/route.ts: source is present and substantive
+PASS STEP1173 src/app/api/inventory/opening-stock-audit/route.ts: exports an HTTP handler
+PASS STEP1174 src/app/api/inventory/opening-stock-audit/route.ts: returns a structured response
+PASS STEP1175 src/app/api/inventory/opening-stock-audit/route.ts: has an explicit access boundary
+PASS STEP1176 src/app/api/inventory/opening-stock-audit/route.ts: handles route failures
+PASS STEP1177 src/app/api/inventory/opening-stock-audit/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1178 src/app/api/inventory/opening-stock-audit/route.ts: contains no dynamic code execution
+PASS STEP1179 src/app/api/inventory/opening-stock-audit/route.ts: contains no obvious hard-coded credential
+PASS STEP1180 src/app/api/inventory/reconciliation/route.ts: source is present and substantive
+PASS STEP1181 src/app/api/inventory/reconciliation/route.ts: exports an HTTP handler
+PASS STEP1182 src/app/api/inventory/reconciliation/route.ts: returns a structured response
+PASS STEP1183 src/app/api/inventory/reconciliation/route.ts: has an explicit access boundary
+PASS STEP1184 src/app/api/inventory/reconciliation/route.ts: handles route failures
+PASS STEP1185 src/app/api/inventory/reconciliation/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1186 src/app/api/inventory/reconciliation/route.ts: contains no dynamic code execution
+PASS STEP1187 src/app/api/inventory/reconciliation/route.ts: contains no obvious hard-coded credential
+PASS STEP1188 src/app/api/inventory/route.ts: source is present and substantive
+PASS STEP1189 src/app/api/inventory/route.ts: exports an HTTP handler
+PASS STEP1190 src/app/api/inventory/route.ts: returns a structured response
+PASS STEP1191 src/app/api/inventory/route.ts: has an explicit access boundary
+PASS STEP1192 src/app/api/inventory/route.ts: handles route failures
+PASS STEP1193 src/app/api/inventory/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1194 src/app/api/inventory/route.ts: contains no dynamic code execution
+PASS STEP1195 src/app/api/inventory/route.ts: contains no obvious hard-coded credential
+PASS STEP1196 src/app/api/journal-vouchers/route.ts: source is present and substantive
+PASS STEP1197 src/app/api/journal-vouchers/route.ts: exports an HTTP handler
+PASS STEP1198 src/app/api/journal-vouchers/route.ts: returns a structured response
+PASS STEP1199 src/app/api/journal-vouchers/route.ts: has an explicit access boundary
+PASS STEP1200 src/app/api/journal-vouchers/route.ts: handles route failures
+PASS STEP1201 src/app/api/journal-vouchers/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1202 src/app/api/journal-vouchers/route.ts: contains no dynamic code execution
+PASS STEP1203 src/app/api/journal-vouchers/route.ts: contains no obvious hard-coded credential
+PASS STEP1204 src/app/api/party-ledger/reconciliation/route.ts: source is present and substantive
+PASS STEP1205 src/app/api/party-ledger/reconciliation/route.ts: exports an HTTP handler
+PASS STEP1206 src/app/api/party-ledger/reconciliation/route.ts: returns a structured response
+PASS STEP1207 src/app/api/party-ledger/reconciliation/route.ts: has an explicit access boundary
+PASS STEP1208 src/app/api/party-ledger/reconciliation/route.ts: handles route failures
+PASS STEP1209 src/app/api/party-ledger/reconciliation/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1210 src/app/api/party-ledger/reconciliation/route.ts: contains no dynamic code execution
+PASS STEP1211 src/app/api/party-ledger/reconciliation/route.ts: contains no obvious hard-coded credential
+PASS STEP1212 src/app/api/purchase-returns/route.ts: source is present and substantive
+PASS STEP1213 src/app/api/purchase-returns/route.ts: exports an HTTP handler
+PASS STEP1214 src/app/api/purchase-returns/route.ts: returns a structured response
+PASS STEP1215 src/app/api/purchase-returns/route.ts: has an explicit access boundary
+PASS STEP1216 src/app/api/purchase-returns/route.ts: handles route failures
+PASS STEP1217 src/app/api/purchase-returns/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1218 src/app/api/purchase-returns/route.ts: contains no dynamic code execution
+PASS STEP1219 src/app/api/purchase-returns/route.ts: contains no obvious hard-coded credential
+PASS STEP1220 src/app/api/purchases/route.ts: source is present and substantive
+PASS STEP1221 src/app/api/purchases/route.ts: exports an HTTP handler
+PASS STEP1222 src/app/api/purchases/route.ts: returns a structured response
+PASS STEP1223 src/app/api/purchases/route.ts: has an explicit access boundary
+PASS STEP1224 src/app/api/purchases/route.ts: handles route failures
+PASS STEP1225 src/app/api/purchases/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1226 src/app/api/purchases/route.ts: contains no dynamic code execution
+PASS STEP1227 src/app/api/purchases/route.ts: contains no obvious hard-coded credential
+PASS STEP1228 src/app/api/reports/ageing/route.ts: source is present and substantive
+PASS STEP1229 src/app/api/reports/ageing/route.ts: exports an HTTP handler
+PASS STEP1230 src/app/api/reports/ageing/route.ts: returns a structured response
+PASS STEP1231 src/app/api/reports/ageing/route.ts: has an explicit access boundary
+PASS STEP1232 src/app/api/reports/ageing/route.ts: handles route failures
+PASS STEP1233 src/app/api/reports/ageing/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1234 src/app/api/reports/ageing/route.ts: contains no dynamic code execution
+PASS STEP1235 src/app/api/reports/ageing/route.ts: contains no obvious hard-coded credential
+PASS STEP1236 src/app/api/reports/dsr/route.ts: source is present and substantive
+PASS STEP1237 src/app/api/reports/dsr/route.ts: exports an HTTP handler
+PASS STEP1238 src/app/api/reports/dsr/route.ts: returns a structured response
+PASS STEP1239 src/app/api/reports/dsr/route.ts: has an explicit access boundary
+PASS STEP1240 src/app/api/reports/dsr/route.ts: handles route failures
+PASS STEP1241 src/app/api/reports/dsr/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1242 src/app/api/reports/dsr/route.ts: contains no dynamic code execution
+PASS STEP1243 src/app/api/reports/dsr/route.ts: contains no obvious hard-coded credential
+PASS STEP1244 src/app/api/reports/profit-loss/route.ts: source is present and substantive
+PASS STEP1245 src/app/api/reports/profit-loss/route.ts: exports an HTTP handler
+PASS STEP1246 src/app/api/reports/profit-loss/route.ts: returns a structured response
+PASS STEP1247 src/app/api/reports/profit-loss/route.ts: has an explicit access boundary
+PASS STEP1248 src/app/api/reports/profit-loss/route.ts: handles route failures
+PASS STEP1249 src/app/api/reports/profit-loss/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1250 src/app/api/reports/profit-loss/route.ts: contains no dynamic code execution
+PASS STEP1251 src/app/api/reports/profit-loss/route.ts: contains no obvious hard-coded credential
+PASS STEP1252 src/app/api/sales-returns/route.ts: source is present and substantive
+PASS STEP1253 src/app/api/sales-returns/route.ts: exports an HTTP handler
+PASS STEP1254 src/app/api/sales-returns/route.ts: returns a structured response
+PASS STEP1255 src/app/api/sales-returns/route.ts: has an explicit access boundary
+PASS STEP1256 src/app/api/sales-returns/route.ts: handles route failures
+PASS STEP1257 src/app/api/sales-returns/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1258 src/app/api/sales-returns/route.ts: contains no dynamic code execution
+PASS STEP1259 src/app/api/sales-returns/route.ts: contains no obvious hard-coded credential
+PASS STEP1260 src/app/api/sales/route.ts: source is present and substantive
+PASS STEP1261 src/app/api/sales/route.ts: exports an HTTP handler
+PASS STEP1262 src/app/api/sales/route.ts: returns a structured response
+PASS STEP1263 src/app/api/sales/route.ts: has an explicit access boundary
+PASS STEP1264 src/app/api/sales/route.ts: handles route failures
+PASS STEP1265 src/app/api/sales/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1266 src/app/api/sales/route.ts: contains no dynamic code execution
+PASS STEP1267 src/app/api/sales/route.ts: contains no obvious hard-coded credential
+PASS STEP1268 src/app/api/salesman-settlements/route.ts: source is present and substantive
+PASS STEP1269 src/app/api/salesman-settlements/route.ts: exports an HTTP handler
+PASS STEP1270 src/app/api/salesman-settlements/route.ts: returns a structured response
+PASS STEP1271 src/app/api/salesman-settlements/route.ts: has an explicit access boundary
+PASS STEP1272 src/app/api/salesman-settlements/route.ts: handles route failures
+PASS STEP1273 src/app/api/salesman-settlements/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1274 src/app/api/salesman-settlements/route.ts: contains no dynamic code execution
+PASS STEP1275 src/app/api/salesman-settlements/route.ts: contains no obvious hard-coded credential
+PASS STEP1276 src/app/api/settings/company/route.ts: source is present and substantive
+PASS STEP1277 src/app/api/settings/company/route.ts: exports an HTTP handler
+PASS STEP1278 src/app/api/settings/company/route.ts: returns a structured response
+PASS STEP1279 src/app/api/settings/company/route.ts: has an explicit access boundary
+PASS STEP1280 src/app/api/settings/company/route.ts: handles route failures
+PASS STEP1281 src/app/api/settings/company/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1282 src/app/api/settings/company/route.ts: contains no dynamic code execution
+PASS STEP1283 src/app/api/settings/company/route.ts: contains no obvious hard-coded credential
+PASS STEP1284 src/app/api/settings/database-mode/route.ts: source is present and substantive
+PASS STEP1285 src/app/api/settings/database-mode/route.ts: exports an HTTP handler
+PASS STEP1286 src/app/api/settings/database-mode/route.ts: returns a structured response
+PASS STEP1287 src/app/api/settings/database-mode/route.ts: has an explicit access boundary
+PASS STEP1288 src/app/api/settings/database-mode/route.ts: handles route failures
+PASS STEP1289 src/app/api/settings/database-mode/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1290 src/app/api/settings/database-mode/route.ts: contains no dynamic code execution
+PASS STEP1291 src/app/api/settings/database-mode/route.ts: contains no obvious hard-coded credential
+PASS STEP1292 src/app/api/staff/route.ts: source is present and substantive
+PASS STEP1293 src/app/api/staff/route.ts: exports an HTTP handler
+PASS STEP1294 src/app/api/staff/route.ts: returns a structured response
+PASS STEP1295 src/app/api/staff/route.ts: has an explicit access boundary
+PASS STEP1296 src/app/api/staff/route.ts: handles route failures
+PASS STEP1297 src/app/api/staff/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1298 src/app/api/staff/route.ts: contains no dynamic code execution
+PASS STEP1299 src/app/api/staff/route.ts: contains no obvious hard-coded credential
+PASS STEP1300 src/app/api/stock-operations/route.ts: source is present and substantive
+PASS STEP1301 src/app/api/stock-operations/route.ts: exports an HTTP handler
+PASS STEP1302 src/app/api/stock-operations/route.ts: returns a structured response
+PASS STEP1303 src/app/api/stock-operations/route.ts: has an explicit access boundary
+PASS STEP1304 src/app/api/stock-operations/route.ts: handles route failures
+PASS STEP1305 src/app/api/stock-operations/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1306 src/app/api/stock-operations/route.ts: contains no dynamic code execution
+PASS STEP1307 src/app/api/stock-operations/route.ts: contains no obvious hard-coded credential
+PASS STEP1308 src/app/api/trial-balance/route.ts: source is present and substantive
+PASS STEP1309 src/app/api/trial-balance/route.ts: exports an HTTP handler
+PASS STEP1310 src/app/api/trial-balance/route.ts: returns a structured response
+PASS STEP1311 src/app/api/trial-balance/route.ts: has an explicit access boundary
+PASS STEP1312 src/app/api/trial-balance/route.ts: handles route failures
+PASS STEP1313 src/app/api/trial-balance/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1314 src/app/api/trial-balance/route.ts: contains no dynamic code execution
+PASS STEP1315 src/app/api/trial-balance/route.ts: contains no obvious hard-coded credential
+PASS STEP1316 src/app/api/users/route.ts: source is present and substantive
+PASS STEP1317 src/app/api/users/route.ts: exports an HTTP handler
+PASS STEP1318 src/app/api/users/route.ts: returns a structured response
+PASS STEP1319 src/app/api/users/route.ts: has an explicit access boundary
+PASS STEP1320 src/app/api/users/route.ts: handles route failures
+PASS STEP1321 src/app/api/users/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1322 src/app/api/users/route.ts: contains no dynamic code execution
+PASS STEP1323 src/app/api/users/route.ts: contains no obvious hard-coded credential
+PASS STEP1324 src/app/api/vehicles/route.ts: source is present and substantive
+PASS STEP1325 src/app/api/vehicles/route.ts: exports an HTTP handler
+PASS STEP1326 src/app/api/vehicles/route.ts: returns a structured response
+PASS STEP1327 src/app/api/vehicles/route.ts: has an explicit access boundary
+PASS STEP1328 src/app/api/vehicles/route.ts: handles route failures
+PASS STEP1329 src/app/api/vehicles/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1330 src/app/api/vehicles/route.ts: contains no dynamic code execution
+PASS STEP1331 src/app/api/vehicles/route.ts: contains no obvious hard-coded credential
+PASS STEP1332 src/app/api/vendor-payments/[id]/reverse/route.ts: source is present and substantive
+PASS STEP1333 src/app/api/vendor-payments/[id]/reverse/route.ts: exports an HTTP handler
+PASS STEP1334 src/app/api/vendor-payments/[id]/reverse/route.ts: returns a structured response
+PASS STEP1335 src/app/api/vendor-payments/[id]/reverse/route.ts: has an explicit access boundary
+PASS STEP1336 src/app/api/vendor-payments/[id]/reverse/route.ts: handles route failures
+PASS STEP1337 src/app/api/vendor-payments/[id]/reverse/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1338 src/app/api/vendor-payments/[id]/reverse/route.ts: contains no dynamic code execution
+PASS STEP1339 src/app/api/vendor-payments/[id]/reverse/route.ts: contains no obvious hard-coded credential
+PASS STEP1340 src/app/api/vendor-payments/route.ts: source is present and substantive
+PASS STEP1341 src/app/api/vendor-payments/route.ts: exports an HTTP handler
+PASS STEP1342 src/app/api/vendor-payments/route.ts: returns a structured response
+PASS STEP1343 src/app/api/vendor-payments/route.ts: has an explicit access boundary
+PASS STEP1344 src/app/api/vendor-payments/route.ts: handles route failures
+PASS STEP1345 src/app/api/vendor-payments/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1346 src/app/api/vendor-payments/route.ts: contains no dynamic code execution
+PASS STEP1347 src/app/api/vendor-payments/route.ts: contains no obvious hard-coded credential
+PASS STEP1348 src/app/api/vendors/route.ts: source is present and substantive
+PASS STEP1349 src/app/api/vendors/route.ts: exports an HTTP handler
+PASS STEP1350 src/app/api/vendors/route.ts: returns a structured response
+PASS STEP1351 src/app/api/vendors/route.ts: has an explicit access boundary
+PASS STEP1352 src/app/api/vendors/route.ts: handles route failures
+PASS STEP1353 src/app/api/vendors/route.ts: database calls avoid concatenated untrusted SQL
+PASS STEP1354 src/app/api/vendors/route.ts: contains no dynamic code execution
+PASS STEP1355 src/app/api/vendors/route.ts: contains no obvious hard-coded credential
+PASS STEP1356 src/components/ActivityHistoryManager.tsx: source is present and substantive
+PASS STEP1357 src/components/ActivityHistoryManager.tsx: exports a default React component
+PASS STEP1358 src/components/ActivityHistoryManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1359 src/components/ActivityHistoryManager.tsx: contains no dynamic code execution
+PASS STEP1360 src/components/ActivityHistoryManager.tsx: contains no obvious hard-coded credential
+PASS STEP1361 src/components/AdvanceAdjustmentsManager.tsx: source is present and substantive
+PASS STEP1362 src/components/AdvanceAdjustmentsManager.tsx: exports a default React component
+PASS STEP1363 src/components/AdvanceAdjustmentsManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1364 src/components/AdvanceAdjustmentsManager.tsx: contains no dynamic code execution
+PASS STEP1365 src/components/AdvanceAdjustmentsManager.tsx: contains no obvious hard-coded credential
+PASS STEP1366 src/components/AgeingManager.tsx: source is present and substantive
+PASS STEP1367 src/components/AgeingManager.tsx: exports a default React component
+PASS STEP1368 src/components/AgeingManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1369 src/components/AgeingManager.tsx: contains no dynamic code execution
+PASS STEP1370 src/components/AgeingManager.tsx: contains no obvious hard-coded credential
+PASS STEP1371 src/components/AuditExceptionReviewsManager.tsx: source is present and substantive
+PASS STEP1372 src/components/AuditExceptionReviewsManager.tsx: exports a default React component
+PASS STEP1373 src/components/AuditExceptionReviewsManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1374 src/components/AuditExceptionReviewsManager.tsx: contains no dynamic code execution
+PASS STEP1375 src/components/AuditExceptionReviewsManager.tsx: contains no obvious hard-coded credential
+PASS STEP1376 src/components/BalanceSheetManager.tsx: source is present and substantive
+PASS STEP1377 src/components/BalanceSheetManager.tsx: exports a default React component
+PASS STEP1378 src/components/BalanceSheetManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1379 src/components/BalanceSheetManager.tsx: contains no dynamic code execution
+PASS STEP1380 src/components/BalanceSheetManager.tsx: contains no obvious hard-coded credential
+PASS STEP1381 src/components/BankReconciliationManager.tsx: source is present and substantive
+PASS STEP1382 src/components/BankReconciliationManager.tsx: exports a default React component
+PASS STEP1383 src/components/BankReconciliationManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1384 src/components/BankReconciliationManager.tsx: contains no dynamic code execution
+PASS STEP1385 src/components/BankReconciliationManager.tsx: contains no obvious hard-coded credential
+PASS STEP1386 src/components/CashAdjustmentsManager.tsx: source is present and substantive
+PASS STEP1387 src/components/CashAdjustmentsManager.tsx: exports a default React component
+PASS STEP1388 src/components/CashAdjustmentsManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1389 src/components/CashAdjustmentsManager.tsx: contains no dynamic code execution
+PASS STEP1390 src/components/CashAdjustmentsManager.tsx: contains no obvious hard-coded credential
+PASS STEP1391 src/components/CashBankManager.tsx: source is present and substantive
+PASS STEP1392 src/components/CashBankManager.tsx: exports a default React component
+PASS STEP1393 src/components/CashBankManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1394 src/components/CashBankManager.tsx: contains no dynamic code execution
+PASS STEP1395 src/components/CashBankManager.tsx: contains no obvious hard-coded credential
+PASS STEP1396 src/components/CashBookManager.tsx: source is present and substantive
+PASS STEP1397 src/components/CashBookManager.tsx: exports a default React component
+PASS STEP1398 src/components/CashBookManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1399 src/components/CashBookManager.tsx: contains no dynamic code execution
+PASS STEP1400 src/components/CashBookManager.tsx: contains no obvious hard-coded credential
+PASS STEP1401 src/components/ChequesManager.tsx: source is present and substantive
+PASS STEP1402 src/components/ChequesManager.tsx: exports a default React component
+PASS STEP1403 src/components/ChequesManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1404 src/components/ChequesManager.tsx: contains no dynamic code execution
+PASS STEP1405 src/components/ChequesManager.tsx: contains no obvious hard-coded credential
+PASS STEP1406 src/components/CompanySettingsManager.tsx: source is present and substantive
+PASS STEP1407 src/components/CompanySettingsManager.tsx: exports a default React component
+PASS STEP1408 src/components/CompanySettingsManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1409 src/components/CompanySettingsManager.tsx: contains no dynamic code execution
+PASS STEP1410 src/components/CompanySettingsManager.tsx: contains no obvious hard-coded credential
+PASS STEP1411 src/components/CustomerReceiptsManager.tsx: source is present and substantive
+PASS STEP1412 src/components/CustomerReceiptsManager.tsx: exports a default React component
+PASS STEP1413 src/components/CustomerReceiptsManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1414 src/components/CustomerReceiptsManager.tsx: contains no dynamic code execution
+PASS STEP1415 src/components/CustomerReceiptsManager.tsx: contains no obvious hard-coded credential
+PASS STEP1416 src/components/CustomersManager.tsx: source is present and substantive
+PASS STEP1417 src/components/CustomersManager.tsx: exports a default React component
+PASS STEP1418 src/components/CustomersManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1419 src/components/CustomersManager.tsx: contains no dynamic code execution
+PASS STEP1420 src/components/CustomersManager.tsx: contains no obvious hard-coded credential
+PASS STEP1421 src/components/DailyCashClosingManager.tsx: source is present and substantive
+PASS STEP1422 src/components/DailyCashClosingManager.tsx: exports a default React component
+PASS STEP1423 src/components/DailyCashClosingManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1424 src/components/DailyCashClosingManager.tsx: contains no dynamic code execution
+PASS STEP1425 src/components/DailyCashClosingManager.tsx: contains no obvious hard-coded credential
+PASS STEP1426 src/components/DsrManager.tsx: source is present and substantive
+PASS STEP1427 src/components/DsrManager.tsx: exports a default React component
+PASS STEP1428 src/components/DsrManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1429 src/components/DsrManager.tsx: contains no dynamic code execution
+PASS STEP1430 src/components/DsrManager.tsx: contains no obvious hard-coded credential
+PASS STEP1431 src/components/ExpensesManager.tsx: source is present and substantive
+PASS STEP1432 src/components/ExpensesManager.tsx: exports a default React component
+PASS STEP1433 src/components/ExpensesManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1434 src/components/ExpensesManager.tsx: contains no dynamic code execution
+PASS STEP1435 src/components/ExpensesManager.tsx: contains no obvious hard-coded credential
+PASS STEP1436 src/components/GeneralLedgerManager.tsx: source is present and substantive
+PASS STEP1437 src/components/GeneralLedgerManager.tsx: exports a default React component
+PASS STEP1438 src/components/GeneralLedgerManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1439 src/components/GeneralLedgerManager.tsx: contains no dynamic code execution
+PASS STEP1440 src/components/GeneralLedgerManager.tsx: contains no obvious hard-coded credential
+PASS STEP1441 src/components/InventoryManager.tsx: source is present and substantive
+PASS STEP1442 src/components/InventoryManager.tsx: exports a default React component
+PASS STEP1443 src/components/InventoryManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1444 src/components/InventoryManager.tsx: contains no dynamic code execution
+PASS STEP1445 src/components/InventoryManager.tsx: contains no obvious hard-coded credential
+PASS STEP1446 src/components/JournalVouchersManager.tsx: source is present and substantive
+PASS STEP1447 src/components/JournalVouchersManager.tsx: exports a default React component
+PASS STEP1448 src/components/JournalVouchersManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1449 src/components/JournalVouchersManager.tsx: contains no dynamic code execution
+PASS STEP1450 src/components/JournalVouchersManager.tsx: contains no obvious hard-coded credential
+PASS STEP1451 src/components/ProfitLossManager.tsx: source is present and substantive
+PASS STEP1452 src/components/ProfitLossManager.tsx: exports a default React component
+PASS STEP1453 src/components/ProfitLossManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1454 src/components/ProfitLossManager.tsx: contains no dynamic code execution
+PASS STEP1455 src/components/ProfitLossManager.tsx: contains no obvious hard-coded credential
+PASS STEP1456 src/components/PurchaseInvoiceManager.tsx: source is present and substantive
+PASS STEP1457 src/components/PurchaseInvoiceManager.tsx: exports a default React component
+PASS STEP1458 src/components/PurchaseInvoiceManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1459 src/components/PurchaseInvoiceManager.tsx: contains no dynamic code execution
+PASS STEP1460 src/components/PurchaseInvoiceManager.tsx: contains no obvious hard-coded credential
+PASS STEP1461 src/components/PurchaseReturnsManager.tsx: source is present and substantive
+PASS STEP1462 src/components/PurchaseReturnsManager.tsx: exports a default React component
+PASS STEP1463 src/components/PurchaseReturnsManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1464 src/components/PurchaseReturnsManager.tsx: contains no dynamic code execution
+PASS STEP1465 src/components/PurchaseReturnsManager.tsx: contains no obvious hard-coded credential
+PASS STEP1466 src/components/ReconciliationAuditDashboard.tsx: source is present and substantive
+PASS STEP1467 src/components/ReconciliationAuditDashboard.tsx: exports a default React component
+PASS STEP1468 src/components/ReconciliationAuditDashboard.tsx: contains no unsafe HTML injection sink
+PASS STEP1469 src/components/ReconciliationAuditDashboard.tsx: contains no dynamic code execution
+PASS STEP1470 src/components/ReconciliationAuditDashboard.tsx: contains no obvious hard-coded credential
+PASS STEP1471 src/components/ReportsHub.tsx: source is present and substantive
+PASS STEP1472 src/components/ReportsHub.tsx: exports a default React component
+PASS STEP1473 src/components/ReportsHub.tsx: contains no unsafe HTML injection sink
+PASS STEP1474 src/components/ReportsHub.tsx: contains no dynamic code execution
+PASS STEP1475 src/components/ReportsHub.tsx: contains no obvious hard-coded credential
+PASS STEP1476 src/components/SalesInvoiceManager.tsx: source is present and substantive
+PASS STEP1477 src/components/SalesInvoiceManager.tsx: exports a default React component
+PASS STEP1478 src/components/SalesInvoiceManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1479 src/components/SalesInvoiceManager.tsx: contains no dynamic code execution
+PASS STEP1480 src/components/SalesInvoiceManager.tsx: contains no obvious hard-coded credential
+PASS STEP1481 src/components/SalesReturnsManager.tsx: source is present and substantive
+PASS STEP1482 src/components/SalesReturnsManager.tsx: exports a default React component
+PASS STEP1483 src/components/SalesReturnsManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1484 src/components/SalesReturnsManager.tsx: contains no dynamic code execution
+PASS STEP1485 src/components/SalesReturnsManager.tsx: contains no obvious hard-coded credential
+PASS STEP1486 src/components/SalesmanSettlementManager.tsx: source is present and substantive
+PASS STEP1487 src/components/SalesmanSettlementManager.tsx: exports a default React component
+PASS STEP1488 src/components/SalesmanSettlementManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1489 src/components/SalesmanSettlementManager.tsx: contains no dynamic code execution
+PASS STEP1490 src/components/SalesmanSettlementManager.tsx: contains no obvious hard-coded credential
+PASS STEP1491 src/components/StaffManager.tsx: source is present and substantive
+PASS STEP1492 src/components/StaffManager.tsx: exports a default React component
+PASS STEP1493 src/components/StaffManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1494 src/components/StaffManager.tsx: contains no dynamic code execution
+PASS STEP1495 src/components/StaffManager.tsx: contains no obvious hard-coded credential
+PASS STEP1496 src/components/StockOperationsManager.tsx: source is present and substantive
+PASS STEP1497 src/components/StockOperationsManager.tsx: exports a default React component
+PASS STEP1498 src/components/StockOperationsManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1499 src/components/StockOperationsManager.tsx: contains no dynamic code execution
+PASS STEP1500 src/components/StockOperationsManager.tsx: contains no obvious hard-coded credential
+PASS STEP1501 src/components/TrialBalanceManager.tsx: source is present and substantive
+PASS STEP1502 src/components/TrialBalanceManager.tsx: exports a default React component
+PASS STEP1503 src/components/TrialBalanceManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1504 src/components/TrialBalanceManager.tsx: contains no dynamic code execution
+PASS STEP1505 src/components/TrialBalanceManager.tsx: contains no obvious hard-coded credential
+PASS STEP1506 src/components/UserManagementManager.tsx: source is present and substantive
+PASS STEP1507 src/components/UserManagementManager.tsx: exports a default React component
+PASS STEP1508 src/components/UserManagementManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1509 src/components/UserManagementManager.tsx: contains no dynamic code execution
+PASS STEP1510 src/components/UserManagementManager.tsx: contains no obvious hard-coded credential
+PASS STEP1511 src/components/VehiclesManager.tsx: source is present and substantive
+PASS STEP1512 src/components/VehiclesManager.tsx: exports a default React component
+PASS STEP1513 src/components/VehiclesManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1514 src/components/VehiclesManager.tsx: contains no dynamic code execution
+PASS STEP1515 src/components/VehiclesManager.tsx: contains no obvious hard-coded credential
+PASS STEP1516 src/components/VendorPaymentsManager.tsx: source is present and substantive
+PASS STEP1517 src/components/VendorPaymentsManager.tsx: exports a default React component
+PASS STEP1518 src/components/VendorPaymentsManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1519 src/components/VendorPaymentsManager.tsx: contains no dynamic code execution
+PASS STEP1520 src/components/VendorPaymentsManager.tsx: contains no obvious hard-coded credential
+PASS STEP1521 src/components/VendorsManager.tsx: source is present and substantive
+PASS STEP1522 src/components/VendorsManager.tsx: exports a default React component
+PASS STEP1523 src/components/VendorsManager.tsx: contains no unsafe HTML injection sink
+PASS STEP1524 src/components/VendorsManager.tsx: contains no dynamic code execution
+PASS STEP1525 src/components/VendorsManager.tsx: contains no obvious hard-coded credential
+PASS STEP1526 src/services/advanceAdjustment.service.ts: source is present and substantive
+PASS STEP1527 src/services/advanceAdjustment.service.ts: exports a service operation
+PASS STEP1528 src/services/advanceAdjustment.service.ts: uses a database or shared domain service
+PASS STEP1529 src/services/advanceAdjustment.service.ts: parameterizes database values
+PASS STEP1530 src/services/advanceAdjustment.service.ts: has transaction boundary or read-only report scope
+PASS STEP1531 src/services/advanceAdjustment.service.ts: has rollback or explicit failure propagation
+PASS STEP1532 src/services/advanceAdjustment.service.ts: validates input or raises domain errors
+PASS STEP1533 src/services/advanceAdjustment.service.ts: contains no dynamic code execution
+PASS STEP1534 src/services/advanceAdjustment.service.ts: contains no obvious hard-coded credential
+PASS STEP1535 src/services/advanceAdjustment.service.ts: includes typed input or return contract
+PASS STEP1536 src/services/customerReceipt.service.ts: source is present and substantive
+PASS STEP1537 src/services/customerReceipt.service.ts: exports a service operation
+PASS STEP1538 src/services/customerReceipt.service.ts: uses a database or shared domain service
+PASS STEP1539 src/services/customerReceipt.service.ts: parameterizes database values
+PASS STEP1540 src/services/customerReceipt.service.ts: has transaction boundary or read-only report scope
+PASS STEP1541 src/services/customerReceipt.service.ts: has rollback or explicit failure propagation
+PASS STEP1542 src/services/customerReceipt.service.ts: validates input or raises domain errors
+PASS STEP1543 src/services/customerReceipt.service.ts: contains no dynamic code execution
+PASS STEP1544 src/services/customerReceipt.service.ts: contains no obvious hard-coded credential
+PASS STEP1545 src/services/customerReceipt.service.ts: includes typed input or return contract
+PASS STEP1546 src/services/paymentReversal.service.ts: source is present and substantive
+PASS STEP1547 src/services/paymentReversal.service.ts: exports a service operation
+PASS STEP1548 src/services/paymentReversal.service.ts: uses a database or shared domain service
+PASS STEP1549 src/services/paymentReversal.service.ts: parameterizes database values
+PASS STEP1550 src/services/paymentReversal.service.ts: has transaction boundary or read-only report scope
+PASS STEP1551 src/services/paymentReversal.service.ts: has rollback or explicit failure propagation
+PASS STEP1552 src/services/paymentReversal.service.ts: validates input or raises domain errors
+PASS STEP1553 src/services/paymentReversal.service.ts: contains no dynamic code execution
+PASS STEP1554 src/services/paymentReversal.service.ts: contains no obvious hard-coded credential
+PASS STEP1555 src/services/paymentReversal.service.ts: includes typed input or return contract
+PASS STEP1556 src/services/reports.service.ts: source is present and substantive
+PASS STEP1557 src/services/reports.service.ts: exports a service operation
+PASS STEP1558 src/services/reports.service.ts: uses a database or shared domain service
+PASS STEP1559 src/services/reports.service.ts: parameterizes database values
+PASS STEP1560 src/services/reports.service.ts: has transaction boundary or read-only report scope
+PASS STEP1561 src/services/reports.service.ts: has rollback or explicit failure propagation
+PASS STEP1562 src/services/reports.service.ts: validates input or raises domain errors
+PASS STEP1563 src/services/reports.service.ts: contains no dynamic code execution
+PASS STEP1564 src/services/reports.service.ts: contains no obvious hard-coded credential
+PASS STEP1565 src/services/reports.service.ts: includes typed input or return contract
+PASS STEP1566 src/services/salesmanSettlement.service.ts: source is present and substantive
+PASS STEP1567 src/services/salesmanSettlement.service.ts: exports a service operation
+PASS STEP1568 src/services/salesmanSettlement.service.ts: uses a database or shared domain service
+PASS STEP1569 src/services/salesmanSettlement.service.ts: parameterizes database values
+PASS STEP1570 src/services/salesmanSettlement.service.ts: has transaction boundary or read-only report scope
+PASS STEP1571 src/services/salesmanSettlement.service.ts: has rollback or explicit failure propagation
+PASS STEP1572 src/services/salesmanSettlement.service.ts: validates input or raises domain errors
+PASS STEP1573 src/services/salesmanSettlement.service.ts: contains no dynamic code execution
+PASS STEP1574 src/services/salesmanSettlement.service.ts: contains no obvious hard-coded credential
+PASS STEP1575 src/services/salesmanSettlement.service.ts: includes typed input or return contract
+PASS STEP1576 src/services/vendorPayment.service.ts: source is present and substantive
+PASS STEP1577 src/services/vendorPayment.service.ts: exports a service operation
+PASS STEP1578 src/services/vendorPayment.service.ts: uses a database or shared domain service
+PASS STEP1579 src/services/vendorPayment.service.ts: parameterizes database values
+PASS STEP1580 src/services/vendorPayment.service.ts: has transaction boundary or read-only report scope
+PASS STEP1581 src/services/vendorPayment.service.ts: has rollback or explicit failure propagation
+PASS STEP1582 src/services/vendorPayment.service.ts: validates input or raises domain errors
+PASS STEP1583 src/services/vendorPayment.service.ts: contains no dynamic code execution
+PASS STEP1584 src/services/vendorPayment.service.ts: contains no obvious hard-coded credential
+PASS STEP1585 src/services/vendorPayment.service.ts: includes typed input or return contract
+PASS STEP1586 src/lib/accounting.ts: source is present
+PASS STEP1587 src/lib/accounting.ts: declares an export or module contract
+PASS STEP1588 src/lib/accounting.ts: contains no dynamic code execution
+PASS STEP1589 src/lib/accounting.ts: contains no obvious hard-coded credential
+PASS STEP1590 src/lib/accounting.ts: uses explicit error or validation handling
+PASS STEP1591 src/lib/accounting.ts: does not use synchronous child-process execution
+PASS STEP1592 src/lib/accounting.ts: does not expose a hard-coded localhost production URL
+PASS STEP1593 src/lib/accounting.ts: source uses explicit types, JSDoc or named policy functions
+PASS STEP1594 src/lib/accounting.ts: source has no TODO/FIXME blocker marker
+PASS STEP1595 src/lib/accounting.ts: source ends cleanly
+PASS STEP1596 src/lib/auth.ts: source is present
+PASS STEP1597 src/lib/auth.ts: declares an export or module contract
+PASS STEP1598 src/lib/auth.ts: contains no dynamic code execution
+PASS STEP1599 src/lib/auth.ts: contains no obvious hard-coded credential
+PASS STEP1600 src/lib/auth.ts: uses explicit error or validation handling
+PASS STEP1601 src/lib/auth.ts: does not use synchronous child-process execution
+PASS STEP1602 src/lib/auth.ts: does not expose a hard-coded localhost production URL
+PASS STEP1603 src/lib/auth.ts: source uses explicit types, JSDoc or named policy functions
+PASS STEP1604 src/lib/auth.ts: source has no TODO/FIXME blocker marker
+PASS STEP1605 src/lib/auth.ts: source ends cleanly
+PASS STEP1606 src/lib/branding.ts: source is present
+PASS STEP1607 src/lib/branding.ts: declares an export or module contract
+PASS STEP1608 src/lib/branding.ts: contains no dynamic code execution
+PASS STEP1609 src/lib/branding.ts: contains no obvious hard-coded credential
+PASS STEP1610 src/lib/branding.ts: uses explicit error or validation handling
+PASS STEP1611 src/lib/branding.ts: does not use synchronous child-process execution
+PASS STEP1612 src/lib/branding.ts: does not expose a hard-coded localhost production URL
+PASS STEP1613 src/lib/branding.ts: source uses explicit types, JSDoc or named policy functions
+PASS STEP1614 src/lib/branding.ts: source has no TODO/FIXME blocker marker
+PASS STEP1615 src/lib/branding.ts: source ends cleanly
+PASS STEP1616 src/lib/csv.ts: source is present
+PASS STEP1617 src/lib/csv.ts: declares an export or module contract
+PASS STEP1618 src/lib/csv.ts: contains no dynamic code execution
+PASS STEP1619 src/lib/csv.ts: contains no obvious hard-coded credential
+PASS STEP1620 src/lib/csv.ts: uses explicit error or validation handling
+PASS STEP1621 src/lib/csv.ts: does not use synchronous child-process execution
+PASS STEP1622 src/lib/csv.ts: does not expose a hard-coded localhost production URL
+PASS STEP1623 src/lib/csv.ts: source uses explicit types, JSDoc or named policy functions
+PASS STEP1624 src/lib/csv.ts: source has no TODO/FIXME blocker marker
+PASS STEP1625 src/lib/csv.ts: source ends cleanly
+PASS STEP1626 src/lib/database-mode-session.ts: source is present
+PASS STEP1627 src/lib/database-mode-session.ts: declares an export or module contract
+PASS STEP1628 src/lib/database-mode-session.ts: contains no dynamic code execution
+PASS STEP1629 src/lib/database-mode-session.ts: contains no obvious hard-coded credential
+PASS STEP1630 src/lib/database-mode-session.ts: uses explicit error or validation handling
+PASS STEP1631 src/lib/database-mode-session.ts: does not use synchronous child-process execution
+PASS STEP1632 src/lib/database-mode-session.ts: does not expose a hard-coded localhost production URL
+PASS STEP1633 src/lib/database-mode-session.ts: source uses explicit types, JSDoc or named policy functions
+PASS STEP1634 src/lib/database-mode-session.ts: source has no TODO/FIXME blocker marker
+PASS STEP1635 src/lib/database-mode-session.ts: source ends cleanly
+PASS STEP1636 src/lib/db.ts: source is present
+PASS STEP1637 src/lib/db.ts: declares an export or module contract
+PASS STEP1638 src/lib/db.ts: contains no dynamic code execution
+PASS STEP1639 src/lib/db.ts: contains no obvious hard-coded credential
+PASS STEP1640 src/lib/db.ts: uses explicit error or validation handling
+PASS STEP1641 src/lib/db.ts: does not use synchronous child-process execution
+PASS STEP1642 src/lib/db.ts: does not expose a hard-coded localhost production URL
+PASS STEP1643 src/lib/db.ts: source uses explicit types, JSDoc or named policy functions
+PASS STEP1644 src/lib/db.ts: source has no TODO/FIXME blocker marker
+PASS STEP1645 src/lib/db.ts: source ends cleanly
+PASS STEP1646 src/lib/login-rate-limit.ts: source is present
+PASS STEP1647 src/lib/login-rate-limit.ts: declares an export or module contract
+PASS STEP1648 src/lib/login-rate-limit.ts: contains no dynamic code execution
+PASS STEP1649 src/lib/login-rate-limit.ts: contains no obvious hard-coded credential
+PASS STEP1650 src/lib/login-rate-limit.ts: uses explicit error or validation handling
+PASS STEP1651 src/lib/login-rate-limit.ts: does not use synchronous child-process execution
+PASS STEP1652 src/lib/login-rate-limit.ts: does not expose a hard-coded localhost production URL
+PASS STEP1653 src/lib/login-rate-limit.ts: source uses explicit types, JSDoc or named policy functions
+PASS STEP1654 src/lib/login-rate-limit.ts: source has no TODO/FIXME blocker marker
+PASS STEP1655 src/lib/login-rate-limit.ts: source ends cleanly
+PASS STEP1656 src/lib/permission-policy.cjs: source is present
+PASS STEP1657 src/lib/permission-policy.cjs: declares an export or module contract
+PASS STEP1658 src/lib/permission-policy.cjs: contains no dynamic code execution
+PASS STEP1659 src/lib/permission-policy.cjs: contains no obvious hard-coded credential
+PASS STEP1660 src/lib/permission-policy.cjs: uses explicit error or validation handling
+PASS STEP1661 src/lib/permission-policy.cjs: does not use synchronous child-process execution
+PASS STEP1662 src/lib/permission-policy.cjs: does not expose a hard-coded localhost production URL
+PASS STEP1663 src/lib/permission-policy.cjs: source uses explicit types, JSDoc or named policy functions
+PASS STEP1664 src/lib/permission-policy.cjs: source has no TODO/FIXME blocker marker
+PASS STEP1665 src/lib/permission-policy.cjs: source ends cleanly
+PASS STEP1666 src/lib/permission-policy.d.cts: source is present
+PASS STEP1667 src/lib/permission-policy.d.cts: declares an export or module contract
+PASS STEP1668 src/lib/permission-policy.d.cts: contains no dynamic code execution
+PASS STEP1669 src/lib/permission-policy.d.cts: contains no obvious hard-coded credential
+PASS STEP1670 src/lib/permission-policy.d.cts: uses explicit error or validation handling
+PASS STEP1671 src/lib/permission-policy.d.cts: does not use synchronous child-process execution
+PASS STEP1672 src/lib/permission-policy.d.cts: does not expose a hard-coded localhost production URL
+PASS STEP1673 src/lib/permission-policy.d.cts: source uses explicit types, JSDoc or named policy functions
+PASS STEP1674 src/lib/permission-policy.d.cts: source has no TODO/FIXME blocker marker
+PASS STEP1675 src/lib/permission-policy.d.cts: source ends cleanly
+PASS STEP1676 migrations/006_customer_master_fields.sql: migration is present and non-empty
+PASS STEP1677 migrations/006_customer_master_fields.sql: contains SQL or explicitly documents a no-op migration
+PASS STEP1678 migrations/006_customer_master_fields.sql: SQL statements are terminated or migration is documented as no-op
+PASS STEP1679 migrations/006_customer_master_fields.sql: contains no dynamic code execution
+PASS STEP1680 migrations/006_customer_master_fields.sql: contains no obvious hard-coded credential
+PASS STEP1681 migrations/007_staff_master_ledgers.sql: migration is present and non-empty
+PASS STEP1682 migrations/007_staff_master_ledgers.sql: contains SQL or explicitly documents a no-op migration
+PASS STEP1683 migrations/007_staff_master_ledgers.sql: SQL statements are terminated or migration is documented as no-op
+PASS STEP1684 migrations/007_staff_master_ledgers.sql: contains no dynamic code execution
+PASS STEP1685 migrations/007_staff_master_ledgers.sql: contains no obvious hard-coded credential
+PASS STEP1686 migrations/008_purchase_return_variance.sql: migration is present and non-empty
+PASS STEP1687 migrations/008_purchase_return_variance.sql: contains SQL or explicitly documents a no-op migration
+PASS STEP1688 migrations/008_purchase_return_variance.sql: SQL statements are terminated or migration is documented as no-op
+PASS STEP1689 migrations/008_purchase_return_variance.sql: contains no dynamic code execution
+PASS STEP1690 migrations/008_purchase_return_variance.sql: contains no obvious hard-coded credential
+PASS STEP1691 migrations/010_cheque_status_history.sql: migration is present and non-empty
+PASS STEP1692 migrations/010_cheque_status_history.sql: contains SQL or explicitly documents a no-op migration
+PASS STEP1693 migrations/010_cheque_status_history.sql: SQL statements are terminated or migration is documented as no-op
+PASS STEP1694 migrations/010_cheque_status_history.sql: contains no dynamic code execution
+PASS STEP1695 migrations/010_cheque_status_history.sql: contains no obvious hard-coded credential
+PASS STEP1696 migrations/011_journal_vouchers.sql: migration is present and non-empty
+PASS STEP1697 migrations/011_journal_vouchers.sql: contains SQL or explicitly documents a no-op migration
+PASS STEP1698 migrations/011_journal_vouchers.sql: SQL statements are terminated or migration is documented as no-op
+PASS STEP1699 migrations/011_journal_vouchers.sql: contains no dynamic code execution
+PASS STEP1700 migrations/011_journal_vouchers.sql: contains no obvious hard-coded credential
+PASS STEP1701 migrations/012_cash_adjustment_approval.sql: migration is present and non-empty
+PASS STEP1702 migrations/012_cash_adjustment_approval.sql: contains SQL or explicitly documents a no-op migration
+PASS STEP1703 migrations/012_cash_adjustment_approval.sql: SQL statements are terminated or migration is documented as no-op
+PASS STEP1704 migrations/012_cash_adjustment_approval.sql: contains no dynamic code execution
+PASS STEP1705 migrations/012_cash_adjustment_approval.sql: contains no obvious hard-coded credential
+PASS STEP1706 migrations/035_salesman_settlement_invoice_guard.sql: migration is present and non-empty
+PASS STEP1707 migrations/035_salesman_settlement_invoice_guard.sql: contains SQL or explicitly documents a no-op migration
+PASS STEP1708 migrations/035_salesman_settlement_invoice_guard.sql: SQL statements are terminated or migration is documented as no-op
+PASS STEP1709 migrations/035_salesman_settlement_invoice_guard.sql: contains no dynamic code execution
+PASS STEP1710 migrations/035_salesman_settlement_invoice_guard.sql: contains no obvious hard-coded credential
+PASS STEP1711 migrations/036_customer_receipt_manual_allocation.sql: migration is present and non-empty
+PASS STEP1712 migrations/036_customer_receipt_manual_allocation.sql: contains SQL or explicitly documents a no-op migration
+PASS STEP1713 migrations/036_customer_receipt_manual_allocation.sql: SQL statements are terminated or migration is documented as no-op
+PASS STEP1714 migrations/036_customer_receipt_manual_allocation.sql: contains no dynamic code execution
+PASS STEP1715 migrations/036_customer_receipt_manual_allocation.sql: contains no obvious hard-coded credential
+PASS STEP1716 migrations/038_advance_adjustments.sql: migration is present and non-empty
+PASS STEP1717 migrations/038_advance_adjustments.sql: contains SQL or explicitly documents a no-op migration
+PASS STEP1718 migrations/038_advance_adjustments.sql: SQL statements are terminated or migration is documented as no-op
+PASS STEP1719 migrations/038_advance_adjustments.sql: contains no dynamic code execution
+PASS STEP1720 migrations/038_advance_adjustments.sql: contains no obvious hard-coded credential
+PASS STEP1721 migrations/039_cheque_duplicate_protection.sql: migration is present and non-empty
+PASS STEP1722 migrations/039_cheque_duplicate_protection.sql: contains SQL or explicitly documents a no-op migration
+PASS STEP1723 migrations/039_cheque_duplicate_protection.sql: SQL statements are terminated or migration is documented as no-op
+PASS STEP1724 migrations/039_cheque_duplicate_protection.sql: contains no dynamic code execution
+PASS STEP1725 migrations/039_cheque_duplicate_protection.sql: contains no obvious hard-coded credential
+PASS STEP1726 migrations/040_invoice_credit_and_ageing_fix.sql: migration is present and non-empty
+PASS STEP1727 migrations/040_invoice_credit_and_ageing_fix.sql: contains SQL or explicitly documents a no-op migration
+PASS STEP1728 migrations/040_invoice_credit_and_ageing_fix.sql: SQL statements are terminated or migration is documented as no-op
+PASS STEP1729 migrations/040_invoice_credit_and_ageing_fix.sql: contains no dynamic code execution
+PASS STEP1730 migrations/040_invoice_credit_and_ageing_fix.sql: contains no obvious hard-coded credential
+PASS STEP1731 migrations/041_audit_exception_review_workflow.sql: migration is present and non-empty
+PASS STEP1732 migrations/041_audit_exception_review_workflow.sql: contains SQL or explicitly documents a no-op migration
+PASS STEP1733 migrations/041_audit_exception_review_workflow.sql: SQL statements are terminated or migration is documented as no-op
+PASS STEP1734 migrations/041_audit_exception_review_workflow.sql: contains no dynamic code execution
+PASS STEP1735 migrations/041_audit_exception_review_workflow.sql: contains no obvious hard-coded credential
+PASS STEP1736 migrations/042_audit_exception_review_event_history.sql: migration is present and non-empty
+PASS STEP1737 migrations/042_audit_exception_review_event_history.sql: contains SQL or explicitly documents a no-op migration
+PASS STEP1738 migrations/042_audit_exception_review_event_history.sql: SQL statements are terminated or migration is documented as no-op
+PASS STEP1739 migrations/042_audit_exception_review_event_history.sql: contains no dynamic code execution
+PASS STEP1740 migrations/042_audit_exception_review_event_history.sql: contains no obvious hard-coded credential
+PASS STEP1741 migrations/043_central_activity_history_indexes.sql: migration is present and non-empty
+PASS STEP1742 migrations/043_central_activity_history_indexes.sql: contains SQL or explicitly documents a no-op migration
+PASS STEP1743 migrations/043_central_activity_history_indexes.sql: SQL statements are terminated or migration is documented as no-op
+PASS STEP1744 migrations/043_central_activity_history_indexes.sql: contains no dynamic code execution
+PASS STEP1745 migrations/043_central_activity_history_indexes.sql: contains no obvious hard-coded credential
+PASS STEP1746 migrations/044_business_activity_event_capture.sql: migration is present and non-empty
+PASS STEP1747 migrations/044_business_activity_event_capture.sql: contains SQL or explicitly documents a no-op migration
+PASS STEP1748 migrations/044_business_activity_event_capture.sql: SQL statements are terminated or migration is documented as no-op
+PASS STEP1749 migrations/044_business_activity_event_capture.sql: contains no dynamic code execution
+PASS STEP1750 migrations/044_business_activity_event_capture.sql: contains no obvious hard-coded credential
+PASS STEP1751 migrations/045_purchase_return_historical_cost.sql: migration is present and non-empty
+PASS STEP1752 migrations/045_purchase_return_historical_cost.sql: contains SQL or explicitly documents a no-op migration
+PASS STEP1753 migrations/045_purchase_return_historical_cost.sql: SQL statements are terminated or migration is documented as no-op
+PASS STEP1754 migrations/045_purchase_return_historical_cost.sql: contains no dynamic code execution
+PASS STEP1755 migrations/045_purchase_return_historical_cost.sql: contains no obvious hard-coded credential
+PASS STEP1756 migrations/046_party_ageing_reconciliation_indexes.sql: migration is present and non-empty
+PASS STEP1757 migrations/046_party_ageing_reconciliation_indexes.sql: contains SQL or explicitly documents a no-op migration
+PASS STEP1758 migrations/046_party_ageing_reconciliation_indexes.sql: SQL statements are terminated or migration is documented as no-op
+PASS STEP1759 migrations/046_party_ageing_reconciliation_indexes.sql: contains no dynamic code execution
+PASS STEP1760 migrations/046_party_ageing_reconciliation_indexes.sql: contains no obvious hard-coded credential
+PASS STEP1761 migrations/047_receipt_payment_reversal_audit.sql: migration is present and non-empty
+PASS STEP1762 migrations/047_receipt_payment_reversal_audit.sql: contains SQL or explicitly documents a no-op migration
+PASS STEP1763 migrations/047_receipt_payment_reversal_audit.sql: SQL statements are terminated or migration is documented as no-op
+PASS STEP1764 migrations/047_receipt_payment_reversal_audit.sql: contains no dynamic code execution
+PASS STEP1765 migrations/047_receipt_payment_reversal_audit.sql: contains no obvious hard-coded credential
+PASS STEP1766 migrations/048_cheque_journal_history.sql: migration is present and non-empty
+PASS STEP1767 migrations/048_cheque_journal_history.sql: contains SQL or explicitly documents a no-op migration
+PASS STEP1768 migrations/048_cheque_journal_history.sql: SQL statements are terminated or migration is documented as no-op
+PASS STEP1769 migrations/048_cheque_journal_history.sql: contains no dynamic code execution
+PASS STEP1770 migrations/048_cheque_journal_history.sql: contains no obvious hard-coded credential
+PASS STEP1771 migrations/049_cheque_invoice_fifo_allocation.sql: migration is present and non-empty
+PASS STEP1772 migrations/049_cheque_invoice_fifo_allocation.sql: contains SQL or explicitly documents a no-op migration
+PASS STEP1773 migrations/049_cheque_invoice_fifo_allocation.sql: SQL statements are terminated or migration is documented as no-op
+PASS STEP1774 migrations/049_cheque_invoice_fifo_allocation.sql: contains no dynamic code execution
+PASS STEP1775 migrations/049_cheque_invoice_fifo_allocation.sql: contains no obvious hard-coded credential
+PASS STEP1776 migrations/050_bank_reconciliation_statement_history.sql: migration is present and non-empty
+PASS STEP1777 migrations/050_bank_reconciliation_statement_history.sql: contains SQL or explicitly documents a no-op migration
+PASS STEP1778 migrations/050_bank_reconciliation_statement_history.sql: SQL statements are terminated or migration is documented as no-op
+PASS STEP1779 migrations/050_bank_reconciliation_statement_history.sql: contains no dynamic code execution
+PASS STEP1780 migrations/050_bank_reconciliation_statement_history.sql: contains no obvious hard-coded credential
+PASS STEP1781 migrations/051_bank_reconciliation_controlled_reopen.sql: migration is present and non-empty
+PASS STEP1782 migrations/051_bank_reconciliation_controlled_reopen.sql: contains SQL or explicitly documents a no-op migration
+PASS STEP1783 migrations/051_bank_reconciliation_controlled_reopen.sql: SQL statements are terminated or migration is documented as no-op
+PASS STEP1784 migrations/051_bank_reconciliation_controlled_reopen.sql: contains no dynamic code execution
+PASS STEP1785 migrations/051_bank_reconciliation_controlled_reopen.sql: contains no obvious hard-coded credential
+PASS STEP1786 migrations/052_auth_session_hardening.sql: migration is present and non-empty
+PASS STEP1787 migrations/052_auth_session_hardening.sql: contains SQL or explicitly documents a no-op migration
+PASS STEP1788 migrations/052_auth_session_hardening.sql: SQL statements are terminated or migration is documented as no-op
+PASS STEP1789 migrations/052_auth_session_hardening.sql: contains no dynamic code execution
+PASS STEP1790 migrations/052_auth_session_hardening.sql: contains no obvious hard-coded credential
+PASS STEP1791 migrations/053_login_brute_force_rate_limit.sql: migration is present and non-empty
+PASS STEP1792 migrations/053_login_brute_force_rate_limit.sql: contains SQL or explicitly documents a no-op migration
+PASS STEP1793 migrations/053_login_brute_force_rate_limit.sql: SQL statements are terminated or migration is documented as no-op
+PASS STEP1794 migrations/053_login_brute_force_rate_limit.sql: contains no dynamic code execution
+PASS STEP1795 migrations/053_login_brute_force_rate_limit.sql: contains no obvious hard-coded credential
+PASS STEP1796 schema company_settings: declaration exists
+PASS STEP1797 schema company_settings: defines a primary key
+PASS STEP1798 schema company_settings: defines nullability or relational integrity
+PASS STEP1799 schema roles: declaration exists
+PASS STEP1800 schema roles: defines a primary key
+PASS STEP1801 schema roles: defines nullability or relational integrity
+PASS STEP1802 schema users: declaration exists
+PASS STEP1803 schema users: defines a primary key
+PASS STEP1804 schema users: defines nullability or relational integrity
+PASS STEP1805 schema user_permissions: declaration exists
+PASS STEP1806 schema user_permissions: defines a primary key
+PASS STEP1807 schema user_permissions: defines nullability or relational integrity
+PASS STEP1808 schema document_sequences: declaration exists
+PASS STEP1809 schema document_sequences: defines a primary key
+PASS STEP1810 schema document_sequences: defines nullability or relational integrity
+PASS STEP1811 schema chart_of_accounts: declaration exists
+PASS STEP1812 schema chart_of_accounts: defines a primary key
+PASS STEP1813 schema chart_of_accounts: defines nullability or relational integrity
+PASS STEP1814 schema journal_entries: declaration exists
+PASS STEP1815 schema journal_entries: defines a primary key
+PASS STEP1816 schema journal_entries: defines nullability or relational integrity
+PASS STEP1817 schema journal_lines: declaration exists
+PASS STEP1818 schema journal_lines: defines a primary key
+PASS STEP1819 schema journal_lines: defines nullability or relational integrity
+PASS STEP1820 schema cash_bank_accounts: declaration exists
+PASS STEP1821 schema cash_bank_accounts: defines a primary key
+PASS STEP1822 schema cash_bank_accounts: defines nullability or relational integrity
+PASS STEP1823 schema cash_bank_transactions: declaration exists
+PASS STEP1824 schema cash_bank_transactions: defines a primary key
+PASS STEP1825 schema cash_bank_transactions: defines nullability or relational integrity
+PASS STEP1826 schema daily_cash_closings: declaration exists
+PASS STEP1827 schema daily_cash_closings: defines a primary key
+PASS STEP1828 schema daily_cash_closings: defines nullability or relational integrity
+PASS STEP1829 schema customers: declaration exists
+PASS STEP1830 schema customers: defines a primary key
+PASS STEP1831 schema customers: defines nullability or relational integrity
+PASS STEP1832 schema vendors: declaration exists
+PASS STEP1833 schema vendors: defines a primary key
+PASS STEP1834 schema vendors: defines nullability or relational integrity
+PASS STEP1835 schema order_bookers: declaration exists
+PASS STEP1836 schema order_bookers: defines a primary key
+PASS STEP1837 schema order_bookers: defines nullability or relational integrity
+PASS STEP1838 schema salesmen: declaration exists
+PASS STEP1839 schema salesmen: defines a primary key
+PASS STEP1840 schema salesmen: defines nullability or relational integrity
+PASS STEP1841 schema vehicles: declaration exists
+PASS STEP1842 schema vehicles: defines a primary key
+PASS STEP1843 schema vehicles: defines nullability or relational integrity
+PASS STEP1844 schema categories: declaration exists
+PASS STEP1845 schema categories: defines a primary key
+PASS STEP1846 schema categories: defines nullability or relational integrity
+PASS STEP1847 schema units: declaration exists
+PASS STEP1848 schema units: defines a primary key
+PASS STEP1849 schema units: defines nullability or relational integrity
+PASS STEP1850 schema warehouses: declaration exists
+PASS STEP1851 schema warehouses: defines a primary key
+PASS STEP1852 schema warehouses: defines nullability or relational integrity
+PASS STEP1853 schema products: declaration exists
+PASS STEP1854 schema products: defines a primary key
+PASS STEP1855 schema products: defines nullability or relational integrity
+PASS STEP1856 schema warehouse_stock: declaration exists
+PASS STEP1857 schema warehouse_stock: defines a primary key
+PASS STEP1858 schema warehouse_stock: defines nullability or relational integrity
+PASS STEP1859 schema stock_ledger: declaration exists
+PASS STEP1860 schema stock_ledger: defines a primary key
+PASS STEP1861 schema stock_ledger: defines nullability or relational integrity
+PASS STEP1862 schema stock_transfers: declaration exists
+PASS STEP1863 schema stock_transfers: defines a primary key
+PASS STEP1864 schema stock_transfers: defines nullability or relational integrity
+PASS STEP1865 schema stock_transfer_items: declaration exists
+PASS STEP1866 schema stock_transfer_items: defines a primary key
+PASS STEP1867 schema stock_transfer_items: defines nullability or relational integrity
+PASS STEP1868 schema stock_adjustments: declaration exists
+PASS STEP1869 schema stock_adjustments: defines a primary key
+PASS STEP1870 schema stock_adjustments: defines nullability or relational integrity
+PASS STEP1871 schema sales_invoices: declaration exists
+PASS STEP1872 schema sales_invoices: defines a primary key
+PASS STEP1873 schema sales_invoices: defines nullability or relational integrity
+PASS STEP1874 schema sales_invoice_items: declaration exists
+PASS STEP1875 schema sales_invoice_items: defines a primary key
+PASS STEP1876 schema sales_invoice_items: defines nullability or relational integrity
+PASS STEP1877 schema sales_returns: declaration exists
+PASS STEP1878 schema sales_returns: defines a primary key
+PASS STEP1879 schema sales_returns: defines nullability or relational integrity
+PASS STEP1880 schema sales_return_items: declaration exists
+PASS STEP1881 schema sales_return_items: defines a primary key
+PASS STEP1882 schema sales_return_items: defines nullability or relational integrity
+PASS STEP1883 schema damage_stock_entries: declaration exists
+PASS STEP1884 schema damage_stock_entries: defines a primary key
+PASS STEP1885 schema damage_stock_entries: defines nullability or relational integrity
+PASS STEP1886 schema damage_stock_items: declaration exists
+PASS STEP1887 schema damage_stock_items: defines a primary key
+PASS STEP1888 schema damage_stock_items: defines nullability or relational integrity
+PASS STEP1889 schema purchase_invoices: declaration exists
+PASS STEP1890 schema purchase_invoices: defines a primary key
+PASS STEP1891 schema purchase_invoices: defines nullability or relational integrity
+PASS STEP1892 schema purchase_invoice_items: declaration exists
+PASS STEP1893 schema purchase_invoice_items: defines a primary key
+PASS STEP1894 schema purchase_invoice_items: defines nullability or relational integrity
+PASS STEP1895 schema purchase_returns: declaration exists
+PASS STEP1896 schema purchase_returns: defines a primary key
+PASS STEP1897 schema purchase_returns: defines nullability or relational integrity
+PASS STEP1898 schema purchase_return_items: declaration exists
+PASS STEP1899 schema purchase_return_items: defines a primary key
+PASS STEP1900 schema purchase_return_items: defines nullability or relational integrity
+PASS STEP1901 schema customer_receipts: declaration exists
+PASS STEP1902 schema customer_receipts: defines a primary key
+PASS STEP1903 schema customer_receipts: defines nullability or relational integrity
+PASS STEP1904 schema customer_payment_allocations: declaration exists
+PASS STEP1905 schema customer_payment_allocations: defines a primary key
+PASS STEP1906 schema customer_payment_allocations: defines nullability or relational integrity
+PASS STEP1907 schema vendor_payments: declaration exists
+PASS STEP1908 schema vendor_payments: defines a primary key
+PASS STEP1909 schema vendor_payments: defines nullability or relational integrity
+PASS STEP1910 schema vendor_payment_allocations: declaration exists
+PASS STEP1911 schema vendor_payment_allocations: defines a primary key
+PASS STEP1912 schema vendor_payment_allocations: defines nullability or relational integrity
+PASS STEP1913 schema salesman_settlements: declaration exists
+PASS STEP1914 schema salesman_settlements: defines a primary key
+PASS STEP1915 schema salesman_settlements: defines nullability or relational integrity
+PASS STEP1916 schema salesman_settlement_lines: declaration exists
+PASS STEP1917 schema salesman_settlement_lines: defines a primary key
+PASS STEP1918 schema salesman_settlement_lines: defines nullability or relational integrity
+PASS STEP1919 schema cheques: declaration exists
+PASS STEP1920 schema cheques: defines a primary key
+PASS STEP1921 schema cheques: defines nullability or relational integrity
+PASS STEP1922 schema cheque_journal_links: declaration exists
+PASS STEP1923 schema cheque_journal_links: defines a primary key
+PASS STEP1924 schema cheque_journal_links: defines nullability or relational integrity
+PASS STEP1925 schema expense_categories: declaration exists
+PASS STEP1926 schema expense_categories: defines a primary key
+PASS STEP1927 schema expense_categories: defines nullability or relational integrity
+PASS STEP1928 schema expenses: declaration exists
+PASS STEP1929 schema expenses: defines a primary key
+PASS STEP1930 schema expenses: defines nullability or relational integrity
+PASS STEP1931 schema attachments: declaration exists
+PASS STEP1932 schema attachments: defines a primary key
+PASS STEP1933 schema attachments: defines nullability or relational integrity
+PASS STEP1934 schema audit_logs: declaration exists
+PASS STEP1935 schema audit_logs: defines a primary key
+PASS STEP1936 schema audit_logs: defines nullability or relational integrity
+PASS STEP1937 schema backup_logs: declaration exists
+PASS STEP1938 schema backup_logs: defines a primary key
+PASS STEP1939 schema backup_logs: defines nullability or relational integrity
+PASS STEP1940 package.json: artifact exists and is non-empty
+PASS STEP1941 package.json: contains no dynamic code execution
+PASS STEP1942 package.json: contains no obvious hard-coded credential
+PASS STEP1943 package.json: has no TODO/FIXME marker
+PASS STEP1944 package.json: format or expected project contract is valid
+PASS STEP1945 package-lock.json: artifact exists and is non-empty
+PASS STEP1946 package-lock.json: contains no dynamic code execution
+PASS STEP1947 package-lock.json: contains no obvious hard-coded credential
+PASS STEP1948 package-lock.json: has no TODO/FIXME marker
+PASS STEP1949 package-lock.json: format or expected project contract is valid
+PASS STEP1950 tsconfig.json: artifact exists and is non-empty
+PASS STEP1951 tsconfig.json: contains no dynamic code execution
+PASS STEP1952 tsconfig.json: contains no obvious hard-coded credential
+PASS STEP1953 tsconfig.json: has no TODO/FIXME marker
+PASS STEP1954 tsconfig.json: format or expected project contract is valid
+PASS STEP1955 next.config.ts: artifact exists and is non-empty
+PASS STEP1956 next.config.ts: contains no dynamic code execution
+PASS STEP1957 next.config.ts: contains no obvious hard-coded credential
+PASS STEP1958 next.config.ts: has no TODO/FIXME marker
+PASS STEP1959 next.config.ts: format or expected project contract is valid
+PASS STEP1960 postcss.config.mjs: artifact exists and is non-empty
+PASS STEP1961 postcss.config.mjs: contains no dynamic code execution
+PASS STEP1962 postcss.config.mjs: contains no obvious hard-coded credential
+PASS STEP1963 postcss.config.mjs: has no TODO/FIXME marker
+PASS STEP1964 postcss.config.mjs: format or expected project contract is valid
+PASS STEP1965 tailwind.config.ts: artifact exists and is non-empty
+PASS STEP1966 tailwind.config.ts: contains no dynamic code execution
+PASS STEP1967 tailwind.config.ts: contains no obvious hard-coded credential
+PASS STEP1968 tailwind.config.ts: has no TODO/FIXME marker
+PASS STEP1969 tailwind.config.ts: format or expected project contract is valid
+PASS STEP1970 schema.sql: artifact exists and is non-empty
+PASS STEP1971 schema.sql: contains no dynamic code execution
+PASS STEP1972 schema.sql: contains no obvious hard-coded credential
+PASS STEP1973 schema.sql: has no TODO/FIXME marker
+PASS STEP1974 schema.sql: format or expected project contract is valid
+PASS STEP1975 README.md: artifact exists and is non-empty
+PASS STEP1976 README.md: contains no dynamic code execution
+PASS STEP1977 README.md: contains no obvious hard-coded credential
+PASS STEP1978 README.md: has no TODO/FIXME marker
+PASS STEP1979 README.md: format or expected project contract is valid
+PASS STEP1980 src/middleware.ts: artifact exists and is non-empty
+PASS STEP1981 src/middleware.ts: contains no dynamic code execution
+PASS STEP1982 src/middleware.ts: contains no obvious hard-coded credential
+PASS STEP1983 src/middleware.ts: has no TODO/FIXME marker
+PASS STEP1984 src/middleware.ts: format or expected project contract is valid
+PASS STEP1985 src/i18n/request.ts: artifact exists and is non-empty
+PASS STEP1986 src/i18n/request.ts: contains no dynamic code execution
+PASS STEP1987 src/i18n/request.ts: contains no obvious hard-coded credential
+PASS STEP1988 src/i18n/request.ts: has no TODO/FIXME marker
+PASS STEP1989 src/i18n/request.ts: format or expected project contract is valid
+PASS STEP1990 messages/en.json: artifact exists and is non-empty
+PASS STEP1991 messages/en.json: contains no dynamic code execution
+PASS STEP1992 messages/en.json: contains no obvious hard-coded credential
+PASS STEP1993 messages/en.json: has no TODO/FIXME marker
+PASS STEP1994 messages/en.json: format or expected project contract is valid
+PASS STEP1995 messages/ur.json: artifact exists and is non-empty
+PASS STEP1996 messages/ur.json: contains no dynamic code execution
+PASS STEP1997 messages/ur.json: contains no obvious hard-coded credential
+PASS STEP1998 messages/ur.json: has no TODO/FIXME marker
+PASS STEP1999 messages/ur.json: format or expected project contract is valid
+PASS STEP2000 .npmrc: artifact exists and is non-empty
+PASS STEP2001 .npmrc: contains no dynamic code execution
+PASS STEP2002 .npmrc: contains no obvious hard-coded credential
+PASS STEP2003 .npmrc: has no TODO/FIXME marker
+PASS STEP2004 .npmrc: format or expected project contract is valid
+STEP972-1971: 1033/1033 audit checks and 8/8 runtime regression checks passed across 48 API routes, 34 UI components, 6 services, 9 shared libraries, 24 migrations, 48 schema tables and 13 project artifacts.

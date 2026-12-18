@@ -1,0 +1,23 @@
+'use client';
+import { FormEvent,useCallback,useEffect,useState } from 'react';
+type Row={id:string;[key:string]:any};
+type Data={categories:Row[];accounts:Row[];expenses:Row[]};
+export default function ExpensesManager(){
+ const [data,setData]=useState<Data>({categories:[],accounts:[],expenses:[]});
+ const [date,setDate]=useState(new Date().toLocaleDateString('en-CA')),[categoryId,setCategoryId]=useState(''),[accountId,setAccountId]=useState(''),[amount,setAmount]=useState(''),[description,setDescription]=useState(''),[reference,setReference]=useState('');
+ const [from,setFrom]=useState(''),[to,setTo]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
+ const load=useCallback(async()=>{const q=new URLSearchParams();if(from)q.set('from',from);if(to)q.set('to',to);const r=await fetch(`/api/expenses?${q.toString()}`,{cache:'no-store'});const d=await r.json();if(!r.ok)throw Error(d.error||'Could not load expenses.');setData(d);},[from,to]);
+ useEffect(()=>{load().catch(e=>setError(e.message));},[load]);
+ async function save(e:FormEvent){e.preventDefault();setBusy(true);setError('');setNotice('');try{const r=await fetch('/api/expenses',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expenseDate:date,categoryId:Number(categoryId),cashBankAccountId:accountId,amount:Number(amount),description,reference})});const d=await r.json();if(!r.ok)throw Error(d.error||'Expense could not be posted.');setNotice(`Expense ${d.expense.expense_number} posted successfully.`);setAmount('');setDescription('');setReference('');await load();}catch(e){setError(e instanceof Error?e.message:'Expense posting failed.');}finally{setBusy(false);}}
+ const total=data.expenses.reduce((s,e)=>s+Number(e.amount),0);
+ return <div className="customer-workspace"><section className="notice-card customer-form-card"><h2>New Expense Entry</h2><p className="muted">Expense payment is posted directly to the selected Cash/Bank account and included in Profit & Loss through the accounting journal. Payment is limited to available balance.</p><form className="customer-form" onSubmit={save}>
+ <label>Expense Date *<input type="date" required value={date} onChange={e=>setDate(e.target.value)}/></label>
+ <label>Expense Category *<select required value={categoryId} onChange={e=>setCategoryId(e.target.value)}><option value="">Select category</option>{data.categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+ <label>Cash / Bank Account *<select required value={accountId} onChange={e=>setAccountId(e.target.value)}><option value="">Select account</option>{data.accounts.map(a=><option key={a.id} value={a.id}>{a.account_name} ({a.account_type}) — Balance PKR {Number(a.current_balance).toLocaleString('en-PK')}</option>)}</select></label>
+ <label>Amount (PKR) *<input type="number" min="0.01" step="0.01" required value={amount} onChange={e=>setAmount(e.target.value)}/></label>
+ <label>Reference / Voucher No.<input value={reference} onChange={e=>setReference(e.target.value)} placeholder="Optional"/></label>
+ <label className="wide-field">Description / Details *<input required value={description} onChange={e=>setDescription(e.target.value)} placeholder="Expense details"/></label>
+ <div className="wide-field"><button className="primary-action" disabled={busy}>{busy?'Posting…':'Save & Post Expense'}</button></div>
+ </form>{error&&<p className="error-text customer-error">{error}</p>}{notice&&<p className="status-active">{notice}</p>}</section>
+ <section className="notice-card customer-list-card"><div className="list-heading"><div><h2>Expense Register</h2><p className="muted">Showing {data.expenses.length} entries · Total PKR {total.toLocaleString('en-PK',{minimumFractionDigits:2,maximumFractionDigits:2})}</p></div></div><div className="search-wrap"><label>From <input type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label><label>To <input type="date" value={to} onChange={e=>setTo(e.target.value)}/></label></div><div className="table-scroll"><table className="data-table"><thead><tr><th>Expense No.</th><th>Date</th><th>Category</th><th>Description</th><th>Cash/Bank</th><th>Amount (PKR)</th><th>Status</th></tr></thead><tbody>{data.expenses.map(e=><tr key={e.id}><td><b>{e.expense_number}</b></td><td>{String(e.expense_date).slice(0,10)}</td><td>{e.category_name}</td><td>{e.description}</td><td>{e.account_name}</td><td>{Number(e.amount).toLocaleString('en-PK')}</td><td>{e.status}</td></tr>)}{!data.expenses.length&&<tr><td colSpan={7} className="empty-cell">No expenses found for this date range.</td></tr>}</tbody></table></div></section></div>;
+}

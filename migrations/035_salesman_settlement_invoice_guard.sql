@@ -1,0 +1,5 @@
+-- Step 35: document the invoice settlement guard.
+-- The API checks existing PENDING/APPROVED settlements inside the same
+-- transaction after locking the source sales invoices. REJECTED settlements
+-- are intentionally excluded so an invoice can be resubmitted after rejection.
+-- No data migration is required.

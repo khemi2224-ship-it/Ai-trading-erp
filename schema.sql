@@ -30,6 +30,7 @@ CREATE TABLE users (
     preferred_lang VARCHAR(5) NOT NULL DEFAULT 'en' CHECK (preferred_lang IN ('en', 'ur')),
     can_give_discount BOOLEAN NOT NULL DEFAULT FALSE,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    session_version INTEGER NOT NULL DEFAULT 1 CHECK (session_version >= 1),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -45,6 +46,7 @@ CREATE TABLE user_permissions (
     can_reverse BOOLEAN NOT NULL DEFAULT FALSE,
     UNIQUE (user_id, module_code)
 );
+CREATE UNIQUE INDEX users_username_lower_unique_idx ON users (lower(username));
 
 CREATE TABLE document_sequences (doc_type VARCHAR(40) PRIMARY KEY, prefix VARCHAR(20) NOT NULL, last_number BIGINT NOT NULL DEFAULT 0);
 INSERT INTO document_sequences (doc_type, prefix, last_number) VALUES
@@ -155,6 +157,8 @@ CREATE TABLE customers (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     customer_code VARCHAR(40) UNIQUE NOT NULL,
     customer_name VARCHAR(200) NOT NULL,
+    owner_name VARCHAR(150),
+    area VARCHAR(120),
     mobile_number VARCHAR(30),
     address TEXT,
     opening_balance NUMERIC(15,2) NOT NULL DEFAULT 0,
@@ -217,7 +221,7 @@ CREATE TABLE stock_ledger (
     tx_date DATE NOT NULL,
     product_id UUID NOT NULL REFERENCES products(id),
     warehouse_id UUID NOT NULL REFERENCES warehouses(id),
-    movement_type VARCHAR(30) NOT NULL CHECK (movement_type IN ('OPENING_STOCK','PURCHASE_IN','SALE_OUT','SALES_RETURN_IN','DAMAGE_IN','PURCHASE_RETURN_OUT','TRANSFER_IN','TRANSFER_OUT','ADJUSTMENT_IN','ADJUSTMENT_OUT')),
+    movement_type VARCHAR(30) NOT NULL CHECK (movement_type IN ('OPENING_STOCK','PURCHASE_IN','SALE_OUT','SALES_RETURN_IN','DAMAGE_IN','DAMAGE_OUT','PURCHASE_RETURN_OUT','TRANSFER_IN','TRANSFER_OUT','ADJUSTMENT_IN','ADJUSTMENT_OUT')),
     qty_change NUMERIC(15,4) NOT NULL,
     is_damaged BOOLEAN NOT NULL DEFAULT FALSE,
     unit_cost NUMERIC(15,4) NOT NULL DEFAULT 0,
@@ -280,6 +284,7 @@ CREATE TABLE sales_invoices (
     manual_discount NUMERIC(15,2) NOT NULL DEFAULT 0 CHECK (manual_discount >= 0),
     net_amount NUMERIC(15,2) NOT NULL CHECK (net_amount >= 0),
     paid_amount NUMERIC(15,2) NOT NULL DEFAULT 0 CHECK (paid_amount >= 0),
+    initial_paid_amount NUMERIC(15,2) NOT NULL DEFAULT 0 CHECK (initial_paid_amount >= 0),
     credited_amount NUMERIC(15,2) NOT NULL DEFAULT 0 CHECK (credited_amount >= 0),
     payment_type VARCHAR(15) NOT NULL CHECK (payment_type IN ('CASH','CREDIT','BANK','MIXED')),
     cash_bank_account_id UUID REFERENCES cash_bank_accounts(id),
@@ -289,7 +294,8 @@ CREATE TABLE sales_invoices (
     discount_authorized_by UUID REFERENCES users(id),
     created_by UUID NOT NULL REFERENCES users(id),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    CHECK (paid_amount + credited_amount <= net_amount)
+    CHECK (initial_paid_amount <= net_amount),
+    CHECK (credited_amount <= net_amount)
 );
 CREATE INDEX idx_sales_invoices_customer_date ON sales_invoices(customer_id, invoice_date);
 CREATE INDEX idx_sales_invoices_booker_date ON sales_invoices(order_booker_id, invoice_date);
@@ -369,6 +375,7 @@ CREATE TABLE purchase_invoices (
     manual_discount NUMERIC(15,2) NOT NULL DEFAULT 0 CHECK (manual_discount >= 0),
     net_amount NUMERIC(15,2) NOT NULL CHECK (net_amount >= 0),
     paid_amount NUMERIC(15,2) NOT NULL DEFAULT 0 CHECK (paid_amount >= 0),
+    initial_paid_amount NUMERIC(15,2) NOT NULL DEFAULT 0 CHECK (initial_paid_amount >= 0),
     credited_amount NUMERIC(15,2) NOT NULL DEFAULT 0 CHECK (credited_amount >= 0),
     payment_type VARCHAR(15) NOT NULL CHECK (payment_type IN ('CASH','CREDIT','BANK','MIXED')),
     cash_bank_account_id UUID REFERENCES cash_bank_accounts(id),
@@ -377,7 +384,8 @@ CREATE TABLE purchase_invoices (
     journal_id UUID REFERENCES journal_entries(id),
     created_by UUID NOT NULL REFERENCES users(id),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    CHECK (paid_amount + credited_amount <= net_amount)
+    CHECK (initial_paid_amount <= net_amount),
+    CHECK (credited_amount <= net_amount)
 );
 CREATE INDEX idx_purchase_invoices_vendor_date ON purchase_invoices(vendor_id, purchase_date);
 
@@ -388,7 +396,8 @@ CREATE TABLE purchase_invoice_items (
     unit_id INT NOT NULL REFERENCES units(id),
     quantity NUMERIC(15,4) NOT NULL CHECK (quantity > 0),
     rate NUMERIC(15,4) NOT NULL CHECK (rate >= 0),
-    gross_amount NUMERIC(15,2) NOT NULL
+    gross_amount NUMERIC(15,2) NOT NULL,
+    unit_cost_at_purchase NUMERIC(15,4) NOT NULL DEFAULT 0 CHECK (unit_cost_at_purchase >= 0)
 );
 
 CREATE TABLE purchase_returns (
@@ -431,7 +440,11 @@ CREATE TABLE customer_receipts (
     status VARCHAR(20) NOT NULL DEFAULT 'POSTED' CHECK (status IN ('POSTED','CANCELLED')),
     journal_id UUID REFERENCES journal_entries(id),
     created_by UUID NOT NULL REFERENCES users(id),
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    cancelled_by UUID REFERENCES users(id),
+    cancelled_at TIMESTAMPTZ,
+    cancellation_reason TEXT,
+    cheque_id UUID UNIQUE
 );
 
 CREATE TABLE customer_payment_allocations (
@@ -463,7 +476,11 @@ CREATE TABLE vendor_payments (
     status VARCHAR(20) NOT NULL DEFAULT 'POSTED' CHECK (status IN ('POSTED','CANCELLED')),
     journal_id UUID REFERENCES journal_entries(id),
     created_by UUID NOT NULL REFERENCES users(id),
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    cancelled_by UUID REFERENCES users(id),
+    cancelled_at TIMESTAMPTZ,
+    cancellation_reason TEXT,
+    cheque_id UUID UNIQUE
 );
 
 CREATE TABLE vendor_payment_allocations (
@@ -536,6 +553,18 @@ CREATE TABLE cheques (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE cheque_journal_links (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    cheque_id UUID NOT NULL REFERENCES cheques(id) ON DELETE RESTRICT,
+    journal_id UUID NOT NULL REFERENCES journal_entries(id) ON DELETE RESTRICT,
+    event_type VARCHAR(20) NOT NULL CHECK (event_type IN ('REGISTERED','CLEARED','BOUNCED','CANCELLED','LEGACY_CURRENT')),
+    created_by UUID NOT NULL REFERENCES users(id),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (cheque_id,event_type),
+    UNIQUE (journal_id)
+);
+CREATE INDEX idx_cheque_journal_links_cheque_created ON cheque_journal_links (cheque_id,created_at);
+
 CREATE TABLE expense_categories (id SERIAL PRIMARY KEY, name VARCHAR(100) UNIQUE NOT NULL);
 INSERT INTO expense_categories (name) VALUES
     ('Salary'),('Electricity'),('Rent'),('Petrol'),('Transport'),
@@ -597,3 +626,32 @@ CREATE TABLE backup_logs (
     triggered_by UUID REFERENCES users(id),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Step 9: staff master history and dedicated ledger accounts.
+ALTER TABLE order_bookers ADD COLUMN IF NOT EXISTS joining_date DATE;
+ALTER TABLE order_bookers ADD COLUMN IF NOT EXISTS leaving_date DATE;
+ALTER TABLE order_bookers ADD COLUMN IF NOT EXISTS ledger_account_id INT REFERENCES chart_of_accounts(id);
+ALTER TABLE salesmen ADD COLUMN IF NOT EXISTS joining_date DATE;
+ALTER TABLE salesmen ADD COLUMN IF NOT EXISTS leaving_date DATE;
+ALTER TABLE salesmen ADD COLUMN IF NOT EXISTS ledger_account_id INT REFERENCES chart_of_accounts(id);
+ALTER TABLE journal_lines DROP CONSTRAINT IF EXISTS journal_lines_party_type_check;
+ALTER TABLE journal_lines ADD CONSTRAINT journal_lines_party_type_check CHECK (party_type IN ('CUSTOMER','VENDOR','SALESMAN','ORDER_BOOKER','CASH_BANK'));
+
+-- STEP135: report-performance indexes (also created by migration 046).
+CREATE INDEX IF NOT EXISTS idx_sales_returns_invoice_date_posted
+  ON sales_returns(original_invoice_id, return_date) WHERE status = 'POSTED';
+CREATE INDEX IF NOT EXISTS idx_purchase_returns_invoice_date_posted
+  ON purchase_returns(original_purchase_id, return_date) WHERE status = 'POSTED';
+CREATE INDEX IF NOT EXISTS idx_customer_alloc_invoice_receipt_active
+  ON customer_payment_allocations(sales_invoice_id, customer_receipt_id) WHERE is_reversed = FALSE;
+CREATE INDEX IF NOT EXISTS idx_vendor_alloc_purchase_payment_active
+  ON vendor_payment_allocations(purchase_invoice_id, vendor_payment_id) WHERE is_reversed = FALSE;
+CREATE INDEX IF NOT EXISTS idx_customer_receipts_posted_date
+  ON customer_receipts(receipt_date, id) WHERE status = 'POSTED';
+CREATE INDEX IF NOT EXISTS idx_vendor_payments_posted_date
+  ON vendor_payments(payment_date, id) WHERE status = 'POSTED';
+CREATE INDEX IF NOT EXISTS idx_journal_entries_posted_date
+  ON journal_entries(entry_date, id) WHERE status = 'POSTED';
+CREATE INDEX IF NOT EXISTS idx_journal_lines_party_account_journal
+  ON journal_lines(party_type, party_id, gl_account_id, journal_id)
+  WHERE party_type IN ('CUSTOMER', 'VENDOR');

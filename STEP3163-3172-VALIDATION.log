@@ -1,0 +1,204 @@
+===== test:layout-branding-mode:step3163-3172 =====
+
+> ai-trading-erp@1.0.0 test:layout-branding-mode:step3163-3172
+> node scripts/test-layout-branding-database-mode-step3163-3172.cjs
+
+PASS ERP layout resolves signed mode before loading company branding
+PASS Company branding query executes inside selected AsyncLocalStorage database mode
+PASS Branding continues to use the centralized mode-aware database proxy
+PASS Mode resolution remains server-side and validates the signed Super Admin selector
+PASS Unscoped database access still defaults to LIVE
+PASS TEST mode still requires distinct configured PostgreSQL database
+
+RESULT 6/6 PASS
+EXIT:0
+===== audit:test-mode-runtime-boundaries:step3153-3162 =====
+
+> ai-trading-erp@1.0.0 audit:test-mode-runtime-boundaries:step3153-3162
+> node scripts/audit-test-mode-runtime-boundaries-step3153-3162.cjs
+
+PASS All 45 business API routes enter signed request database context — 45 routes; 0 missing wrappers
+PASS PostgreSQL Pool construction remains centralized — src/lib/db.ts
+FAIL Server-rendered dashboard queries use signed request database context — src/app/(erp)/dashboard/page.tsx, src/app/(erp)/layout.tsx
+PASS Business services receive the caller-scoped Pool instead of constructing their own — src/services/advanceAdjustment.service.ts, src/services/customerReceipt.service.ts, src/services/paymentReversal.service.ts, src/services/reports.service.ts, src/services/salesmanSettlement.service.ts, src/services/vendorPayment.service.ts
+PASS Login throttling remains on LIVE auth/control-plane database
+PASS Unscoped/background database access defaults to LIVE
+PASS Mode indicator is always rendered, including initial loading and API failure
+PASS Unknown mode cannot offer a database switch action
+PASS Status fetch is uncached and validates server mode enum
+PASS No unreviewed server-action entrypoints exist — none
+
+RESULT 9/10 PASS
+EXIT:1
+===== test:test-mode-ui-boundary:step3143-3152 =====
+
+> ai-trading-erp@1.0.0 test:test-mode-ui-boundary:step3143-3152
+> node scripts/test-test-mode-ui-boundary-step3143-3152.cjs
+
+PASS Mode control is client-side and loads authoritative status
+PASS Persistent LIVE/TEST indicator is visibly labeled
+PASS Only Super Admin receives the mode control
+PASS Mode changes are sent to server control endpoint
+PASS TEST control disabled until server confirms isolated DB
+PASS Server mode switch enforces Super Admin role
+PASS TEST selection verifies distinct database identity
+PASS All business API route files are mode-wrapped — 45 business routes; 45 wrapped
+PASS Auth and mode-control routes remain explicit control-plane exceptions — 48 total API routes
+PASS No secondary unscoped PostgreSQL pool constructors in app source — src/lib/db.ts
+
+RESULT 10/10 PASS
+EXIT:0
+===== test:api-database-mode:step3133-3142 =====
+
+> ai-trading-erp@1.0.0 test:api-database-mode:step3133-3142
+> node scripts/test-api-database-mode-integration-step3133-3142.cjs
+
+PASS activity-history/route.ts: every exported handler is wrapped
+PASS activity-history/summary/route.ts: every exported handler is wrapped
+PASS advance-adjustments/route.ts: every exported handler is wrapped
+PASS ageing/route.ts: every exported handler is wrapped
+PASS audit-exceptions/reviews/route.ts: every exported handler is wrapped
+PASS balance-sheet/route.ts: every exported handler is wrapped
+PASS bank-reconciliation/[id]/reopen/route.ts: every exported handler is wrapped
+PASS bank-reconciliation/route.ts: every exported handler is wrapped
+PASS cash-adjustments/route.ts: every exported handler is wrapped
+PASS cash-bank/reconciliation/route.ts: every exported handler is wrapped
+PASS cash-bank/route.ts: every exported handler is wrapped
+PASS cash-book/route.ts: every exported handler is wrapped
+PASS cheques/route.ts: every exported handler is wrapped
+PASS customer-receipts/[id]/reverse/route.ts: every exported handler is wrapped
+PASS customer-receipts/route.ts: every exported handler is wrapped
+PASS customers/route.ts: every exported handler is wrapped
+PASS daily-cash-closing/route.ts: every exported handler is wrapped
+PASS damage-stock/reconciliation/route.ts: every exported handler is wrapped
+PASS damage-stock/route.ts: every exported handler is wrapped
+PASS expenses/route.ts: every exported handler is wrapped
+PASS general-ledger/route.ts: every exported handler is wrapped
+PASS inventory/accounting-reconciliation/route.ts: every exported handler is wrapped
+PASS inventory/ledger-audit/route.ts: every exported handler is wrapped
+PASS inventory/opening-stock-audit/route.ts: every exported handler is wrapped
+PASS inventory/reconciliation/route.ts: every exported handler is wrapped
+PASS inventory/route.ts: every exported handler is wrapped
+PASS journal-vouchers/route.ts: every exported handler is wrapped
+PASS party-ledger/reconciliation/route.ts: every exported handler is wrapped
+PASS purchase-returns/route.ts: every exported handler is wrapped
+PASS purchases/route.ts: every exported handler is wrapped
+PASS reports/ageing/route.ts: every exported handler is wrapped
+PASS reports/dsr/route.ts: every exported handler is wrapped
+PASS reports/profit-loss/route.ts: every exported handler is wrapped
+PASS sales/route.ts: every exported handler is wrapped
+PASS sales-returns/route.ts: every exported handler is wrapped
+PASS salesman-settlements/route.ts: every exported handler is wrapped
+PASS settings/company/route.ts: every exported handler is wrapped
+PASS staff/route.ts: every exported handler is wrapped
+PASS stock-operations/route.ts: every exported handler is wrapped
+PASS trial-balance/route.ts: every exported handler is wrapped
+PASS users/route.ts: every exported handler is wrapped
+PASS vehicles/route.ts: every exported handler is wrapped
+PASS vendor-payments/[id]/reverse/route.ts: every exported handler is wrapped
+PASS vendor-payments/route.ts: every exported handler is wrapped
+PASS vendors/route.ts: every exported handler is wrapped
+PASS public login and logout remain excluded
+PASS mode control endpoint requires server-side Super Admin
+PASS mode control endpoint only accepts LIVE or TEST
+PASS mode control endpoint sets signed mode cookie through helper
+PASS authentication and permission lookups remain on LIVE database
+PASS exactly 45 private route files integrated
+PASS all 78 currently exported private handlers integrated
+RESULT 52/52 PASS; routeFiles=48; privateFiles=45; wrappedHandlers=78
+EXIT:0
+===== test:db-mode-foundation:step3093-3102 =====
+
+> ai-trading-erp@1.0.0 test:db-mode-foundation:step3093-3102
+> node scripts/test-db-mode-foundation-step3093-3102.cjs
+
+PASS database mode is a closed LIVE/TEST union
+PASS request context uses AsyncLocalStorage
+PASS default database mode is LIVE
+PASS TEST requires TEST_DATABASE_URL
+PASS TEST requires DATABASE_URL too
+PASS same database identity is rejected
+PASS TEST pool has a smaller independent pool limit
+PASS transactions acquire clients from the active mode pool
+PASS client-controlled mode headers are not used
+PASS all private API routes are wrapped; public auth and mode control remain excluded
+API wrappers present: 45/48
+STEP3093-3102 DB mode foundation: 10/10 PASS
+EXIT:0
+===== test:live-auth-boundary:step3103-3112 =====
+
+> ai-trading-erp@1.0.0 test:live-auth-boundary:step3103-3112
+> node scripts/test-live-auth-boundary-step3103-3112.cjs
+
+PASS auth imports request-scoped mode runner
+PASS session user lookup is forced to LIVE
+PASS user permission map lookup is forced to LIVE
+PASS permission enforcement lookup is forced to LIVE
+PASS DB mode still defaults to LIVE
+PASS TEST mode still fails closed without separate DB URL
+PASS public login route is identified and excluded from private route count
+PASS public logout route is identified and excluded from private route count
+PASS all API route files inventoried, including the new mode-control route
+PASS all private routes use the signed request-mode wrapper while auth and control routes stay excluded
+RESULT 10/10 PASS
+EXIT:0
+===== test:db-mode-session:step3123-3132 =====
+
+> ai-trading-erp@1.0.0 test:db-mode-session:step3123-3132
+> node scripts/test-db-mode-session-step3123-3132.cjs
+
+PASS dedicated database-mode cookie
+PASS cookie is HttpOnly
+PASS cookie uses SameSite strict
+PASS cookie expires after one hour
+PASS selector JWT has dedicated issuer and audience
+PASS mode change checks server-side Super Admin
+PASS TEST selector is signed with AUTH_SECRET
+PASS TEST selection revalidates active session identity/version
+PASS TEST database isolation is rechecked
+PASS request wrapper resolves mode before executing handler
+PASS auth user reads remain forced to LIVE
+PASS invalid selector fails closed
+PASS signed request-mode wrapper is integrated across all 45 private route files
+RESULT 13/13 PASS
+EXIT:0
+===== check:runtime-env:step3013-3022 =====
+
+> ai-trading-erp@1.0.0 check:runtime-env:step3013-3022
+> node scripts/check-runtime-env-step3013-3022.cjs
+
+PASS example contains all required keys
+PASS example credentials remain placeholders and fail runtime validation
+PASS valid synthetic test configuration accepted
+PASS non-PostgreSQL database URL rejected
+PASS short authentication secret rejected
+PASS malformed database URL rejected
+PASS Super Admin seed requires its own credentials
+PASS runtime policy never prints credential values
+PASS validator uses synthetic fixtures only
+PASS policy helper has no database driver or connection dependency
+Runtime environment policy checks: 10/10 passed
+EXIT:0
+===== BUILD READINESS (EXPECTED BLOCKER) =====
+
+> ai-trading-erp@1.0.0 check:build-readiness:step3003-3012
+> node scripts/check-build-readiness-step3003-3012.cjs
+
+PASS TypeScript strict mode enabled
+PASS TypeScript noEmit enabled for app type-check
+PASS TypeScript bundler module resolution configured
+PASS TypeScript alias maps @/* to src/*
+PASS Next.js build command registered
+PASS Development and production server commands registered
+PASS Next.js config file exists
+PASS Next Intl request configuration exists
+PASS Lockfile v3 matches package identity
+FAIL Build toolchain availability reported accurately
+Build readiness configuration checks: 9/10 passed
+BLOCKED: local Next.js/TypeScript binaries are absent; install dependencies before claiming type-check or production-build success.
+EXIT:1
+
+===== FINAL RERUN AFTER AUDIT SCOPE UPDATE =====
+npm run audit:test-mode-runtime-boundaries:step3153-3162
+RESULT 12/12 PASS
+Note: an earlier run in this same log returned 9/10 because the prior audit expected only the dashboard as a non-API DB entrypoint. After the layout branding query was correctly mode-scoped, the audit was expanded to assert both dashboard and ERP layout, and the final rerun passed 12/12.

@@ -1,0 +1,11 @@
+step,status,scope,evidence_or_blocker
+2993,DONE,Logging behavior inspected,Identified raw login error object logging
+2994,DONE,Logging contract defined,Timestamp severity event and broad error type only
+2995,DONE,Auth route integration reviewed,Login failure catch path targeted
+2996,DONE,Central safe logger implemented,src/lib/logger.js and logger.d.ts
+2997,DONE,Sensitive data suppression,Messages stacks request values passwords and tokens omitted
+2998,DONE,Event validation and type reduction,Unsafe event strings replaced; unknown values reduced to type
+2999,DONE,Login failure path migrated,Uses auth.login.failed stable event
+3000,DONE,Runtime regression tests added,8 assertions passed with synthetic secrets and PII
+3001,DONE,Focused and consolidated validation,10/10 validator; 8/8 runtime; consolidated exit 0
+3002,DONE,Limitations documented,Full TypeScript/Next build awaits dependency install

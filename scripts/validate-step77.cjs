@@ -1,0 +1,22 @@
+const fs = require('fs');
+const path = require('path');
+const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
+const checks = [];
+function check(name, ok, detail='') { checks.push({name, ok: !!ok, detail}); }
+check('Next.js build script exists', pkg.scripts?.build === 'next build');
+check('Next.js dependency declared', Boolean(pkg.dependencies?.next));
+check('React dependencies declared', Boolean(pkg.dependencies?.react && pkg.dependencies?.['react-dom']));
+check('TypeScript strict mode enabled', JSON.parse(fs.readFileSync('tsconfig.json','utf8')).compilerOptions?.strict === true);
+check('Lockfile matches package name', lock.packages?.['']?.name === pkg.name);
+check('Lockfile includes Next.js', Boolean(lock.packages?.['node_modules/next']));
+check('Permission policy unit test script exists', Boolean(pkg.scripts?.['test:permission-policy']));
+check('Database permission test script exists', Boolean(pkg.scripts?.['test:permission-db']));
+check('STEP77 validator wired', pkg.scripts?.['validate:step77'] === 'node scripts/validate-step77.cjs');
+check('ERP source tree exists', fs.existsSync('src/app') && fs.existsSync('src/lib/auth.ts'));
+const missing = !fs.existsSync('node_modules/next') || !fs.existsSync('node_modules/typescript');
+check('Build dependencies installed', !missing, missing ? 'node_modules/next and/or node_modules/typescript missing; build cannot run in this environment' : '');
+for (const c of checks) console.log(`${c.ok ? 'PASS' : 'BLOCKED'}: ${c.name}${c.detail ? ' — '+c.detail : ''}`);
+const failed = checks.filter(c => !c.ok);
+console.log(`STEP77: ${checks.length-failed.length}/${checks.length} preflight checks passed; ${failed.length} blocked.`);
+if (failed.length) process.exitCode = 2;

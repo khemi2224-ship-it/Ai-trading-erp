@@ -1,0 +1,19 @@
+STEP3213-3222 environment status
+
+PASS Node.js v22.16.0 is available.
+PASS npm 10.9.2 is available.
+PASS package.json parses.
+PASS package-lock.json lockfileVersion 3 matches package manifest name/version.
+PASS production setup check-only passed; it did not install dependencies or build.
+PASS migration offline preflight checked 24 SQL files and SHA-256 checksums; no database connection was opened.
+PASS focused Owner Preview database preflight, safe schema-initializer and Windows launcher unit tests: 11/11.
+PASS previous STEP3203-3212 release-gate regression: 5/5.
+PASS STEP3163-3172 Owner Preview mode/layout validator: 9/9.
+PASS selected previous core ERP validators: 10/10 scripts exited 0.
+
+BLOCKED npm registry: npm ping failed with EAI_AGAIN resolving registry.npmjs.org.
+BLOCKED local dependencies: node_modules is incomplete; Next.js and TypeScript local binaries are absent.
+BLOCKED production build: check-build-step80 exits 2 and explicitly reports missing local TypeScript and Next.js binaries.
+BLOCKED PostgreSQL: psql, postgres and docker commands are unavailable; DATABASE_URL and TEST_DATABASE_URL are not configured in this execution environment.
+NOT RUN PowerShell bootstrap on Windows.
+NOT RUN Actual app launch, real PostgreSQL migrations, browser login, business transactions, report reconciliation, invoice PDF/printing, mobile UAT, backup/restore rehearsal.

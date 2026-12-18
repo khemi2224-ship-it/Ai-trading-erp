@@ -1,0 +1,11 @@
+step,status,scope,evidence_or_blocker
+2983,DONE,Runtime baseline inspected,Node v22.16.0 and npm v10.9.2 recorded
+2984,DONE,Package manager pinned,package.json packageManager npm@10.9.2
+2985,DONE,Engine constraints declared,Node >=20.9.0 and npm >=10.9.0
+2986,DONE,Manifest and lock identity,Lockfile v3 and direct dependencies match
+2987,DONE,Registry source allowlist,223 lock entries checked; HTTPS npm registry only
+2988,DONE,Unsupported dependency sources,No git/file/workspace/arbitrary URL specs found
+2989,DONE,Lockfile path safety,No traversal paths found
+2990,DONE,Required commands,dev/build/start/check:build and new validator declared
+2991,DONE,Focused and regression validation,10/10 new checks; 10/10 previous preflight; consolidated exit 0
+2992,DONE,Execution evidence and limitations documented,Offline npm ci ENOTCACHED; production build remains blocked
