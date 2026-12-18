@@ -15,11 +15,23 @@ const staticDest=path.join(output,".next","static");fs.mkdirSync(path.dirname(st
 // Standalone tracing can omit Next itself in some ERP build environments. Ensure the
 // runtime has the Next package available for server.js require("next") resolution.
 const nextSource=path.join(source,"node_modules","next"),nextDest=path.join(output,"node_modules","next");
-if(!fs.existsSync(nextDest)){
+const nextManifest=path.join(nextDest,"package.json");
+if(!fs.existsSync(nextManifest)){
   if(!fs.existsSync(path.join(nextSource,"package.json"))){console.error(`BLOCKED: Next.js package missing from both standalone runtime and ERP source: ${nextSource}`);process.exit(1)}
   fs.mkdirSync(path.dirname(nextDest),{recursive:true});
-  fs.cpSync(nextSource,nextDest,{recursive:true,errorOnExist:true});
-  console.log("PASS: restored missing Next.js package into standalone runtime from ERP dependencies");
+  if(fs.existsSync(nextDest))fs.rmSync(nextDest,{recursive:true,force:true});
+  // Dereference symlinks so the installed Windows payload never depends on
+  // a workspace/node_modules symlink that only exists on the build runner.
+  fs.cpSync(nextSource,nextDest,{recursive:true,dereference:true,errorOnExist:true});
+  console.log("PASS: copied a self-contained Next.js package into standalone runtime");
+}
+try {
+  const resolved=require.resolve("next",{paths:[output]});
+  if(!resolved || !fs.existsSync(resolved)){throw new Error("resolved entry does not exist")}
+  console.log(`PASS: bundled runtime resolves Next.js from ${resolved}`);
+} catch(error) {
+  console.error(`BLOCKED: assembled runtime cannot resolve require("next"): ${error.message}`);
+  process.exit(1);
 }
 if(fs.existsSync(publicDir))fs.cpSync(publicDir,path.join(output,"public"),{recursive:true,errorOnExist:true});
 for(const [label,file] of [["server.js",path.join(output,"server.js")],["standalone package.json",path.join(output,"package.json")],["Next.js runtime package",path.join(output,"node_modules","next","package.json")],["static payload",staticDest]])if(!fs.existsSync(file)){console.error(`BLOCKED: assembled runtime lacks ${label}`);process.exit(1)}
