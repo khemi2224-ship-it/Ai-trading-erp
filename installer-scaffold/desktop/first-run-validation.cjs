@@ -51,7 +51,7 @@ function parseProductionPostgresUrl(raw, label = 'Business database URL') {
   let url;
   try { url = new URL(raw.trim()); } catch { throw new Error(`${label} must be a valid PostgreSQL connection URL.`); }
   if (!['postgres:', 'postgresql:'].includes(url.protocol)) throw new Error(`${label} must use postgres:// or postgresql://.`);
-  const database = decodeURIComponent(url.pathname.replace(/^\\//, ''));
+  const database = decodeURIComponent(url.pathname.replace(/^\//, ''));
   if (!url.hostname || !database) throw new Error(`${label} must include a host and database name.`);
   if (!url.username || !url.password) throw new Error(`${label} must include a database username and password.`);
   return { url: url.toString(), host: url.hostname.toLowerCase(), port: url.port || '5432', database };
