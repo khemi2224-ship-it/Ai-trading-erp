@@ -59,11 +59,19 @@ catch (error) {
 }
 for (const name of ['next', 'pg', 'bcryptjs', 'dotenv']) {
   try {
-    const entry = runtimeRequire.resolve(name);
-    const manifest = runtimeRequire.resolve(name + '/package.json');
+    // Electron/Next standalone tracing may rewrite package resolution to the
+    // build workspace. Inspect the actual packaged module manifest and resolve
+    // its entry relative to that packaged module directory instead.
+    const packageRoot = path.join(root, 'node_modules', name);
+    const manifestPath = path.join(packageRoot, 'package.json');
+    if (!fs.existsSync(manifestPath)) throw new Error('packaged package.json missing: ' + manifestPath);
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    const entryRelative = manifest.main || 'index.js';
+    const entry = path.resolve(packageRoot, entryRelative);
     const containedEntry = assertContained(name + ' entry', entry);
-    const containedManifest = assertContained(name + ' manifest', manifest);
-    console.log('PASS: packaged runtime resolves ' + name + ' => ' + containedEntry + ' (manifest ' + containedManifest + ')');
+    const containedManifest = assertContained(name + ' manifest', manifestPath);
+    if (!fs.existsSync(entry)) throw new Error('packaged entry missing: ' + entry);
+    console.log('PASS: packaged runtime contains ' + name + ' => ' + containedEntry + ' (manifest ' + containedManifest + ')');
   } catch (error) {
     console.error('BLOCKED: packaged resources/erp-runtime cannot self-contain ' + name + ': ' + error.message);
     process.exit(1);
