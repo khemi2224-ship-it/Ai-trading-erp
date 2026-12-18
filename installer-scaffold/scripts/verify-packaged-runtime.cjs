@@ -1,16 +1,13 @@
 'use strict';
 // Validate the exact tree Electron Builder placed in the unpacked Windows app.
-// Reject upward resolution and symlinks that escape resources/erp-runtime.
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..', 'release', 'win-unpacked', 'resources', 'erp-runtime');
 const sourceRuntime = path.resolve(__dirname, '..', 'erp-runtime');
 const rootReal = fs.realpathSync(root);
-const requiredFiles = ['server.js', 'package.json', '.next/static'];
-for (const relative of requiredFiles) {
-  const target = path.join(root, relative);
-  if (!fs.existsSync(target)) {
-    console.error('BLOCKED: packaged ERP runtime missing ' + relative + ' at ' + target);
+for (const relative of ['server.js', 'package.json', '.next/static']) {
+  if (!fs.existsSync(path.join(root, relative))) {
+    console.error('BLOCKED: packaged ERP runtime missing ' + relative);
     process.exit(1);
   }
 }
@@ -22,28 +19,37 @@ function assertContained(label, candidate) {
   }
   return real;
 }
-// electron-builder can preserve a traced Next.js package link in extraResources.
-// Repair that specific package in the unpacked artifact from the already-tested,
-// self-contained assembled runtime before performing the strict containment check.
 const packagedNext = path.join(root, 'node_modules', 'next');
 const assembledNext = path.join(sourceRuntime, 'node_modules', 'next');
 if (!fs.existsSync(path.join(assembledNext, 'package.json'))) {
-  console.error('BLOCKED: assembled runtime Next.js source package is missing: ' + assembledNext);
+  console.error('BLOCKED: assembled runtime Next.js source package missing: ' + assembledNext);
   process.exit(1);
 }
-try {
-  const probe = require.resolve('next', { paths: [root] });
-  assertContained('next entry', probe);
-} catch (error) {
-  console.log('REPAIR: packaged Next.js resolved outside resource tree; replacing packaged copy with assembled runtime copy.');
-  fs.rmSync(packagedNext, { recursive: true, force: true });
-  fs.mkdirSync(path.dirname(packagedNext), { recursive: true });
-  fs.cpSync(assembledNext, packagedNext, { recursive: true, dereference: true, force: true });
+function resolveNext() { return require.resolve('next', { paths: [root] }); }
+let needsRepair = false;
+try { assertContained('Next.js entry', resolveNext()); }
+catch (error) { needsRepair = true; console.log('REPAIR: Next.js resolution escapes runtime: ' + error.message); }
+if (needsRepair) {
+  // Remove link itself (not its target), then create a fresh physical directory.
+  try {
+    const st = fs.lstatSync(packagedNext);
+    if (st.isSymbolicLink() || st.isFile()) fs.unlinkSync(packagedNext);
+    else fs.rmSync(packagedNext, { recursive: true, force: true });
+  } catch (error) { if (error.code !== 'ENOENT') throw error; }
+  fs.mkdirSync(packagedNext, { recursive: true });
+  // Copy contents into the newly created destination; avoid directory nesting and links.
+  for (const item of fs.readdirSync(assembledNext)) {
+    fs.cpSync(path.join(assembledNext, item), path.join(packagedNext, item), {
+      recursive: true, dereference: true, force: true, verbatimSymlinks: false
+    });
+  }
+  console.log('DIAG: packagedNext lstat=' + JSON.stringify(fs.lstatSync(packagedNext).isSymbolicLink()));
+  console.log('DIAG: packagedNext realpath=' + fs.realpathSync(packagedNext));
+  console.log('DIAG: next entry after repair=' + resolveNext());
 }
 for (const name of ['next', 'pg', 'bcryptjs', 'dotenv']) {
   try {
     const entry = require.resolve(name, { paths: [root] });
-    if (!fs.existsSync(entry)) throw new Error('resolved entry file absent: ' + entry);
     const manifest = require.resolve(name + '/package.json', { paths: [root] });
     const containedEntry = assertContained(name + ' entry', entry);
     const containedManifest = assertContained(name + ' manifest', manifest);
