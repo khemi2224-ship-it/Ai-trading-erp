@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/windows-installer-scaffold-integration
+      - fix/windows-installer-database-login-ci
     paths:
       - 'installer-scaffold/**'
       - 'next.config.ts'
@@ -12,6 +13,100 @@ on:
       - 'package.json'
       - 'package-lock.json'
 jobs:
+  database-login-integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: erp_dev
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d erp_dev"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/erp_dev
+      TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/erp_test
+      AUTH_SECRET: ci-only-secret-not-for-production-0123456789
+      ADMIN_USERNAME: ci-superadmin
+      ADMIN_PASSWORD: CI-only-Admin-Password-123!
+      ADMIN_NAME: CI Super Admin
+      NODE_ENV: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install ERP dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Create isolated TEST database
+        run: |
+          PGPASSWORD=postgres psql "postgresql://postgres:postgres@127.0.0.1:5432/erp_dev" -v ON_ERROR_STOP=1 -c "CREATE DATABASE erp_test"
+      - name: Initialize empty development and TEST schemas
+        run: npm run init:owner-preview-db
+      - name: Apply development migrations and seed CI Super Admin
+        run: |
+          npm run db:migrate
+          npm run seed:admin
+      - name: Apply migrations to isolated TEST database
+        run: |
+          DATABASE_URL="$TEST_DATABASE_URL" npm run db:migrate
+      - name: Build production application
+        run: npm run build
+      - name: Verify real database-backed login
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run start > /tmp/erp-ci-server.log 2>&1 &
+          server_pid=$!
+          cleanup() {
+            kill "$server_pid" 2>/dev/null || true
+            wait "$server_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          ready=0
+          for attempt in $(seq 1 90); do
+            if ! kill -0 "$server_pid" 2>/dev/null; then
+              cat /tmp/erp-ci-server.log
+              echo "ERP server exited before readiness."
+              exit 1
+            fi
+            if curl --silent --fail http://127.0.0.1:3000/login >/tmp/erp-ci-login.html; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            cat /tmp/erp-ci-server.log
+            echo "ERP login page did not become ready within 90 seconds."
+            exit 1
+          fi
+          grep -q "Sign in to your business workspace" /tmp/erp-ci-login.html
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          (async () => {
+            const response = await fetch('http://127.0.0.1:3000/api/auth/login', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ username: process.env.ADMIN_USERNAME, password: process.env.ADMIN_PASSWORD }),
+            });
+            const body = await response.json();
+            assert.equal(response.status, 200, JSON.stringify(body));
+            assert.equal(body.ok, true);
+            assert.equal(body.redirectTo, '/dashboard');
+            const cookie = response.headers.get('set-cookie') || '';
+            assert.match(cookie, /ai_trading_session=/);
+            console.log('PASS: seeded Super Admin authenticated against PostgreSQL; dashboard redirect and session cookie issued.');
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
   windows-installer:
     runs-on: windows-latest
     steps:
