@@ -87,4 +87,21 @@ for (const name of ['next', 'pg', 'bcryptjs', 'dotenv']) {
     process.exit(1);
   }
 }
+// Mirror desktop/main.js loadSetupDependencies() exactly: the Electron main process
+// resolves first-run dependencies from appRoot (resources/erp-runtime), then loads
+// the resolved modules. Presence-only checks are insufficient to catch MODULE_NOT_FOUND.
+try {
+  const pgPath = require.resolve('pg', { paths: [root] });
+  const bcryptPath = require.resolve('bcryptjs', { paths: [root] });
+  const { Client } = require(pgPath);
+  const bcrypt = require(bcryptPath);
+  if (typeof Client !== 'function') throw new Error('pg did not export Client');
+  if (!bcrypt || typeof bcrypt.hash !== 'function') throw new Error('bcryptjs did not export hash');
+  assertContained('launcher pg module', pgPath);
+  assertContained('launcher bcryptjs module', bcryptPath);
+  console.log('PASS: exact Electron launcher dependency resolution and module loading (pg, bcryptjs).');
+} catch (error) {
+  console.error('BLOCKED: Electron launcher first-run dependency load failed: ' + (error.stack || error.message));
+  process.exit(1);
+}
 console.log('PASS: final unpacked Electron resource tree contains self-contained server and launcher dependencies.');
