@@ -35,6 +35,14 @@ catch (error) {
   fs.cpSync(assembledNext, packagedNext, { recursive: true, dereference: true, force: true });
   console.log('DIAG: packagedNext symlink=' + fs.lstatSync(packagedNext).isSymbolicLink());
   console.log('DIAG: packagedNext realpath=' + fs.realpathSync(packagedNext));
+  for (const relative of ['package.json', 'dist', 'dist/server', 'dist/server/next.js']) {
+    const candidate = path.join(packagedNext, relative);
+    if (fs.existsSync(candidate)) {
+      const stat = fs.lstatSync(candidate);
+      console.log('DIAG: next/' + relative + ' symlink=' + stat.isSymbolicLink() + ' realpath=' + fs.realpathSync(candidate));
+    } else console.log('DIAG: next/' + relative + ' MISSING');
+  }
+  console.log('DIAG: root node_modules realpath=' + fs.realpathSync(path.join(root, 'node_modules')));
   console.log('DIAG: next entry after repair=' + resolveNext());
 }
 for (const name of ['next', 'pg', 'bcryptjs', 'dotenv']) {
