@@ -16,7 +16,7 @@ const checks=[
  ['node-runtime/node.exe',()=>fs.existsSync(path.join(root,'node-runtime/node.exe'))],
  ['node_modules/electron',()=>fs.existsSync(path.join(root,'node_modules/electron'))],
  ['node_modules/electron-builder',()=>fs.existsSync(path.join(root,'node_modules/electron-builder'))],
- ['packaged schema.sql',()=>fs.existsSync(path.join(root,'schema.sql'))],
+ ['schema.sql resource source and electron-builder mapping',()=>fs.existsSync(path.resolve(root,'../schema.sql'))&&JSON.parse(fs.readFileSync(path.join(root,'electron-builder.json'),'utf8')).extraResources.some(r=>r.from==='../schema.sql'&&r.to==='schema.sql')],
 ];
 let failed=0;
 for(const [label,check] of checks){let ok=false;try{ok=check();}catch(error){console.error('ERROR '+label+': '+error.message);}console.log((ok?'PASS ':'BLOCKED ')+label);if(!ok)failed++;}
