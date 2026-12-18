@@ -27,7 +27,7 @@ function writeStartupDiagnostics() {
   try { const target=path.join(app.getPath("userData"),"logs","startup-diagnostics.json");fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,JSON.stringify(snapshot,null,2),"utf8");writeLog(`Startup diagnostics saved: ${target}`); } catch(error) { writeLog(`DIAGNOSTICS WRITE ERROR: ${error.message}`); }
 }
 function healthCheck() {
- return new Promise(resolve=>{const req=http.get({host:HOST,port:PORT,path:"/",timeout:2500},res=>{res.resume();writeLog(`HTTP readiness response: status=${res.statusCode}`);resolve(true)});req.on("error",()=>resolve(false));req.on("timeout",()=>{req.destroy();resolve(false)})});
+ return new Promise(resolve=>{const req=http.get({host:HOST,port:PORT,path:"/",timeout:2500},res=>{res.resume();const status=res.statusCode||0;const ready=status>=200&&status<400;writeLog(`HTTP readiness response: status=${status} ready=${ready}`);resolve(ready)});req.on("error",()=>resolve(false));req.on("timeout",()=>{req.destroy();resolve(false)})});
 }
 async function waitForReady(timeoutMs=STARTUP_TIMEOUT_MS) {
  const started=Date.now();
