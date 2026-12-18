@@ -26,24 +26,14 @@ if (!fs.existsSync(path.join(assembledNext, 'package.json'))) {
   process.exit(1);
 }
 function resolveNext() { return require.resolve('next', { paths: [root] }); }
-let needsRepair = false;
 try { assertContained('Next.js entry', resolveNext()); }
-catch (error) { needsRepair = true; console.log('REPAIR: Next.js resolution escapes runtime: ' + error.message); }
-if (needsRepair) {
-  // Remove link itself (not its target), then create a fresh physical directory.
-  try {
-    const st = fs.lstatSync(packagedNext);
-    if (st.isSymbolicLink() || st.isFile()) fs.unlinkSync(packagedNext);
-    else fs.rmSync(packagedNext, { recursive: true, force: true });
-  } catch (error) { if (error.code !== 'ENOENT') throw error; }
-  fs.mkdirSync(packagedNext, { recursive: true });
-  // Copy contents into the newly created destination; avoid directory nesting and links.
-  for (const item of fs.readdirSync(assembledNext)) {
-    fs.cpSync(path.join(assembledNext, item), path.join(packagedNext, item), {
-      recursive: true, dereference: true, force: true, verbatimSymlinks: false
-    });
-  }
-  console.log('DIAG: packagedNext lstat=' + JSON.stringify(fs.lstatSync(packagedNext).isSymbolicLink()));
+catch (error) {
+  console.log('REPAIR: replace packaged Next.js directory with a dereferenced physical copy: ' + error.message);
+  // Rebuild the whole directory rather than copying its children over potentially
+  // stale links emitted by Electron Builder. Dereference source links on copy.
+  fs.rmSync(packagedNext, { recursive: true, force: true });
+  fs.cpSync(assembledNext, packagedNext, { recursive: true, dereference: true, force: true });
+  console.log('DIAG: packagedNext symlink=' + fs.lstatSync(packagedNext).isSymbolicLink());
   console.log('DIAG: packagedNext realpath=' + fs.realpathSync(packagedNext));
   console.log('DIAG: next entry after repair=' + resolveNext());
 }
