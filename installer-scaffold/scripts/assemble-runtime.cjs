@@ -8,9 +8,19 @@ if(!sourceArg){console.error("Usage: node scripts/assemble-runtime.cjs <ERP-sour
 const source=path.resolve(sourceArg),output=path.resolve(__dirname,"..","erp-runtime"),standalone=path.join(source,".next","standalone"),server=path.join(standalone,"server.js"),staticDir=path.join(source,".next","static"),publicDir=path.join(source,"public"),manifest=path.join(standalone,"package.json");
 for(const [label,file] of [["ERP source directory",source],["Next standalone server",server],["standalone package.json",manifest],["Next static build assets",staticDir]])if(!fs.existsSync(file)){console.error(`BLOCKED: missing ${label}: ${file}`);process.exit(1)}
 if(fs.readdirSync(staticDir).length===0){console.error(`BLOCKED: Next static build assets directory is empty: ${staticDir}`);process.exit(1)}
-if(fs.existsSync(output)){console.error(`BLOCKED: output already exists: ${output}\nRemove or rename it after backing it up, then rerun.`);process.exit(1)}
+if(fs.existsSync(output)){console.error(`BLOCKED: output already exists: ${output}
+Remove or rename it after backing it up, then rerun.`);process.exit(1)}
 fs.mkdirSync(path.dirname(output),{recursive:true});fs.cpSync(standalone,output,{recursive:true,errorOnExist:true});
-const staticDest=path.join(output,".next","static");fs.mkdirSync(path.dirname(staticDest),{recursive:true});fs.cpSync(staticDir,staticDest,{recursive:true,errorOnExist:true});\n// Standalone tracing can omit Next itself in some ERP build environments. Ensure the\n// runtime has the Next package available for server.js require("next") resolution.\nconst nextSource=path.join(source,"node_modules","next"),nextDest=path.join(output,"node_modules","next");\nif(!fs.existsSync(nextDest)){\n  if(!fs.existsSync(path.join(nextSource,"package.json"))){console.error(`BLOCKED: Next.js package missing from both standalone runtime and ERP source: ${nextSource}`);process.exit(1)}\n  fs.mkdirSync(path.dirname(nextDest),{recursive:true});\n  fs.cpSync(nextSource,nextDest,{recursive:true,errorOnExist:true});\n  console.log("PASS: restored missing Next.js package into standalone runtime from ERP dependencies");\n}
+const staticDest=path.join(output,".next","static");fs.mkdirSync(path.dirname(staticDest),{recursive:true});fs.cpSync(staticDir,staticDest,{recursive:true,errorOnExist:true});
+// Standalone tracing can omit Next itself in some ERP build environments. Ensure the
+// runtime has the Next package available for server.js require("next") resolution.
+const nextSource=path.join(source,"node_modules","next"),nextDest=path.join(output,"node_modules","next");
+if(!fs.existsSync(nextDest)){
+  if(!fs.existsSync(path.join(nextSource,"package.json"))){console.error(`BLOCKED: Next.js package missing from both standalone runtime and ERP source: ${nextSource}`);process.exit(1)}
+  fs.mkdirSync(path.dirname(nextDest),{recursive:true});
+  fs.cpSync(nextSource,nextDest,{recursive:true,errorOnExist:true});
+  console.log("PASS: restored missing Next.js package into standalone runtime from ERP dependencies");
+}
 if(fs.existsSync(publicDir))fs.cpSync(publicDir,path.join(output,"public"),{recursive:true,errorOnExist:true});
 for(const [label,file] of [["server.js",path.join(output,"server.js")],["standalone package.json",path.join(output,"package.json")],["Next.js runtime package",path.join(output,"node_modules","next","package.json")],["static payload",staticDest]])if(!fs.existsSync(file)){console.error(`BLOCKED: assembled runtime lacks ${label}`);process.exit(1)}
 if(fs.readdirSync(staticDest).length===0){console.error("BLOCKED: assembled runtime has no copied .next/static payload");process.exit(1)}
