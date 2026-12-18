@@ -5,7 +5,7 @@ const { parseExpectedIdentity, inspectProductionDatabase } = require('./producti
 const url = 'postgresql://erp:secret@db.example:5432/ai_trading_erp';
 assert.deepEqual(parseExpectedIdentity(url), { database: 'ai_trading_erp', host: 'db.example', port: '5432' });
 assert.throws(() => parseExpectedIdentity('mysql://erp:secret@db.example/db'), /PostgreSQL/);
-assert.throws(() => parseExpectedIdentity('postgresql://erp@db.example/db'), /username and password/);
+assert.throws(() => parseExpectedIdentity('postgresql://erp@db.example/db'), /host, database, username, and password/);
 
 function clientFactory({ database = 'ai_trading_erp', objects = [], connectError } = {}) {
   const calls = [];
