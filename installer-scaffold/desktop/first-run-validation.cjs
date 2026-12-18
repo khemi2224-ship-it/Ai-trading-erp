@@ -80,6 +80,7 @@ function validateProductionFirstRunInput(input) {
   return {
     businessDatabaseUrl: business.url,
     testDatabaseUrl: test.url,
+    confirmDatabaseName: business.database,
     adminUsername: username,
     adminName: fullName,
     adminPassword: password,
