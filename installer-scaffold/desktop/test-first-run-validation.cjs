@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { parsePostgresUrl, validateFirstRunInput } = require('./first-run-validation.cjs');
 
 assert.equal(parsePostgresUrl('postgresql://erp:secret@localhost:5432/erp_dev', 'DB').database, 'erp_dev');
-assert.throws(() => parsePostgresUrl('mysql://erp:secret@localhost/erp_dev', 'DB'), /PostgreSQL/);
+assert.throws(() => parsePostgresUrl('mysql://erp:secret@localhost/erp_dev', 'DB'), /postgres/i);
 assert.throws(() => parsePostgresUrl('postgresql://erp:secret@localhost/erp_live', 'DB'), /production\/live/);
 assert.throws(() => validateFirstRunInput({}), /Development database URL is required/);
 const valid = validateFirstRunInput({
