@@ -30,6 +30,32 @@ async function provisionFirstInstall(options = {}) {
     throw new Error('Business and TEST URLs resolve to the same server-side database identity.');
   }
 
+  // Initialize the separate TEST business database too, so switching the
+  // ERP into test mode does not point at an empty schema. Never seed a second
+  // administrator there; authentication remains on the configured business DB.
+  const testClient = new Client({ connectionString: testConnectionString, connectionTimeoutMillis: 10000, application_name: 'AI-TRADING-ERP-first-install-test' });
+  let testConnected = false;
+  try {
+    await testClient.connect();
+    testConnected = true;
+    const testIdentity = await testClient.query('SELECT current_database() AS database_name');
+    if (!testIdentity.rows?.[0] || testIdentity.rows[0].database_name !== test.database) {
+      throw new Error('TEST database identity changed after inspection. Setup aborted.');
+    }
+    const testObjects = await testClient.query("SELECT c.relname FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','S','f')");
+    if (testObjects.rows.length) throw new Error('TEST database is no longer empty. Setup aborted.');
+    await testClient.query('BEGIN');
+    try {
+      await testClient.query(schemaSql);
+      await testClient.query('COMMIT');
+    } catch (error) {
+      await testClient.query('ROLLBACK').catch(() => {});
+      throw new Error('TEST database schema transaction rolled back: ' + error.message);
+    }
+  } finally {
+    if (testConnected) await testClient.end().catch(() => {});
+  }
+
   const client = new Client({ connectionString, connectionTimeoutMillis: 10000, application_name: 'AI-TRADING-ERP-first-install' });
   let connected = false;
   try {
