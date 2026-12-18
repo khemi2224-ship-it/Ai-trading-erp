@@ -93,8 +93,8 @@ try {
   const nextPath = runtimeRequire.resolve('next');
   assertContained('server.js next module', nextPath);
   const nextModule = runtimeRequire('next');
-  if (!nextModule || typeof nextModule !== 'object') throw new Error('next module failed to load');
-  console.log('PASS: packaged server.js resolves and loads Next.js from ' + nextPath);
+  if (!nextModule) throw new Error('next module failed to load');
+  console.log('PASS: packaged server.js resolves and loads Next.js from ' + nextPath + ' (export type ' + typeof nextModule + ').');
 } catch (error) {
   console.error('BLOCKED: packaged server.js cannot resolve/load Next.js: ' + (error.stack || error.message));
   process.exit(1);
