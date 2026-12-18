@@ -1,0 +1,41 @@
+name: Windows ERP Installer Scaffold
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/windows-installer-scaffold-integration
+    paths:
+      - 'installer-scaffold/**'
+      - 'next.config.ts'
+      - '.github/workflows/windows-installer-scaffold.yml'
+jobs:
+  scaffold-validation:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate installer scaffold syntax and config
+        shell: pwsh
+        run: |
+          node --check installer-scaffold/scripts/preflight.cjs
+          node --check installer-scaffold/scripts/diagnostics.cjs
+          node -e "JSON.parse(require('fs').readFileSync('installer-scaffold/package.json','utf8')); JSON.parse(require('fs').readFileSync('installer-scaffold/electron-builder.json','utf8')); console.log('JSON config validation passed')"
+      - name: Run diagnostics (expected to flag unassembled runtime)
+        working-directory: installer-scaffold
+        run: node scripts/diagnostics.cjs
+      - name: Preflight (informational until runtime bundle is assembled)
+        working-directory: installer-scaffold
+        shell: pwsh
+        run: |
+          node scripts/preflight.cjs
+          if ($LASTEXITCODE -ne 0) { Write-Host 'Packaging preflight remains blocked: ERP runtime and bundled node.exe are not assembled yet.'; exit 0 }
+      - name: Upload scaffold diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-scaffold-diagnostics
+          path: installer-scaffold/diagnostics-snapshot.json
+          if-no-files-found: warn
