@@ -45,7 +45,7 @@ jobs:
           node-version: 22
           cache: npm
       - name: Install ERP dependencies
-        run: npm ci --no-audit --no-fund
+        run: npm ci --include=dev --no-audit --no-fund
       - name: Create isolated TEST database
         run: |
           PGPASSWORD=postgres psql "postgresql://postgres:postgres@127.0.0.1:5432/erp_dev" -v ON_ERROR_STOP=1 -c "CREATE DATABASE erp_test"
