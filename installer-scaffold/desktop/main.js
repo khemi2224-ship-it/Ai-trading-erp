@@ -62,6 +62,19 @@ function registerSetupIpc(){
    if(mainWindow&&!mainWindow.isDestroyed())await mainWindow.loadURL('http://'+HOST+':'+PORT);
    return {configured:true};
  });
+ ipcMain.handle('erp-setup:retry-start',async(event)=>{
+   if(!setupAllowed(event))throw new Error('Unauthorized setup request.');
+   const savedConfig=configStore.load();
+   if(!savedConfig)throw new Error('Encrypted ERP configuration is unavailable. Do not rerun setup; review the launcher log.');
+   if(spawnFailure||(serverProcess&&serverProcess.exitCode!==null)){
+     if(serverProcess&&serverProcess.exitCode===null)serverProcess.kill();
+     serverProcess=null;spawnFailure=null;
+     await launchServer(savedConfig);
+   }
+   await waitForReady();
+   if(mainWindow&&!mainWindow.isDestroyed())await mainWindow.loadURL('http://'+HOST+':'+PORT);
+   return {started:true};
+ });
 }
 async function launchServer(config){
  if(await isPortOccupied())throw new Error('Port '+PORT+' is already in use. Close the other application or set ERP_PORT to a free port.');
