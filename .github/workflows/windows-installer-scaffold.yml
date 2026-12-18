@@ -6,6 +6,7 @@ on:
       - feature/windows-installer-scaffold-integration
       - fix/windows-installer-database-login-ci
       - feat/windows-first-run-database-setup
+      - fix/installer-packaged-pg-module
     paths:
       - 'installer-scaffold/**'
       - 'next.config.ts'
