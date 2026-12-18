@@ -1,1 +1,19 @@
-{"name":"ai-trading-erp-desktop","version":"1.0.0","private":true,"description":"Desktop packaging scaffold; not a release build.","main":"desktop/main.js","scripts":{"start":"electron .","dist:win":"npm run preflight && electron-builder --win nsis","dist:win:x64":"npm run preflight && electron-builder --win nsis --x64","preflight":"node scripts/preflight.cjs","diagnostics":"node scripts/diagnostics.cjs","assemble:runtime":"node scripts/assemble-runtime.cjs"},"devDependencies":{"electron":"^35.0.0","electron-builder":"^26.0.0"}}
+{
+  "name": "ai-trading-erp-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Desktop packaging scaffold; not a release build.",
+  "main": "desktop/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "npm run preflight && electron-builder --win nsis",
+    "dist:win:x64": "npm run preflight && electron-builder --win nsis --x64",
+    "preflight": "node scripts/preflight.cjs",
+    "diagnostics": "node scripts/diagnostics.cjs",
+    "assemble:runtime": "node scripts/assemble-runtime.cjs .."
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.0"
+  }
+}
