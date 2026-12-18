@@ -11,6 +11,21 @@ if(fs.readdirSync(staticDir).length===0){console.error(`BLOCKED: Next static bui
 if(fs.existsSync(output)){console.error(`BLOCKED: output already exists: ${output}
 Remove or rename it after backing it up, then rerun.`);process.exit(1)}
 fs.mkdirSync(path.dirname(output),{recursive:true});fs.cpSync(standalone,output,{recursive:true,errorOnExist:true});
+// Next standalone may emit node_modules itself as a link to the workspace.
+// Electron's packaged resource tree must not retain that external link.
+// Materialize its target as a real directory before repairing individual packages.
+const runtimeModules=path.join(output,"node_modules");
+try {
+  const stat=fs.lstatSync(runtimeModules);
+  if(stat.isSymbolicLink()){
+    const linkedModules=fs.realpathSync(runtimeModules);
+    fs.rmSync(runtimeModules,{recursive:true,force:true});
+    fs.cpSync(linkedModules,runtimeModules,{recursive:true,dereference:true,errorOnExist:true});
+    console.log("PASS: materialized standalone node_modules link into runtime payload");
+  }
+} catch(error) {
+  if(error.code!=="ENOENT"){console.error(`BLOCKED: could not materialize standalone node_modules: ${error.message}`);process.exit(1)}
+}
 const staticDest=path.join(output,".next","static");fs.mkdirSync(path.dirname(staticDest),{recursive:true});fs.cpSync(staticDir,staticDest,{recursive:true,errorOnExist:true});
 // Standalone tracing can omit Next itself in some ERP build environments. Ensure the
 // runtime has the Next package available for server.js require("next") resolution.
