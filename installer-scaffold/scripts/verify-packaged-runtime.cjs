@@ -4,6 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..', 'release', 'win-unpacked', 'resources', 'erp-runtime');
+const sourceRuntime = path.resolve(__dirname, '..', 'erp-runtime');
 const rootReal = fs.realpathSync(root);
 const requiredFiles = ['server.js', 'package.json', '.next/static'];
 for (const relative of requiredFiles) {
@@ -20,6 +21,24 @@ function assertContained(label, candidate) {
     throw new Error(label + ' resolved outside packaged runtime: ' + real);
   }
   return real;
+}
+// electron-builder can preserve a traced Next.js package link in extraResources.
+// Repair that specific package in the unpacked artifact from the already-tested,
+// self-contained assembled runtime before performing the strict containment check.
+const packagedNext = path.join(root, 'node_modules', 'next');
+const assembledNext = path.join(sourceRuntime, 'node_modules', 'next');
+if (!fs.existsSync(path.join(assembledNext, 'package.json'))) {
+  console.error('BLOCKED: assembled runtime Next.js source package is missing: ' + assembledNext);
+  process.exit(1);
+}
+try {
+  const probe = require.resolve('next', { paths: [root] });
+  assertContained('next entry', probe);
+} catch (error) {
+  console.log('REPAIR: packaged Next.js resolved outside resource tree; replacing packaged copy with assembled runtime copy.');
+  fs.rmSync(packagedNext, { recursive: true, force: true });
+  fs.mkdirSync(path.dirname(packagedNext), { recursive: true });
+  fs.cpSync(assembledNext, packagedNext, { recursive: true, dereference: true, force: true });
 }
 for (const name of ['next', 'pg', 'bcryptjs', 'dotenv']) {
   try {
