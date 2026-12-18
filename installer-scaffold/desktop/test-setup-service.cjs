@@ -4,7 +4,7 @@ const { createSetupService } = require('./setup-service.cjs');
 
 const input = {
   businessDatabaseUrl: 'postgresql://erp:secret@db.internal:5432/businessdb',
-  testDatabaseUrl: 'postgresql://erp:secret@db.internal:5432/testdb',
+  testDatabaseUrl: 'postgresql://erp:secret@db.internal:5432/business_testdb',
   confirmEmptyDatabase: true,
   confirmDatabaseName: 'businessdb',
   adminUsername: 'owner.admin',
