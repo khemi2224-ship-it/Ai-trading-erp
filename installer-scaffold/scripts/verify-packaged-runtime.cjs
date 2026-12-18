@@ -2,9 +2,13 @@
 // Validate the exact tree Electron Builder placed in the unpacked Windows app.
 const fs = require('node:fs');
 const path = require('node:path');
+const { createRequire } = require('node:module');
 const root = path.resolve(__dirname, '..', 'release', 'win-unpacked', 'resources', 'erp-runtime');
 const sourceRuntime = path.resolve(__dirname, '..', 'erp-runtime');
 const rootReal = fs.realpathSync(root);
+// Resolve dependencies from the packaged server entry itself, not from this
+// verifier's workspace location. This mirrors Node's runtime lookup context.
+const runtimeRequire = createRequire(path.join(root, 'server.js'));
 for (const relative of ['server.js', 'package.json', '.next/static']) {
   if (!fs.existsSync(path.join(root, relative))) {
     console.error('BLOCKED: packaged ERP runtime missing ' + relative);
@@ -25,7 +29,7 @@ if (!fs.existsSync(path.join(assembledNext, 'package.json'))) {
   console.error('BLOCKED: assembled runtime Next.js source package missing: ' + assembledNext);
   process.exit(1);
 }
-function resolveNext() { return require.resolve('next', { paths: [root] }); }
+function resolveNext() { return runtimeRequire.resolve('next'); }
 try { assertContained('Next.js entry', resolveNext()); }
 catch (error) {
   console.log('REPAIR: replace packaged Next.js directory with a dereferenced physical copy: ' + error.message);
@@ -47,8 +51,8 @@ catch (error) {
 }
 for (const name of ['next', 'pg', 'bcryptjs', 'dotenv']) {
   try {
-    const entry = require.resolve(name, { paths: [root] });
-    const manifest = require.resolve(name + '/package.json', { paths: [root] });
+    const entry = runtimeRequire.resolve(name);
+    const manifest = runtimeRequire.resolve(name + '/package.json');
     const containedEntry = assertContained(name + ' entry', entry);
     const containedManifest = assertContained(name + ' manifest', manifest);
     console.log('PASS: packaged runtime resolves ' + name + ' => ' + containedEntry + ' (manifest ' + containedManifest + ')');
