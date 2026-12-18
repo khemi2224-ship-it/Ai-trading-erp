@@ -49,6 +49,8 @@ jobs:
         run: node installer-scaffold/desktop/test-first-run-validation.cjs
       - name: Test read-only production database inspection
         run: node installer-scaffold/desktop/test-production-db-inspection.cjs
+      - name: Test guarded first-install database provisioning
+        run: node installer-scaffold/desktop/test-first-install-provisioner.cjs
       - name: Install ERP dependencies
         run: npm ci --include=dev --no-audit --no-fund
       - name: Create isolated TEST database
