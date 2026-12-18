@@ -7,7 +7,7 @@ function parseExpectedIdentity(raw) {
   let url;
   try { url = new URL(raw.trim()); } catch { throw new Error('Business database URL is invalid.'); }
   if (!['postgres:', 'postgresql:'].includes(url.protocol)) throw new Error('Business database URL must use PostgreSQL.');
-  const database = decodeURIComponent(url.pathname.replace(/^\\//, ''));
+  const database = decodeURIComponent(url.pathname.replace(/^\//, ''));
   if (!url.hostname || !database || !url.username || !url.password) {
     throw new Error('Business database URL must include host, database, username, and password.');
   }
