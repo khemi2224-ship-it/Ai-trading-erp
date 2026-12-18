@@ -16,14 +16,20 @@ const staticDest=path.join(output,".next","static");fs.mkdirSync(path.dirname(st
 // runtime has the Next package available for server.js require("next") resolution.
 const nextSource=path.join(source,"node_modules","next"),nextDest=path.join(output,"node_modules","next");
 const nextManifest=path.join(nextDest,"package.json");
-if(!fs.existsSync(nextManifest)){
+let nextIsContained=false;
+if(fs.existsSync(nextManifest)){
+  try{
+    const outputReal=fs.realpathSync(output),nextReal=fs.realpathSync(nextDest),relative=path.relative(outputReal,nextReal);
+    nextIsContained=relative!==".."&&!relative.startsWith(".."+path.sep)&&!path.isAbsolute(relative);
+  }catch{}
+}
+if(!nextIsContained){
   if(!fs.existsSync(path.join(nextSource,"package.json"))){console.error(`BLOCKED: Next.js package missing from both standalone runtime and ERP source: ${nextSource}`);process.exit(1)}
   fs.mkdirSync(path.dirname(nextDest),{recursive:true});
   if(fs.existsSync(nextDest))fs.rmSync(nextDest,{recursive:true,force:true});
-  // Dereference symlinks so the installed Windows payload never depends on
-  // a workspace/node_modules symlink that only exists on the build runner.
+  // Always dereference a traced package that points back into workspace node_modules.
   fs.cpSync(nextSource,nextDest,{recursive:true,dereference:true,errorOnExist:true});
-  console.log("PASS: copied a self-contained Next.js package into standalone runtime");
+  console.log("PASS: copied a self-contained Next.js package into standalone runtime (replaced external trace)");
 }
 // Electron's first-run setup executes outside Next's traced server entry.
 // Explicitly ensure its PostgreSQL driver and bcrypt implementation (plus their
