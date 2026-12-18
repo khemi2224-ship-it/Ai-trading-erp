@@ -5,6 +5,7 @@ on:
     branches:
       - feature/windows-installer-scaffold-integration
       - fix/windows-installer-database-login-ci
+      - feat/windows-first-run-database-setup
     paths:
       - 'installer-scaffold/**'
       - 'next.config.ts'
@@ -44,6 +45,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Test Windows first-run setup input validation
+        run: node installer-scaffold/desktop/test-first-run-validation.cjs
       - name: Install ERP dependencies
         run: npm ci --include=dev --no-audit --no-fund
       - name: Create isolated TEST database
