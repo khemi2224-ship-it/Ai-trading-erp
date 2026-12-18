@@ -35,6 +35,51 @@ jobs:
       - name: Assemble ERP runtime payload
         working-directory: installer-scaffold
         run: node scripts/assemble-runtime.cjs ..
+      - name: Smoke test bundled ERP server startup and HTTP readiness
+        shell: pwsh
+        working-directory: installer-scaffold
+        run: |
+          $node = Join-Path $PWD "node-runtime/node.exe"
+          $server = Join-Path $PWD "erp-runtime/server.js"
+          if (!(Test-Path $node) -or !(Test-Path $server)) { throw "Smoke test blocked: bundled Node or standalone server missing." }
+          $env:NODE_ENV = "production"
+          $env:HOSTNAME = "127.0.0.1"
+          $env:PORT = "4317"
+          $env:DATABASE_URL = "postgresql://smoke:smoke@127.0.0.1:5432/erp_smoke_live"
+          $env:TEST_DATABASE_URL = "postgresql://smoke:smoke@127.0.0.1:5432/erp_smoke_test"
+          $env:AUTH_SECRET = "smoke-only-secret-not-for-production-0123456789"
+          $stdout = Join-Path $PWD "smoke-server.stdout.log"
+          $stderr = Join-Path $PWD "smoke-server.stderr.log"
+          $process = Start-Process -FilePath $node -ArgumentList @($server) -WorkingDirectory (Join-Path $PWD "erp-runtime") -PassThru -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          try {
+            $ready = $false
+            $deadline = (Get-Date).AddSeconds(90)
+            while ((Get-Date) -lt $deadline) {
+              if ($process.HasExited) {
+                Get-Content $stdout -ErrorAction SilentlyContinue
+                Get-Content $stderr -ErrorAction SilentlyContinue
+                throw "Bundled ERP server exited early with code $($process.ExitCode)."
+              }
+              try {
+                $response = Invoke-WebRequest -Uri "http://127.0.0.1:4317/" -TimeoutSec 3 -UseBasicParsing
+                if ($response.StatusCode -ge 200 -and $response.StatusCode -lt 400) { $ready = $true; break }
+              } catch {
+                if ($_.Exception.Response -and [int]$_.Exception.Response.StatusCode -ge 400 -and [int]$_.Exception.Response.StatusCode -lt 500) {
+                  $ready = $true
+                  break
+                }
+              }
+              Start-Sleep -Seconds 1
+            }
+            if (!$ready) {
+              Get-Content $stdout -ErrorAction SilentlyContinue
+              Get-Content $stderr -ErrorAction SilentlyContinue
+              throw "Bundled ERP server failed to reach HTTP readiness within 90 seconds."
+            }
+            Write-Host "PASS: bundled ERP server stayed running and responded over HTTP."
+          } finally {
+            if (!$process.HasExited) { Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue }
+          }
       - name: Install desktop packaging dependencies
         working-directory: installer-scaffold
         run: npm install
