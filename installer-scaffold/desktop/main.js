@@ -66,7 +66,7 @@ function registerSetupIpc(){
    if(!setupAllowed(event))throw new Error('Unauthorized setup request.');
    const savedConfig=configStore.load();
    if(!savedConfig)throw new Error('Encrypted ERP configuration is unavailable. Do not rerun setup; review the launcher log.');
-   if(spawnFailure||(serverProcess&&serverProcess.exitCode!==null)){
+   if(!(await healthCheck())){
      if(serverProcess&&serverProcess.exitCode===null)serverProcess.kill();
      serverProcess=null;spawnFailure=null;
      await launchServer(savedConfig);
