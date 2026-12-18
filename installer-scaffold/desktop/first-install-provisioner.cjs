@@ -26,6 +26,9 @@ async function provisionFirstInstall(options = {}) {
   const businessInspection = await inspectProductionDatabase({ Client, connectionString });
   const testInspection = await inspectProductionDatabase({ Client, connectionString: testConnectionString });
   if (!businessInspection.empty || !testInspection.empty) throw new Error('Both selected databases must be empty. No changes were made.');
+  if (businessInspection.database === testInspection.database && businessInspection.serverAddress === testInspection.serverAddress && businessInspection.serverPort === testInspection.serverPort) {
+    throw new Error('Business and TEST URLs resolve to the same server-side database identity.');
+  }
 
   const client = new Client({ connectionString, connectionTimeoutMillis: 10000, application_name: 'AI-TRADING-ERP-first-install' });
   let connected = false;
