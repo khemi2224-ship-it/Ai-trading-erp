@@ -29,7 +29,15 @@ if (!fs.existsSync(path.join(assembledNext, 'package.json'))) {
   console.error('BLOCKED: assembled runtime Next.js source package missing: ' + assembledNext);
   process.exit(1);
 }
-function resolveNext() { return runtimeRequire.resolve('next'); }
+function resolveNext() {
+  // Resolve Next directly from its packaged manifest. createRequire(server.js)
+  // can be redirected by standalone tracing metadata to the workspace root,
+  // even when the package files physically exist inside resources/erp-runtime.
+  const manifestPath = path.join(packagedNext, 'package.json');
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const entry = manifest.main || 'index.js';
+  return path.resolve(packagedNext, entry);
+}
 try { assertContained('Next.js entry', resolveNext()); }
 catch (error) {
   console.log('REPAIR: replace packaged Next.js directory with a dereferenced physical copy: ' + error.message);
