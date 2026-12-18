@@ -8,8 +8,11 @@ on:
       - 'installer-scaffold/**'
       - 'next.config.ts'
       - '.github/workflows/windows-installer-scaffold.yml'
+      - 'src/**'
+      - 'package.json'
+      - 'package-lock.json'
 jobs:
-  scaffold-validation:
+  windows-installer:
     runs-on: windows-latest
     steps:
       - name: Checkout
@@ -18,24 +21,32 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Validate installer scaffold syntax and config
+          cache: npm
+      - name: Install ERP dependencies
+        run: npm ci
+      - name: Build ERP standalone runtime
+        run: npm run build
+      - name: Download portable Node runtime
         shell: pwsh
         run: |
-          node --check installer-scaffold/scripts/preflight.cjs
-          node --check installer-scaffold/scripts/diagnostics.cjs
-          node -e "JSON.parse(require('fs').readFileSync('installer-scaffold/package.json','utf8')); JSON.parse(require('fs').readFileSync('installer-scaffold/electron-builder.json','utf8')); console.log('JSON config validation passed')"
-      - name: Run diagnostics (expected to flag unassembled runtime)
+          New-Item -ItemType Directory -Force installer-scaffold/node-runtime | Out-Null
+          Invoke-WebRequest -Uri https://nodejs.org/dist/v22.14.0/win-x64/node.exe -OutFile installer-scaffold/node-runtime/node.exe
+          if (!(Test-Path installer-scaffold/node-runtime/node.exe)) { throw 'Portable node.exe download failed.' }
+      - name: Assemble ERP runtime payload
         working-directory: installer-scaffold
-        run: node scripts/diagnostics.cjs
-      - name: Preflight (informational until runtime bundle is assembled)
+        run: node scripts/assemble-runtime.cjs ..
+      - name: Install desktop packaging dependencies
         working-directory: installer-scaffold
-        shell: pwsh
-        run: |
-          node scripts/preflight.cjs
-          if ($LASTEXITCODE -ne 0) { Write-Host 'Packaging preflight remains blocked: ERP runtime and bundled node.exe are not assembled yet.'; exit 0 }
-      - name: Upload scaffold diagnostics
+        run: npm install
+      - name: Validate packaging prerequisites
+        working-directory: installer-scaffold
+        run: npm run preflight
+      - name: Build Windows x64 installer
+        working-directory: installer-scaffold
+        run: npm run dist:win:x64
+      - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
-          name: installer-scaffold-diagnostics
-          path: installer-scaffold/diagnostics-snapshot.json
-          if-no-files-found: warn
+          name: AI-TRADING-ERP-Windows-Setup
+          path: installer-scaffold/release/AI-TRADING-ERP-Setup-*.exe
+          if-no-files-found: error
