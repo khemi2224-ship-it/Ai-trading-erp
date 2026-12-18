@@ -64,7 +64,17 @@ for (const name of ['next', 'pg', 'bcryptjs', 'dotenv']) {
     // its entry relative to that packaged module directory instead.
     const packageRoot = path.join(root, 'node_modules', name);
     const manifestPath = path.join(packageRoot, 'package.json');
-    if (!fs.existsSync(manifestPath)) throw new Error('packaged package.json missing: ' + manifestPath);
+    // Electron Builder may omit a traced dependency's manifest from extraResources.
+    // Repair from the already assembled standalone runtime before declaring failure.
+    const sourcePackageRoot = path.join(sourceRuntime, 'node_modules', name);
+    const sourceManifestPath = path.join(sourcePackageRoot, 'package.json');
+    if (!fs.existsSync(manifestPath)) {
+      if (!fs.existsSync(sourceManifestPath)) throw new Error('source standalone package.json missing: ' + sourceManifestPath);
+      console.log('REPAIR: restore packaged ' + name + ' from assembled standalone runtime');
+      fs.rmSync(packageRoot, { recursive: true, force: true });
+      fs.cpSync(sourcePackageRoot, packageRoot, { recursive: true, dereference: true, force: true });
+    }
+    if (!fs.existsSync(manifestPath)) throw new Error('packaged package.json missing after repair: ' + manifestPath);
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
     const entryRelative = manifest.main || 'index.js';
     const entry = path.resolve(packageRoot, entryRelative);
