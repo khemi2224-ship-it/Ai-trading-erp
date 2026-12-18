@@ -53,6 +53,12 @@ jobs:
         run: node installer-scaffold/desktop/test-first-install-provisioner.cjs
       - name: Test encrypted per-user setup configuration storage
         run: node installer-scaffold/desktop/test-secure-config-store.cjs
+      - name: Validate Electron first-run setup source syntax
+        run: |
+          node --check installer-scaffold/desktop/main.js
+          node --check installer-scaffold/desktop/preload.cjs
+          node --check installer-scaffold/desktop/setup-service.cjs
+          node --check installer-scaffold/desktop/first-install-provisioner.cjs
       - name: Install ERP dependencies
         run: npm ci --include=dev --no-audit --no-fund
       - name: Create isolated TEST database
