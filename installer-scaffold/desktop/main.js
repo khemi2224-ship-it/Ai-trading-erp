@@ -53,6 +53,12 @@ function registerSetupIpc(){
    guard(event);
    const result=await setupService.provision(input);
    writeLog('First-run database provisioning completed for database '+result.businessDatabase+'.');
+   // Provisioning commits the database and saves encrypted config. Start the
+   // server only after both are complete, then wait for HTTP readiness.
+   const savedConfig=configStore.load();
+   if(!savedConfig)throw new Error('Encrypted ERP configuration could not be reloaded after setup.');
+   await launchServer(savedConfig);
+   await waitForReady();
    if(mainWindow&&!mainWindow.isDestroyed())await mainWindow.loadURL('http://'+HOST+':'+PORT);
    return {configured:true};
  });
