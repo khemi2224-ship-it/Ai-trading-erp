@@ -3,10 +3,10 @@ const assert = require('node:assert/strict');
 const { createSetupService } = require('./setup-service.cjs');
 
 const input = {
-  businessDatabaseUrl: 'postgresql://erp:secret@db.internal:5432/ai_trading_erp',
-  testDatabaseUrl: 'postgresql://erp:secret@db.internal:5432/ai_trading_test',
+  businessDatabaseUrl: 'postgresql://erp:secret@db.internal:5432/businessdb',
+  testDatabaseUrl: 'postgresql://erp:secret@db.internal:5432/testdb',
   confirmEmptyDatabase: true,
-  confirmDatabaseName: 'ai_trading_erp',
+  confirmDatabaseName: 'businessdb',
   adminUsername: 'owner.admin',
   adminName: 'ERP Owner',
   adminPassword: 'A-long-unique-password-123!'
@@ -39,7 +39,7 @@ function makeService({ configured = false, saveFails = false } = {}) {
   const service = makeService();
   const result = await service.provision(input);
   assert.equal(result.configured, true);
-  assert.equal(result.businessDatabase, 'ai_trading_erp');
+  assert.equal(result.businessDatabase, 'businessdb');
   assert.equal(service.isConfigured(), true);
   console.log('PASS: setup service refuses configured state, surfaces config-save recovery state, and provisions successfully.');
 })().catch(error => { console.error(error); process.exitCode = 1; });
