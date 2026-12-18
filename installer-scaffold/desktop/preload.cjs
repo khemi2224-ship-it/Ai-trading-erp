@@ -8,6 +8,7 @@ const setupApi = Object.freeze({
   getStatus: () => ipcRenderer.invoke('erp-setup:get-status'),
   inspect: input => ipcRenderer.invoke('erp-setup:inspect', input),
   provision: input => ipcRenderer.invoke('erp-setup:provision', input),
+  retryStart: () => ipcRenderer.invoke('erp-setup:retry-start'),
 });
 
 contextBridge.exposeInMainWorld('erpSetup', setupApi);
