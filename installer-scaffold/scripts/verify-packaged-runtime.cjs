@@ -87,6 +87,18 @@ for (const name of ['next', 'pg', 'bcryptjs', 'dotenv']) {
     process.exit(1);
   }
 }
+// Exercise the exact CommonJS resolution path used by the packaged standalone server.
+// Merely checking next/package.json misses broken node_modules lookup in server.js.
+try {
+  const nextPath = runtimeRequire.resolve('next');
+  assertContained('server.js next module', nextPath);
+  const nextModule = runtimeRequire('next');
+  if (!nextModule || typeof nextModule !== 'object') throw new Error('next module failed to load');
+  console.log('PASS: packaged server.js resolves and loads Next.js from ' + nextPath);
+} catch (error) {
+  console.error('BLOCKED: packaged server.js cannot resolve/load Next.js: ' + (error.stack || error.message));
+  process.exit(1);
+}
 // Mirror desktop/main.js loadSetupDependencies() exactly: the Electron main process
 // resolves first-run dependencies from appRoot (resources/erp-runtime), then loads
 // the resolved modules. Presence-only checks are insufficient to catch MODULE_NOT_FOUND.
