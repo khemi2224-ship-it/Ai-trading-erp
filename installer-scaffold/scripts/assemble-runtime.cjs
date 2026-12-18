@@ -25,6 +25,39 @@ if(!fs.existsSync(nextManifest)){
   fs.cpSync(nextSource,nextDest,{recursive:true,dereference:true,errorOnExist:true});
   console.log("PASS: copied a self-contained Next.js package into standalone runtime");
 }
+// Electron's first-run setup executes outside Next's traced server entry.
+// Explicitly ensure its PostgreSQL driver and bcrypt implementation (plus their
+// declared runtime dependencies) are present in the packaged standalone tree.
+const copiedPackages=new Set();
+function ensureRuntimePackage(name){
+  if(copiedPackages.has(name))return;
+  copiedPackages.add(name);
+  const sourcePackage=path.join(source,"node_modules",name);
+  const targetPackage=path.join(output,"node_modules",name);
+  const packageJson=path.join(sourcePackage,"package.json");
+  if(!fs.existsSync(packageJson)){
+    // It may already exist in the standalone trace; inspect its manifest there.
+    if(!fs.existsSync(path.join(targetPackage,"package.json")))throw new Error(`Required first-run runtime dependency missing: ${name}`);
+  }else if(!fs.existsSync(path.join(targetPackage,"package.json"))){
+    fs.mkdirSync(path.dirname(targetPackage),{recursive:true});
+    fs.cpSync(sourcePackage,targetPackage,{recursive:true,dereference:true,errorOnExist:true});
+    console.log(`PASS: copied first-run runtime dependency ${name}`);
+  }
+  const targetManifest=JSON.parse(fs.readFileSync(path.join(targetPackage,"package.json"),"utf8"));
+  for(const dependency of Object.keys(targetManifest.dependencies||{}))ensureRuntimePackage(dependency);
+}
+try {
+  ensureRuntimePackage("pg");
+  ensureRuntimePackage("bcryptjs");
+  ensureRuntimePackage("dotenv");
+} catch(error) {
+  console.error(`BLOCKED: incomplete first-run runtime dependencies: ${error.message}`);
+  process.exit(1);
+}
+for(const name of ["pg","bcryptjs","dotenv"]){
+  try{const resolved=require.resolve(name,{paths:[output]});if(!fs.existsSync(resolved))throw new Error("entry missing");console.log(`PASS: runtime resolves ${name} from ${resolved}`);}
+  catch(error){console.error(`BLOCKED: runtime cannot resolve ${name}: ${error.message}`);process.exit(1);}
+}
 try {
   const resolved=require.resolve("next",{paths:[output]});
   if(!resolved || !fs.existsSync(resolved)){throw new Error("resolved entry does not exist")}
