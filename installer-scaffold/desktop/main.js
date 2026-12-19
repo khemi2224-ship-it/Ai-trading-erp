@@ -136,4 +136,23 @@ app.whenReady().then(async()=>{
    app.quit();
  }
 });
-app.on('before-quit',()=>{if(serverProcess&&serverProcess.exitCode===null){serverProcess.kill();writeLog('ERP server process terminated on app quit.');}});
+// Ensure the bundled server and any descendants are fully stopped on Windows.
+// NSIS uninstall checks the desktop executable; orphaned server children can also
+// retain the listening port and make repeated launches/uninstalls appear stuck.
+app.on('before-quit',()=>{
+ if(serverProcess&&serverProcess.exitCode===null){
+   const pid=serverProcess.pid;
+   try {
+     if(process.platform==='win32'&&pid){
+       require('node:child_process').execFileSync('taskkill.exe',['/PID',String(pid),'/T','/F'],{windowsHide:true,stdio:'ignore',timeout:10000});
+     } else {
+       serverProcess.kill('SIGTERM');
+     }
+     writeLog('ERP server process tree terminated on app quit (pid='+pid+').');
+   } catch(error) {
+     try { serverProcess.kill(); } catch (_) {}
+     writeLog('ERP server cleanup fallback attempted: '+error.message);
+   }
+   serverProcess=null;
+ }
+});
