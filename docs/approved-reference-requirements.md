@@ -102,3 +102,9 @@ Rejected by user (exclude): Ship To; Tax Rate %; Tax Amount; Sales Tax Invoice; 
 - Prior reported launcher issues: missing executable path (ENOENT) and server readiness timeout.
 - Previous diagnostic context mentioned Next server exit related to missing next module. Re-check dependencies, packaged server startup/readiness and launcher output before asserting fixed.
 - Require fresh clean build/test and launch verification after changes.
+
+
+## Report/search screen placement clarification (user-confirmed)
+- Report navigation names remain in their appropriate left-sidebar category/head.
+- For each report and search screen, the report controls belong in the upper/top area of the screen, not as sidebar menu entries.
+- Include Date Open and Date Closed (date range) controls at the top for report viewing/searching, alongside relevant report/search filters. This is a shared consistent layout requirement; do not add these date controls as sidebar items.
