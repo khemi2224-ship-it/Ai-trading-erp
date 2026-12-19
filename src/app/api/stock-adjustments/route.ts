@@ -29,8 +29,9 @@ export async function POST(request: NextRequest) {
   if (!roleHasPermission(claims.role, allowed)) return NextResponse.json({ error: "Permission denied." }, { status: 403 });
   let body: { productId?: string; warehouseId?: string; adjustmentType?: string; quantity?: number; adjustmentDate?: string; reason?: string };
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid JSON." }, { status: 400 }); }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "JSON body must be an object." }, { status: 400 });
   const { productId, warehouseId, adjustmentType, adjustmentDate, reason } = body;
-  const quantity = Number(body.quantity);
+  const quantity = typeof body.quantity === "number" ? body.quantity : Number.NaN;
   const parsedDate = typeof adjustmentDate === "string" && adjustmentDate ? new Date(adjustmentDate + "T00:00:00.000Z") : null;
   const validDate = typeof adjustmentDate === "string" && !!parsedDate && !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === adjustmentDate;
   const validReason = typeof reason === "string" && !!reason.trim() && reason.trim().length <= 5000;
