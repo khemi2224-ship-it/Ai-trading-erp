@@ -17,7 +17,8 @@ const sections: [string, NavItem[]][] = [
   ['Setup', [['order-bookers','Order Bookers'],['vehicles','Vehicles'],['settings','Settings']]],
   ['Tools', [['audit-dashboard','Audit Dashboard'],['audit','Audit Reviews'],['activity-history','Activity History']]],
   ['Vendor', [['vendors','Suppliers'],['purchases','Purchases'],['purchase-returns','Purchase Returns']]],
-  ['Quick Link', [['sales','Sales'],['sales-returns','Sales Returns'],['receipts','Receipts'],['payments','Payments'],['inventory','Inventory']]],
+  ['Reports', [['ageing','Ageing Report'],['dsr','Daily Sale Report (DSR)'],['profit-loss','Profit & Loss'],['reports','Reports Center']]],
+  ['Quick Link, [['sales','Sales'],['sales-returns','Sales Returns'],['receipts','Receipts'],['payments','Payments'],['inventory','Inventory']]],
 ];
 export default async function ErpLayout({children}:{children:React.ReactNode}) {
   const user = await getSessionUser(); if (!user) redirect('/login');
