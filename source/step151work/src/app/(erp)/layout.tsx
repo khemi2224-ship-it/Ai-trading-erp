@@ -11,7 +11,7 @@ const sections: [string, NavItem[]][] = [
   ['Accounts', [
     ['cash-bank','Cash & Bank'],['cash-book','Cash Book'],['daily-cash-closing','Daily Cash Closing'],['cash-adjustments','Cash Difference Approval'],['bank-reconciliation','Bank Reconciliation'],['cheques','Cheque Book'],['expenses','Expenses'],['receipts','Receipts'],['payments','Payments'],['advance-adjustments','Advance Adjustments'],
   ]],
-  ['Customers', [['customers','Customer Master'],['sales','Sales Invoice'],['sales-returns','Sale Return']]],
+  ['Customers', [['customers','01 Customer Master'],['customer-center','02 Customer Center'],['sales','03 Sales Invoice'],['sales-returns','04 Sales Return'],['customer-ledger','05 Customer Ledger']]],
   ['Inventory', [['inventory','Inventory'],['stock-operations','Stock Transfer / Adjustment']]],
   ['Payroll', [['salesman-settlements','Salesman Settlement'],['salesmen','Salesmen']]],
   ['Setup', [['order-bookers','Order Bookers'],['vehicles','Vehicles'],['settings','Settings']]],
