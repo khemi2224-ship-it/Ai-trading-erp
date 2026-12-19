@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const { createConfigStore } = require('./secure-config-store.cjs');
 const { createSetupService } = require('./setup-service.cjs');
+const { ensureLoginRateLimitStorage } = require('./runtime-db-maintenance.cjs');
 
 const PORT = Number(process.env.ERP_PORT || 4317);
 const HOST = '127.0.0.1';
@@ -78,6 +79,9 @@ function registerSetupIpc(){
 }
 async function launchServer(config){
  if(await isPortOccupied())throw new Error('Port '+PORT+' is already in use. Close the other application or set ERP_PORT to a free port.');
+ const {Client}=require(require.resolve('pg',{paths:[appRoot()]}));
+ await ensureLoginRateLimitStorage({Client,connectionStrings:[config.databaseUrl,config.testDatabaseUrl]});
+ writeLog('Login rate-limit storage ensured for configured databases.');
  const root=appRoot(),assembled=path.join(root,'server.js'),nestedRoot=path.join(root,'.next','standalone'),nestedServer=path.join(nestedRoot,'server.js'),nextCli=path.join(root,'node_modules','next','dist','bin','next');
  const useAssembled=fs.existsSync(assembled),useNested=!useAssembled&&fs.existsSync(nestedServer),standalone=useAssembled||useNested,entry=useAssembled?assembled:(useNested?nestedServer:nextCli);
  const nodeExe=resourcePath('node-runtime/node.exe');
