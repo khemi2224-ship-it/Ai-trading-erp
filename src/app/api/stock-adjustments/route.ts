@@ -32,8 +32,10 @@ export async function POST(request: NextRequest) {
   const { productId, warehouseId, adjustmentType, adjustmentDate, reason } = body;
   const quantity = Number(body.quantity);
   const parsedDate = typeof adjustmentDate === "string" && adjustmentDate ? new Date(adjustmentDate + "T00:00:00.000Z") : null;
-  const validDate = typeof adjustmentDate === "string" && !!parsedDate && !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === adjustmentDate;\n  const validReason = typeof reason === "string" && !!reason.trim() && reason.trim().length <= 5000;
-  const validUuid = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);\n  if (!productId || !warehouseId || !validUuid(productId) || !validUuid(warehouseId) || !["IN", "OUT"].includes(adjustmentType ?? "") || !Number.isFinite(quantity) || quantity <= 0 || quantity > 1000000000 ||
+  const validDate = typeof adjustmentDate === "string" && !!parsedDate && !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === adjustmentDate;
+  const validReason = typeof reason === "string" && !!reason.trim() && reason.trim().length <= 5000;
+  const validUuid = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+  if (!productId || !warehouseId || !validUuid(productId) || !validUuid(warehouseId) || !["IN", "OUT"].includes(adjustmentType ?? "") || !Number.isFinite(quantity) || quantity <= 0 || quantity > 1000000000 ||
       !validDate || !validReason) {
     return NextResponse.json({ error: "Provide item, warehouse, IN/OUT, valid date, positive quantity and reason." }, { status: 400 });
   }
