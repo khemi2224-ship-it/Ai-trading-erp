@@ -9,7 +9,7 @@ import { resolveRequestDatabaseMode } from '@/lib/database-mode-session';
 type NavItem = [string, string];
 const sections: [string, NavItem[]][] = [
   ['Accounts', [
-    ['cash-bank','Cash & Bank'],['cash-book','Cash Book'],['daily-cash-closing','Daily Cash Closing'],['cash-adjustments','Cash Difference Approval'],['bank-reconciliation','Bank Reconciliation'],['cheques','Cheque Book'],['expenses','Expenses'],['receipts','Receipts'],['payments','Payments'],['ageing','Ageing'],['advance-adjustments','Advance Adjustments'],['dsr','DSR'],['profit-loss','Profit & Loss'],['reports','Reports'],
+    ['cash-bank','Cash & Bank'],['cash-book','Cash Book'],['daily-cash-closing','Daily Cash Closing'],['cash-adjustments','Cash Difference Approval'],['bank-reconciliation','Bank Reconciliation'],['cheques','Cheque Book'],['expenses','Expenses'],['receipts','Receipts'],['payments','Payments'],['advance-adjustments','Advance Adjustments'],
   ]],
   ['Customers', [['customers','Customer Master']]],
   ['Inventory', [['inventory','Inventory'],['stock-operations','Stock Transfer / Adjustment']]],
