@@ -87,52 +87,52 @@ export default function CustomersPage() {
     }
   }
 
-  return <main style={{ minHeight: "100vh", background: "#f3f6fb", color: "#172b4d", padding: 24 }}>
+  return <main style={{ minHeight: "100vh", background: "#f3f6f4", color: "#17231c", padding: 24 }}>
     <div style={{ maxWidth: 1200, margin: "0 auto" }}>
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap", marginBottom: 24 }}>
         <div>
-          <a href="/" style={{ color: "#2563eb", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6, marginBottom: 10 }}><ArrowLeft size={16}/> Dashboard</a>
+          <a href="/" style={{ color: "#087a32", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6, marginBottom: 10 }}><ArrowLeft size={16}/> Dashboard</a>
           <h1 style={{ margin: 0, fontSize: 28, fontWeight: 750 }}>Customers Master</h1>
-          <p style={{ margin: "6px 0 0", color: "#64748b" }}>Secure customer directory · PostgreSQL</p>
+          <p style={{ margin: "6px 0 0", color: "#64746a" }}>Secure customer directory · PostgreSQL</p>
         </div>
-        <button onClick={() => setShowForm(true)} style={{ background: "#1d4ed8", color: "white", border: 0, borderRadius: 10, padding: "12px 16px", display: "flex", alignItems: "center", gap: 8, fontWeight: 700, cursor: "pointer" }}><Plus size={18}/> Add Customer</button>
+        <button onClick={() => setShowForm(true)} style={{ background: "#087a32", color: "white", border: 0, borderRadius: 10, padding: "12px 16px", display: "flex", alignItems: "center", gap: 8, fontWeight: 700, cursor: "pointer" }}><Plus size={18}/> Add Customer</button>
       </header>
 
       {error && <div role="alert" style={{ background: "#fee2e2", color: "#991b1b", borderRadius: 10, padding: 12, marginBottom: 16 }}>{error}</div>}
 
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 18 }}>
-        <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 12, padding: 16, flex: "1 1 180px" }}><Users color="#2563eb"/><div style={{ color: "#64748b", marginTop: 8, fontSize: 13 }}>Customers returned</div><b style={{ fontSize: 24 }}>{customers.length}</b></div>
-        <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 12, padding: 16, flex: "1 1 180px" }}><div style={{ color: "#64748b", fontSize: 13 }}>Opening balance total (Rs.)</div><b style={{ fontSize: 24 }}>{money(totalOpening)}</b></div>
-        <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 12, padding: 16, flex: "1 1 180px" }}><div style={{ color: "#64748b", fontSize: 13 }}>Active in current results</div><b style={{ fontSize: 24 }}>{customers.filter(c => c.is_active).length}</b></div>
+        <div style={{ background: "white", border: "1px solid #dce4df", borderRadius: 12, padding: 16, flex: "1 1 180px" }}><Users color="#087a32"/><div style={{ color: "#64746a", marginTop: 8, fontSize: 13 }}>Customers returned</div><b style={{ fontSize: 24 }}>{customers.length}</b></div>
+        <div style={{ background: "white", border: "1px solid #dce4df", borderRadius: 12, padding: 16, flex: "1 1 180px" }}><div style={{ color: "#64746a", fontSize: 13 }}>Opening balance total (Rs.)</div><b style={{ fontSize: 24 }}>{money(totalOpening)}</b></div>
+        <div style={{ background: "white", border: "1px solid #dce4df", borderRadius: 12, padding: 16, flex: "1 1 180px" }}><div style={{ color: "#64746a", fontSize: 13 }}>Active in current results</div><b style={{ fontSize: 24 }}>{customers.filter(c => c.is_active).length}</b></div>
       </div>
 
-      <section style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 14, overflow: "hidden" }}>
-        <div style={{ padding: 16, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", borderBottom: "1px solid #e2e8f0" }}>
+      <section style={{ background: "white", border: "1px solid #dce4df", borderRadius: 14, overflow: "hidden" }}>
+        <div style={{ padding: 16, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", borderBottom: "1px solid #dce4df" }}>
           <h2 style={{ margin: 0, fontSize: 18 }}>Customer list</h2>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, border: "1px solid #cbd5e1", borderRadius: 9, padding: "8px 10px", minWidth: 230 }}><Search size={17} color="#64748b"/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search code, name, mobile…" style={{ border: 0, outline: 0, width: "100%", fontSize: 14 }}/></div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, border: "1px solid #dce4df", borderRadius: 9, padding: "8px 10px", minWidth: 230 }}><Search size={17} color="#64746a"/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search code, name, mobile…" style={{ border: 0, outline: 0, width: "100%", fontSize: 14 }}/></div>
         </div>
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 850 }}>
-            <thead><tr style={{ background: "#f8fafc", textAlign: "left", color: "#64748b", fontSize: 12 }}>
+            <thead><tr style={{ background: "#f3f6f4", textAlign: "left", color: "#64746a", fontSize: 12 }}>
               {["Code", "Customer name", "Mobile", "Address", "Opening balance (Rs.)", "Credit limit (Rs.)", "Status", "Action"].map(h => <th key={h} style={{ padding: "13px 14px", fontWeight: 700 }}>{h}</th>)}
             </tr></thead>
-            <tbody>{customers.map(c => <tr key={c.id} style={{ borderTop: "1px solid #edf2f7", fontSize: 14 }}>
-              <td style={{ padding: 14, color: "#2563eb", fontWeight: 700 }}>{c.customer_code}</td><td style={{ padding: 14, fontWeight: 650 }}>{c.customer_name}</td><td style={{ padding: 14 }}>{c.mobile_number || "—"}</td><td style={{ padding: 14 }}>{c.address || "—"}</td><td style={{ padding: 14, textAlign: "right" }}>{money(c.opening_balance)}</td><td style={{ padding: 14, textAlign: "right" }}>{money(c.credit_limit)}</td><td style={{ padding: 14 }}><span style={{ background: c.is_active ? "#dcfce7" : "#fee2e2", color: c.is_active ? "#166534" : "#991b1b", borderRadius: 20, padding: "4px 9px", fontSize: 12, fontWeight: 700 }}>{c.is_active ? "Active" : "Inactive"}</span></td><td style={{ padding: 14 }}><button onClick={() => void toggleActive(c)} style={{ border: "1px solid #cbd5e1", background: "#fff", borderRadius: 7, padding: "6px 9px", cursor: "pointer" }}>{c.is_active ? "Deactivate" : "Activate"}</button></td>
+            <tbody>{customers.map(c => <tr key={c.id} style={{ borderTop: "1px solid #edf1ee", fontSize: 14 }}>
+              <td style={{ padding: 14, color: "#087a32", fontWeight: 700 }}>{c.customer_code}</td><td style={{ padding: 14, fontWeight: 650 }}>{c.customer_name}</td><td style={{ padding: 14 }}>{c.mobile_number || "—"}</td><td style={{ padding: 14 }}>{c.address || "—"}</td><td style={{ padding: 14, textAlign: "right" }}>{money(c.opening_balance)}</td><td style={{ padding: 14, textAlign: "right" }}>{money(c.credit_limit)}</td><td style={{ padding: 14 }}><span style={{ background: c.is_active ? "#dcfce7" : "#fee2e2", color: c.is_active ? "#166534" : "#991b1b", borderRadius: 20, padding: "4px 9px", fontSize: 12, fontWeight: 700 }}>{c.is_active ? "Active" : "Inactive"}</span></td><td style={{ padding: 14 }}><button onClick={() => void toggleActive(c)} style={{ border: "1px solid #dce4df", background: "#fff", borderRadius: 7, padding: "6px 9px", cursor: "pointer" }}>{c.is_active ? "Deactivate" : "Activate"}</button></td>
             </tr>)}</tbody>
           </table>
         </div>
-        {loading && <p style={{ padding: 20, textAlign: "center", color: "#64748b" }}>Loading customer records…</p>}
-        {!loading && customers.length === 0 && !error && <p style={{ padding: 24, textAlign: "center", color: "#64748b" }}>No matching customers found.</p>}
-        <div style={{ padding: 14, color: "#64748b", fontSize: 12, borderTop: "1px solid #e2e8f0" }}>Data is retrieved from PostgreSQL through the authenticated API. Access requires an authorized ERP role.</div>
+        {loading && <p style={{ padding: 20, textAlign: "center", color: "#64746a" }}>Loading customer records…</p>}
+        {!loading && customers.length === 0 && !error && <p style={{ padding: 24, textAlign: "center", color: "#64746a" }}>No matching customers found.</p>}
+        <div style={{ padding: 14, color: "#64746a", fontSize: 12, borderTop: "1px solid #dce4df" }}>Data is retrieved from PostgreSQL through the authenticated API. Access requires an authorized ERP role.</div>
       </section>
 
       {showForm && <div role="dialog" aria-modal="true" aria-label="Add customer" style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,.45)", display: "grid", placeItems: "center", padding: 16, zIndex: 50 }}>
         <form onSubmit={addCustomer} style={{ width: "min(560px, 100%)", background: "white", borderRadius: 16, padding: 22, boxShadow: "0 20px 60px rgba(0,0,0,.2)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}><h2 style={{ margin: 0, fontSize: 20 }}>Add customer</h2><button type="button" onClick={() => setShowForm(false)} aria-label="Close" style={{ border: 0, background: "transparent", cursor: "pointer" }}><X/></button></div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 14 }}>
-            {([["customerCode","Customer code *"],["customerName","Customer name *"],["mobileNumber","Mobile number"],["address","Address"],["openingBalance","Opening balance (Rs.)"],["creditLimit","Credit limit (Rs.)"]] as const).map(([key,label]) => <label key={key} style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 650 }}>{label}<input required={key === "customerCode" || key === "customerName"} type={key === "openingBalance" || key === "creditLimit" ? "number" : "text"} min={key === "creditLimit" ? "0" : undefined} step={key === "openingBalance" || key === "creditLimit" ? "0.01" : undefined} value={draft[key]} onChange={e => setDraft(prev => ({ ...prev, [key]: e.target.value }))} style={{ border: "1px solid #cbd5e1", borderRadius: 8, padding: 10, fontSize: 14 }}/></label>)}
+            {([["customerCode","Customer code *"],["customerName","Customer name *"],["mobileNumber","Mobile number"],["address","Address"],["openingBalance","Opening balance (Rs.)"],["creditLimit","Credit limit (Rs.)"]] as const).map(([key,label]) => <label key={key} style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 650 }}>{label}<input required={key === "customerCode" || key === "customerName"} type={key === "openingBalance" || key === "creditLimit" ? "number" : "text"} min={key === "creditLimit" ? "0" : undefined} step={key === "openingBalance" || key === "creditLimit" ? "0.01" : undefined} value={draft[key]} onChange={e => setDraft(prev => ({ ...prev, [key]: e.target.value }))} style={{ border: "1px solid #dce4df", borderRadius: 8, padding: 10, fontSize: 14 }}/></label>)}
           </div>
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 22 }}><button type="button" onClick={() => setShowForm(false)} style={{ border: "1px solid #cbd5e1", background: "white", borderRadius: 9, padding: "10px 14px", cursor: "pointer" }}>Cancel</button><button type="submit" disabled={busy} style={{ border: 0, background: "#1d4ed8", color: "white", borderRadius: 9, padding: "10px 14px", fontWeight: 700, cursor: busy ? "wait" : "pointer" }}>{busy ? "Saving…" : "Save customer"}</button></div>
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 22 }}><button type="button" onClick={() => setShowForm(false)} style={{ border: "1px solid #dce4df", background: "white", borderRadius: 9, padding: "10px 14px", cursor: "pointer" }}>Cancel</button><button type="submit" disabled={busy} style={{ border: 0, background: "#087a32", color: "white", borderRadius: 9, padding: "10px 14px", fontWeight: 700, cursor: busy ? "wait" : "pointer" }}>{busy ? "Saving…" : "Save customer"}</button></div>
         </form>
       </div>}
     </div>
