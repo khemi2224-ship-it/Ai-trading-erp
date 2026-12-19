@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
       p.product_code,p.product_name,w.code warehouse_code,w.name warehouse_name
       FROM stock_adjustments a JOIN products p ON p.id=a.product_id JOIN warehouses w ON w.id=a.warehouse_id
       ORDER BY a.created_at DESC LIMIT 300`);
-    return NextResponse.json({ adjustments: result.rows });
+    return NextResponse.json({ adjustments: result.rows }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) { console.error("Stock adjustments GET", error); return NextResponse.json({ error: "Could not load adjustments." }, { status: 503 }); }
 }
 
