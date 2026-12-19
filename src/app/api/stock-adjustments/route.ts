@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifySessionToken, SESSION_COOKIE_NAME, roleHasPermission, type ErpRole } from "@/lib/auth";
 import { getDbPool } from "@/lib/db";
 import { randomUUID } from "node:crypto";
+import type { PoolClient } from "pg";
 
 export const runtime = "nodejs";
 const allowed: readonly ErpRole[] = ["SuperAdmin", "Admin", "Accounts", "Warehouse"];
@@ -44,7 +45,7 @@ export async function POST(request: NextRequest) {
       !validDate || !validReason) {
     return NextResponse.json({ error: "Provide item, warehouse, IN/OUT, valid date, positive quantity and reason." }, { status: 400 });
   }
-  let client;
+  let client: PoolClient;
   try { client = await getDbPool().connect(); }
   catch (error) { console.error("Stock adjustment DB connection", error); return NextResponse.json({ error: "Database is temporarily unavailable." }, { status: 503 }); }  try {
     await client.query("BEGIN");
