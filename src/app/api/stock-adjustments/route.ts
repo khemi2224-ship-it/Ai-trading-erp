@@ -65,6 +65,6 @@ export async function POST(request: NextRequest) {
       [adjustmentDate, productId, warehouseId, adjustmentType === "IN" ? "ADJUSTMENT_IN" : "ADJUSTMENT_OUT", adjustmentType === "IN" ? quantity : -quantity, unitCost, Number((quantity * unitCost).toFixed(2)), after, id, reason.trim(), claims.userId]);
     await client.query("COMMIT");
     return NextResponse.json({ id, adjustmentNumber, balanceAfter: after }, { status: 201 });
-  } catch (error) { await client.query("ROLLBACK"); console.error("Stock adjustment POST", error); return NextResponse.json({ error: "Adjustment failed; stock was not changed." }, { status: 503 }); }
+  } catch (error) { try { await client.query("ROLLBACK"); } catch (rollbackError) { console.error("Stock adjustment rollback", rollbackError); } console.error("Stock adjustment POST", error); return NextResponse.json({ error: "Adjustment failed; stock was not changed." }, { status: 503 }); }
   finally { client.release(); }
 }
