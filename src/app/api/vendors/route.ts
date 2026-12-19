@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
   try {
     const result = await getDbPool().query(
       `SELECT id, vendor_code, vendor_name, mobile_number, address,
-              opening_balance, advance_balance, advance_balance, remarks, is_active,
+              opening_balance, advance_balance, remarks, is_active,
               created_at, updated_at
        FROM vendors
        WHERE ($1 = '' OR vendor_code ILIKE $2 OR vendor_name ILIKE $2 OR mobile_number ILIKE $2)
