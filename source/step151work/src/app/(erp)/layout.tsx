@@ -11,7 +11,7 @@ const sections: [string, NavItem[]][] = [
   ['Accounts', [
     ['cash-bank','Cash & Bank'],['cash-book','Cash Book'],['daily-cash-closing','Daily Cash Closing'],['cash-adjustments','Cash Difference Approval'],['bank-reconciliation','Bank Reconciliation'],['cheques','Cheque Book'],['expenses','Expenses'],['receipts','Receipts'],['payments','Payments'],['advance-adjustments','Advance Adjustments'],
   ]],
-  ['Customers', [['customers','Customer Master']]],
+  ['Customers', [['customers','Customer Master'],['sales','Sales Invoice'],['sales-returns','Sale Return']]],
   ['Inventory', [['inventory','Inventory'],['stock-operations','Stock Transfer / Adjustment']]],
   ['Payroll', [['salesman-settlements','Salesman Settlement'],['salesmen','Salesmen']]],
   ['Setup', [['order-bookers','Order Bookers'],['vehicles','Vehicles'],['settings','Settings']]],
@@ -37,4 +37,3 @@ export default async function ErpLayout({children}:{children:React.ReactNode}) {
       </details>;
     })}
   </nav><div className="sidebar-user"><b>{user.fullName}</b><span>{user.roleCode.replaceAll('_',' ')}</span><form action="/api/auth/logout" method="post"><button formAction="/api/auth/logout">Sign out</button></form></div></aside><main className="main-area"><header className="topbar"><div><b>{branding.companyName}</b><span>{branding.softwareName} · Business Management</span></div><span>{user.fullName}</span>{user.roleCode === 'SUPER_ADMIN' ? <DatabaseModeControl/> : null}</header><section className="page-content">{children}</section></main></div>;
-}
