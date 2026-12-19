@@ -13,7 +13,7 @@ const sections: [string, NavItem[]][] = [
   ]],
   ['Customers', [['customers','01 Customer Master'],['customer-center','02 Customer Center'],['sales','03 Sales Invoice'],['sales-returns','04 Sales Return'],['customer-ledger','05 Customer Ledger']]],
   ['Inventory', [['inventory','01 Inventory Master'],['purchases','02 Stock In / Purchase'],['sales','03 Stock Out / Sales'],['stock-operations','04 Stock Transfer'],['stock-operations','05 Stock Adjustment']]],
-  ['Payroll', [['salesman-settlements','Salesman Settlement'],['salesmen','Salesmen']]],
+  ['Payroll', [['salesmen','01 Salesmen Master'],['salesman-center','02 Salesman Center'],['order-bookers','03 Order Booker Master'],['order-booker-center','04 Order Booker Center'],['salary-commission','05 Salary / Commission'],['salesman-settlements','06 Salesman Settlement'],['salary-payment','07 Salary Payment'],['payroll-reports','08 Payroll Reports']]],
   ['Setup', [['order-bookers','Order Bookers'],['vehicles','Vehicles'],['settings','Settings']]],
   ['Tools', [['audit-dashboard','Audit Dashboard'],['audit','Audit Reviews'],['activity-history','Activity History']]],
   ['Vendor', [['vendors','Suppliers'],['purchases','Purchases'],['purchase-returns','Purchase Returns']]],
