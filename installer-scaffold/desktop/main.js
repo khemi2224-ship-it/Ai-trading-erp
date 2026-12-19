@@ -13,6 +13,20 @@ const HOST = '127.0.0.1';
 const STARTUP_TIMEOUT_MS = Number(process.env.ERP_STARTUP_TIMEOUT_MS || 120000);
 let serverProcess, mainWindow, spawnFailure, configStore, setupService;
 
+// Keep desktop launches single-instance: repeated icon clicks focus the existing ERP.
+const singleInstanceLock = app.requestSingleInstanceLock();
+if (!singleInstanceLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.show();
+      mainWindow.focus();
+    }
+  });
+}
+
 function appRoot() { return app.isPackaged ? path.join(process.resourcesPath, 'erp-runtime') : path.resolve(__dirname, '..', 'erp-runtime'); }
 function resourcePath(name) { return app.isPackaged ? path.join(process.resourcesPath, name) : path.resolve(__dirname, '..', name); }
 function logPath() { return path.join(app.getPath('userData'), 'logs', 'desktop-launcher.log'); }
@@ -78,7 +92,14 @@ function registerSetupIpc(){
  });
 }
 async function launchServer(config){
- if(await isPortOccupied())throw new Error('Port '+PORT+' is already in use. Close the other application or set ERP_PORT to a free port.');
+ if(await isPortOccupied()){
+   // Recover gracefully when a previous ERP server remains alive after the window closed.
+   if(await healthCheck()){
+     writeLog('Port '+PORT+' is occupied but the ERP HTTP endpoint is responding; reusing the existing server.');
+     return;
+   }
+   throw new Error('Port '+PORT+' is already in use by another application. Close it or set ERP_PORT to a free port.');
+ }
  const {Client}=require(require.resolve('pg',{paths:[appRoot()]}));
  await ensureLoginRateLimitStorage({Client,connectionStrings:[config.databaseUrl,config.testDatabaseUrl]});
  writeLog('Login rate-limit storage ensured for configured databases.');
