@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
   const validDate = typeof adjustmentDate === "string" && !!parsedDate && !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === adjustmentDate;
   const validReason = typeof reason === "string" && !!reason.trim() && reason.trim().length <= 5000;
   const validUuid = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
-  if (!productId || !warehouseId || !validUuid(productId) || !validUuid(warehouseId) || !["IN", "OUT"].includes(adjustmentType ?? "") || !Number.isFinite(quantity) || quantity <= 0 || quantity > 1000000000 ||
+  if (typeof productId !== "string" || typeof warehouseId !== "string" || !validUuid(productId) || !validUuid(warehouseId) || typeof adjustmentType !== "string" || !["IN", "OUT"].includes(adjustmentType) || !Number.isFinite(quantity) || quantity <= 0 || quantity > 1000000000 ||
       !validDate || !validReason) {
     return NextResponse.json({ error: "Provide item, warehouse, IN/OUT, valid date, positive quantity and reason." }, { status: 400 });
   }
