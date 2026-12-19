@@ -27,7 +27,6 @@ const updateSchema = z.object({
   address: z.string().trim().max(5000).nullable().optional(),
   openingBalance: z.number().finite().min(-999999999999).max(999999999999).optional(),
   advanceBalance: z.number().finite().min(0).max(999999999999).optional(),
-  advanceBalance: z.number().finite().min(0).max(999999999999).optional(),
   remarks: z.string().trim().max(5000).nullable().optional(),
   isActive: z.boolean().optional(),
 }).refine(data => Object.keys(data).length > 0, { message: "At least one field is required." });
@@ -61,17 +60,16 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
         address = CASE WHEN $5::boolean THEN $6 ELSE address END,
         opening_balance = COALESCE($7, opening_balance),
         advance_balance = COALESCE($8, advance_balance),
-        advance_balance = COALESCE($9, advance_balance),
-        remarks = CASE WHEN $10::boolean THEN $11 ELSE remarks END,
-        is_active = COALESCE($12, is_active),
+        remarks = CASE WHEN $9::boolean THEN $10 ELSE remarks END,
+        is_active = COALESCE($11, is_active),
         updated_at = NOW()
        WHERE id = $1
        RETURNING id, vendor_code, vendor_name, mobile_number, address,
-                 opening_balance, advance_balance, advance_balance, remarks, is_active,
+                 opening_balance, advance_balance, remarks, is_active,
                  created_at, updated_at`,
       [id, d.vendorName ?? null, d.mobileNumber !== undefined, d.mobileNumber ?? null,
        d.address !== undefined, d.address ?? null, d.openingBalance ?? null, d.advanceBalance ?? null,
-       d.advanceBalance ?? null, d.remarks !== undefined, d.remarks ?? null, d.isActive ?? null],
+       d.remarks !== undefined, d.remarks ?? null, d.isActive ?? null],
     );
     if (!result.rows[0]) return NextResponse.json({ error: "Vendor not found." }, { status: 404 });
     return NextResponse.json({ vendor: result.rows[0] });
