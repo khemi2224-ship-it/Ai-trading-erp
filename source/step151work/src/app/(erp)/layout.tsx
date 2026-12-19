@@ -12,7 +12,7 @@ const sections: [string, NavItem[]][] = [
     ['cash-bank','Cash & Bank'],['cash-book','Cash Book'],['daily-cash-closing','Daily Cash Closing'],['cash-adjustments','Cash Difference Approval'],['bank-reconciliation','Bank Reconciliation'],['cheques','Cheque Book'],['expenses','Expenses'],['receipts','Receipts'],['payments','Payments'],['advance-adjustments','Advance Adjustments'],
   ]],
   ['Customers', [['customers','01 Customer Master'],['customer-center','02 Customer Center'],['sales','03 Sales Invoice'],['sales-returns','04 Sales Return'],['customer-ledger','05 Customer Ledger']]],
-  ['Inventory', [['inventory','Inventory'],['stock-operations','Stock Transfer / Adjustment']]],
+  ['Inventory', [['inventory','01 Inventory Master'],['purchases','02 Stock In / Purchase'],['sales','03 Stock Out / Sales'],['stock-operations','04 Stock Transfer'],['stock-operations','05 Stock Adjustment']]],
   ['Payroll', [['salesman-settlements','Salesman Settlement'],['salesmen','Salesmen']]],
   ['Setup', [['order-bookers','Order Bookers'],['vehicles','Vehicles'],['settings','Settings']]],
   ['Tools', [['audit-dashboard','Audit Dashboard'],['audit','Audit Reviews'],['activity-history','Activity History']]],
