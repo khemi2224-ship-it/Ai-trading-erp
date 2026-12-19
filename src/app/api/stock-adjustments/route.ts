@@ -67,7 +67,7 @@ export async function POST(request: NextRequest) {
     await client.query("INSERT INTO stock_ledger(tx_date,product_id,warehouse_id,movement_type,qty_change,is_damaged,unit_cost,total_cost,balance_after,source_type,source_id,remarks,created_by) VALUES($1,$2,$3,$4,$5,FALSE,$6,$7,$8,'STOCK_ADJUSTMENT',$9,$10,$11)",
       [adjustmentDate, productId, warehouseId, adjustmentType === "IN" ? "ADJUSTMENT_IN" : "ADJUSTMENT_OUT", adjustmentType === "IN" ? quantity : -quantity, unitCost, Number((quantity * unitCost).toFixed(2)), after, id, reason.trim(), claims.userId]);
     await client.query("COMMIT");
-    return NextResponse.json({ id, adjustmentNumber, balanceAfter: after }, { status: 201 });
+    return NextResponse.json({ id, adjustmentNumber, balanceAfter: after }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) { try { await client.query("ROLLBACK"); } catch (rollbackError) { console.error("Stock adjustment rollback", rollbackError); } console.error("Stock adjustment POST", error); return NextResponse.json({ error: "Adjustment failed; stock was not changed." }, { status: 503 }); }
   finally { client.release(); }
 }
