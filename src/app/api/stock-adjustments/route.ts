@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
   const { productId, warehouseId, adjustmentType, adjustmentDate, reason } = body;
   const quantity = Number(body.quantity);
   if (!productId || !warehouseId || !["IN", "OUT"].includes(adjustmentType ?? "") || !Number.isFinite(quantity) || quantity <= 0 ||
-      !adjustmentDate || !/^\\d{4}-\\d{2}-\\d{2}$/.test(adjustmentDate) || !reason?.trim()) {
+      !adjustmentDate || !/^\d{4}-\d{2}-\d{2}$/.test(adjustmentDate) || !reason?.trim()) {
     return NextResponse.json({ error: "Provide item, warehouse, IN/OUT, valid date, positive quantity and reason." }, { status: 400 });
   }
   const pool = getDbPool(); const client = await pool.connect();
