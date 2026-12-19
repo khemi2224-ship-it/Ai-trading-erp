@@ -4,14 +4,31 @@ import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth";
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Auth API routes and Next.js assets remain accessible without a page session.
+  // Public sign-in and authentication API endpoints.
   if (
+    pathname === "/login" ||
     pathname.startsWith("/api/auth/") ||
     pathname.startsWith("/_next/") ||
     pathname === "/favicon.ico" ||
     pathname === "/manifest.webmanifest" ||
     pathname.startsWith("/icons/")
   ) {
+    const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+    if (pathname === "/login" && token) {
+      try {
+        await verifySessionToken(token);
+        return NextResponse.redirect(new URL("/", request.url));
+      } catch {
+        // Expired or invalid token: allow sign-in page and clear cookie.
+        const response = NextResponse.next();
+        response.cookies.set({
+          name: SESSION_COOKIE_NAME, value: "", httpOnly: true,
+          secure: process.env.NODE_ENV === "production", sameSite: "strict",
+          path: "/", maxAge: 0, expires: new Date(0),
+        });
+        return response;
+      }
+    }
     return NextResponse.next();
   }
 
@@ -24,21 +41,15 @@ export async function middleware(request: NextRequest) {
 
   try {
     await verifySessionToken(token);
-    if (pathname === "/login") return NextResponse.redirect(new URL("/", request.url));
     return NextResponse.next();
   } catch {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("next", pathname);
     const response = NextResponse.redirect(loginUrl);
     response.cookies.set({
-      name: SESSION_COOKIE_NAME,
-      value: "",
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      path: "/",
-      maxAge: 0,
-      expires: new Date(0),
+      name: SESSION_COOKIE_NAME, value: "", httpOnly: true,
+      secure: process.env.NODE_ENV === "production", sameSite: "strict",
+      path: "/", maxAge: 0, expires: new Date(0),
     });
     return response;
   }
