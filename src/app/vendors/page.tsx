@@ -10,7 +10,7 @@ type Vendor = {
   mobile_number: string | null;
   address: string | null;
   opening_balance: number | string;
-  credit_limit: number | string;
+  advance_balance: number | string;
   is_active: boolean;
 };
 type Draft = { vendorCode: string; vendorName: string; mobileNumber: string; address: string; openingBalance: string; advanceBalance: string };
@@ -117,7 +117,7 @@ export default function VendorsPage() {
               {["Code", "Vendor name", "Mobile", "Address", "Opening balance (Rs.)", "Advance balance (Rs.)", "Status", "Action"].map(h => <th key={h} style={{ padding: "13px 14px", fontWeight: 700 }}>{h}</th>)}
             </tr></thead>
             <tbody>{vendors.map(c => <tr key={c.id} style={{ borderTop: "1px solid #edf2f7", fontSize: 14 }}>
-              <td style={{ padding: 14, color: "#2563eb", fontWeight: 700 }}>{c.vendor_code}</td><td style={{ padding: 14, fontWeight: 650 }}>{c.vendor_name}</td><td style={{ padding: 14 }}>{c.mobile_number || "—"}</td><td style={{ padding: 14 }}>{c.address || "—"}</td><td style={{ padding: 14, textAlign: "right" }}>{money(c.opening_balance)}</td><td style={{ padding: 14, textAlign: "right" }}>{money(c.credit_limit)}</td><td style={{ padding: 14 }}><span style={{ background: c.is_active ? "#dcfce7" : "#fee2e2", color: c.is_active ? "#166534" : "#991b1b", borderRadius: 20, padding: "4px 9px", fontSize: 12, fontWeight: 700 }}>{c.is_active ? "Active" : "Inactive"}</span></td><td style={{ padding: 14 }}><button onClick={() => void toggleActive(c)} style={{ border: "1px solid #cbd5e1", background: "#fff", borderRadius: 7, padding: "6px 9px", cursor: "pointer" }}>{c.is_active ? "Deactivate" : "Activate"}</button></td>
+              <td style={{ padding: 14, color: "#2563eb", fontWeight: 700 }}>{c.vendor_code}</td><td style={{ padding: 14, fontWeight: 650 }}>{c.vendor_name}</td><td style={{ padding: 14 }}>{c.mobile_number || "—"}</td><td style={{ padding: 14 }}>{c.address || "—"}</td><td style={{ padding: 14, textAlign: "right" }}>{money(c.opening_balance)}</td><td style={{ padding: 14, textAlign: "right" }}>{money(c.advance_balance)}</td><td style={{ padding: 14 }}><span style={{ background: c.is_active ? "#dcfce7" : "#fee2e2", color: c.is_active ? "#166534" : "#991b1b", borderRadius: 20, padding: "4px 9px", fontSize: 12, fontWeight: 700 }}>{c.is_active ? "Active" : "Inactive"}</span></td><td style={{ padding: 14 }}><button onClick={() => void toggleActive(c)} style={{ border: "1px solid #cbd5e1", background: "#fff", borderRadius: 7, padding: "6px 9px", cursor: "pointer" }}>{c.is_active ? "Deactivate" : "Activate"}</button></td>
             </tr>)}</tbody>
           </table>
         </div>
