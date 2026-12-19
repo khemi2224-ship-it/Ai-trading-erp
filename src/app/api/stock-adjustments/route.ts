@@ -31,8 +31,10 @@ export async function POST(request: NextRequest) {
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid JSON." }, { status: 400 }); }
   const { productId, warehouseId, adjustmentType, adjustmentDate, reason } = body;
   const quantity = Number(body.quantity);
-  if (!productId || !warehouseId || !["IN", "OUT"].includes(adjustmentType ?? "") || !Number.isFinite(quantity) || quantity <= 0 ||
-      !adjustmentDate || !/^\d{4}-\d{2}-\d{2}$/.test(adjustmentDate) || !reason?.trim()) {
+  const parsedDate = adjustmentDate ? new Date(adjustmentDate + "T00:00:00.000Z") : null;
+  const validDate = !!parsedDate && !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === adjustmentDate;
+  if (!productId || !warehouseId || !["IN", "OUT"].includes(adjustmentType ?? "") || !Number.isFinite(quantity) || quantity <= 0 || quantity > 1000000000 ||
+      !validDate || !reason?.trim() || reason.trim().length > 5000) {
     return NextResponse.json({ error: "Provide item, warehouse, IN/OUT, valid date, positive quantity and reason." }, { status: 400 });
   }
   const pool = getDbPool(); const client = await pool.connect();
