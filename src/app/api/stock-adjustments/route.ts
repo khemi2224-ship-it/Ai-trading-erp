@@ -28,10 +28,13 @@ export async function POST(request: NextRequest) {
   try { claims = await verifySessionToken(token); } catch { return NextResponse.json({ error: "Invalid or expired session." }, { status: 401 }); }
   if (!roleHasPermission(claims.role, allowed)) return NextResponse.json({ error: "Permission denied." }, { status: 403 });
   let body: { productId?: string; warehouseId?: string; adjustmentType?: string; quantity?: number; adjustmentDate?: string; reason?: string };
-  try {\n    const rawBody = await request.text();
+  try {
+    const rawBody = await request.text();
     if (new TextEncoder().encode(rawBody).byteLength > 16_384) return NextResponse.json({ error: "Request body is too large." }, { status: 413 });
     body = JSON.parse(rawBody);
-  } catch { return NextResponse.json({ error: "Invalid JSON or request body." }, { status: 400 }); }\n  if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "JSON body must be an object." }, { status: 400 });\n  const { productId, warehouseId, adjustmentType, adjustmentDate, reason } = body;
+  } catch { return NextResponse.json({ error: "Invalid JSON or request body." }, { status: 400 }); }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "JSON body must be an object." }, { status: 400 });
+  const { productId, warehouseId, adjustmentType, adjustmentDate, reason } = body;
   const quantity = typeof body.quantity === "number" ? body.quantity : Number.NaN;
   const parsedDate = typeof adjustmentDate === "string" && adjustmentDate ? new Date(adjustmentDate + "T00:00:00.000Z") : null;
   const validDate = typeof adjustmentDate === "string" && !!parsedDate && !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === adjustmentDate;
