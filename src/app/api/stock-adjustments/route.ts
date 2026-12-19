@@ -44,8 +44,9 @@ export async function POST(request: NextRequest) {
       !validDate || !validReason) {
     return NextResponse.json({ error: "Provide item, warehouse, IN/OUT, valid date, positive quantity and reason." }, { status: 400 });
   }
-  const pool = getDbPool(); const client = await pool.connect();
-  try {
+  let client;
+  try { client = await getDbPool().connect(); }
+  catch (error) { console.error("Stock adjustment DB connection", error); return NextResponse.json({ error: "Database is temporarily unavailable." }, { status: 503 }); }  try {
     await client.query("BEGIN");
     const product = await client.query("SELECT avg_cost_rate FROM products WHERE id=$1 FOR SHARE", [productId]);
     if (!product.rowCount) { await client.query("ROLLBACK"); return NextResponse.json({ error: "Item not found." }, { status: 404 }); }
