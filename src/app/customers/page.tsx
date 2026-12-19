@@ -93,7 +93,7 @@ export default function CustomersPage() {
         <div>
           <a href="/" style={{ color: "#2563eb", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6, marginBottom: 10 }}><ArrowLeft size={16}/> Dashboard</a>
           <h1 style={{ margin: 0, fontSize: 28, fontWeight: 750 }}>Customers Master</h1>
-          <p style={{ margin: "6px 0 0", color: "#64748b" }}>Secure customer directory · PostgreSQL</p>
+          <p style={{ margin: "6px 0 0", color: "#64748b" }}>Secure customer directory · PostgreSQL</p>\n          <div aria-label="Pakistan theme" style={{ marginTop: 12, display: "inline-flex", alignItems: "center", gap: 9, border: "1px solid #bbf7d0", background: "#f0fdf4", color: "#166534", borderRadius: 8, padding: "7px 11px", fontSize: 12, fontWeight: 700 }}><span style={{ background: "#166534", color: "#fff", padding: "2px 6px", borderRadius: 4 }}>☾ ★</span><span>پاکستان کے کاروبار کے لیے</span><span style={{ color: "#94a3b8" }}>·</span><span>Pakistan Business Theme</span></div>
         </div>
         <button onClick={() => setShowForm(true)} style={{ background: "#1d4ed8", color: "white", border: 0, borderRadius: 10, padding: "12px 16px", display: "flex", alignItems: "center", gap: 8, fontWeight: 700, cursor: "pointer" }}><Plus size={18}/> Add Customer</button>
       </header>
