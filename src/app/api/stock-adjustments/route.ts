@@ -63,11 +63,13 @@ export async function POST(request: NextRequest) {
     const adjustmentNumber = "ADJ-" + adjustmentDate.replaceAll("-", "") + "-" + id.slice(0,8).toUpperCase();
     const unitCost = Number(product.rows[0].avg_cost_rate ?? 0);
     if (!Number.isFinite(unitCost) || unitCost < 0) { await client.query("ROLLBACK"); return NextResponse.json({ error: "Item average cost is invalid; adjustment cannot be applied." }, { status: 409 }); }
+    const totalCost = Number((quantity * unitCost).toFixed(2));
+    if (!Number.isFinite(totalCost)) { await client.query("ROLLBACK"); return NextResponse.json({ error: "Adjustment total cost is invalid; adjustment cannot be applied." }, { status: 409 }); }
     await client.query("INSERT INTO stock_adjustments(id,adjustment_number,adjustment_date,warehouse_id,product_id,adjustment_type,quantity,unit_cost,reason,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",
       [id, adjustmentNumber, adjustmentDate, warehouseId, productId, adjustmentType, quantity, unitCost, reason.trim(), claims.userId]);
     await client.query("UPDATE warehouse_stock SET qty_saleable=$3 WHERE product_id=$1 AND warehouse_id=$2", [productId, warehouseId, after]);
     await client.query("INSERT INTO stock_ledger(tx_date,product_id,warehouse_id,movement_type,qty_change,is_damaged,unit_cost,total_cost,balance_after,source_type,source_id,remarks,created_by) VALUES($1,$2,$3,$4,$5,FALSE,$6,$7,$8,'STOCK_ADJUSTMENT',$9,$10,$11)",
-      [adjustmentDate, productId, warehouseId, adjustmentType === "IN" ? "ADJUSTMENT_IN" : "ADJUSTMENT_OUT", adjustmentType === "IN" ? quantity : -quantity, unitCost, Number((quantity * unitCost).toFixed(2)), after, id, reason.trim(), claims.userId]);
+      [adjustmentDate, productId, warehouseId, adjustmentType === "IN" ? "ADJUSTMENT_IN" : "ADJUSTMENT_OUT", adjustmentType === "IN" ? quantity : -quantity, unitCost, totalCost, after, id, reason.trim(), claims.userId]);
     await client.query("COMMIT");
     return NextResponse.json({ id, adjustmentNumber, balanceAfter: after }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) { try { await client.query("ROLLBACK"); } catch (rollbackError) { console.error("Stock adjustment rollback", rollbackError); } console.error("Stock adjustment POST", error); return NextResponse.json({ error: "Adjustment failed; stock was not changed." }, { status: 503 }); }
