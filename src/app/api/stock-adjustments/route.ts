@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
   let claims;
   try { claims = await verifySessionToken(token); } catch { return NextResponse.json({ error: "Invalid or expired session." }, { status: 401 }); }
   if (!roleHasPermission(claims.role, allowed)) return NextResponse.json({ error: "Permission denied." }, { status: 403 });
-  const contentLength = Number(request.headers.get("content-length") ?? 0);\n  if (contentLength > 16_384) return NextResponse.json({ error: "Request body is too large." }, { status: 413 });\n  let body: { productId?: string; warehouseId?: string; adjustmentType?: string; quantity?: number; adjustmentDate?: string; reason?: string };
+  const contentLengthHeader = request.headers.get("content-length");\n  const contentLength = contentLengthHeader === null ? 0 : Number(contentLengthHeader);\n  if (contentLengthHeader !== null && (!Number.isFinite(contentLength) || contentLength < 0)) return NextResponse.json({ error: "Invalid content length." }, { status: 400 });\n  if (contentLength > 16_384) return NextResponse.json({ error: "Request body is too large." }, { status: 413 });\n  let body: { productId?: string; warehouseId?: string; adjustmentType?: string; quantity?: number; adjustmentDate?: string; reason?: string };
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid JSON." }, { status: 400 }); }
   if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "JSON body must be an object." }, { status: 400 });
   const { productId, warehouseId, adjustmentType, adjustmentDate, reason } = body;
