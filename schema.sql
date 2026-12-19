@@ -655,3 +655,14 @@ CREATE INDEX IF NOT EXISTS idx_journal_entries_posted_date
 CREATE INDEX IF NOT EXISTS idx_journal_lines_party_account_journal
   ON journal_lines(party_type, party_id, gl_account_id, journal_id)
   WHERE party_type IN ('CUSTOMER', 'VENDOR');
+
+-- STEP4033-4042: ensure fresh installs and desktop startup provision persistent login throttling.
+CREATE TABLE IF NOT EXISTS public.login_attempt_limits (
+  key_hash CHAR(64) PRIMARY KEY,
+  window_started_at TIMESTAMPTZ NOT NULL,
+  attempt_count INTEGER NOT NULL DEFAULT 0 CHECK (attempt_count >= 0),
+  blocked_until TIMESTAMPTZ NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS login_attempt_limits_updated_at_idx
+  ON public.login_attempt_limits (updated_at);
