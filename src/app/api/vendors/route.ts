@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
               opening_balance, advance_balance, remarks, is_active,
               created_at, updated_at
        FROM vendors
-       WHERE ($1 = '' OR vendor_code ILIKE $2 OR vendor_name ILIKE $2 OR mobile_number ILIKE $2)
+       WHERE ($1 = '' OR vendor_code ILIKE $2 OR vendor_name ILIKE $2 OR mobile_number ILIKE $2 OR address ILIKE $2 OR remarks ILIKE $2)
        ORDER BY vendor_name ASC
        LIMIT 250`,
       [query, `%${query}%`],
@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
         (vendor_code, vendor_name, mobile_number, address, opening_balance, advance_balance, remarks)
        VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING id, vendor_code, vendor_name, mobile_number, address,
-                 opening_balance, advance_balance, advance_balance, remarks, is_active,
+                 opening_balance, advance_balance, remarks, is_active,
                  created_at, updated_at`,
       [vendor.vendorCode, vendor.vendorName, vendor.mobileNumber || null, vendor.address || null,
        vendor.openingBalance, vendor.advanceBalance, vendor.remarks || null],
