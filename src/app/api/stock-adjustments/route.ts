@@ -62,6 +62,7 @@ export async function POST(request: NextRequest) {
     const id = randomUUID();
     const adjustmentNumber = "ADJ-" + adjustmentDate.replaceAll("-", "") + "-" + id.slice(0,8).toUpperCase();
     const unitCost = Number(product.rows[0].avg_cost_rate ?? 0);
+    if (!Number.isFinite(unitCost) || unitCost < 0) { await client.query("ROLLBACK"); return NextResponse.json({ error: "Item average cost is invalid; adjustment cannot be applied." }, { status: 409 }); }
     await client.query("INSERT INTO stock_adjustments(id,adjustment_number,adjustment_date,warehouse_id,product_id,adjustment_type,quantity,unit_cost,reason,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",
       [id, adjustmentNumber, adjustmentDate, warehouseId, productId, adjustmentType, quantity, unitCost, reason.trim(), claims.userId]);
     await client.query("UPDATE warehouse_stock SET qty_saleable=$3 WHERE product_id=$1 AND warehouse_id=$2", [productId, warehouseId, after]);
