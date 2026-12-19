@@ -57,6 +57,7 @@ export async function POST(request: NextRequest) {
     await client.query("INSERT INTO warehouse_stock(product_id,warehouse_id,qty_saleable,qty_damaged) VALUES($1,$2,0,0) ON CONFLICT(product_id,warehouse_id) DO NOTHING", [productId, warehouseId]);
     const stock = await client.query("SELECT qty_saleable FROM warehouse_stock WHERE product_id=$1 AND warehouse_id=$2 FOR UPDATE", [productId, warehouseId]);
     const before = Number(stock.rows[0].qty_saleable); const after = adjustmentType === "IN" ? before + quantity : before - quantity;
+    if (!Number.isFinite(before) || !Number.isFinite(after)) { await client.query("ROLLBACK"); return NextResponse.json({ error: "Stock balance is invalid; adjustment cannot be applied." }, { status: 409 }); }
     if (after < 0) { await client.query("ROLLBACK"); return NextResponse.json({ error: "OUT quantity exceeds available saleable stock." }, { status: 409 }); }
     const id = randomUUID();
     const adjustmentNumber = "ADJ-" + adjustmentDate.replaceAll("-", "") + "-" + id.slice(0,8).toUpperCase();
