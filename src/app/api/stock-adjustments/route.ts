@@ -1,0 +1,61 @@
+import { NextRequest, NextResponse } from "next/server";
+import { verifySessionToken, SESSION_COOKIE_NAME, roleHasPermission, type ErpRole } from "@/lib/auth";
+import { getDbPool } from "@/lib/db";
+import { randomUUID } from "node:crypto";
+
+export const runtime = "nodejs";
+const allowed: readonly ErpRole[] = ["SuperAdmin", "Admin", "Accounts", "Warehouse"];
+
+export async function GET(request: NextRequest) {
+  const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+  if (!token) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  let claims;
+  try { claims = await verifySessionToken(token); } catch { return NextResponse.json({ error: "Invalid or expired session." }, { status: 401 }); }
+  if (!roleHasPermission(claims.role, allowed)) return NextResponse.json({ error: "Permission denied." }, { status: 403 });
+  try {
+    const result = await getDbPool().query(`SELECT a.id,a.adjustment_number,a.adjustment_date,a.adjustment_type,a.quantity,a.unit_cost,a.reason,
+      p.product_code,p.product_name,w.code warehouse_code,w.name warehouse_name
+      FROM stock_adjustments a JOIN products p ON p.id=a.product_id JOIN warehouses w ON w.id=a.warehouse_id
+      ORDER BY a.created_at DESC LIMIT 300`);
+    return NextResponse.json({ adjustments: result.rows });
+  } catch (error) { console.error("Stock adjustments GET", error); return NextResponse.json({ error: "Could not load adjustments." }, { status: 503 }); }
+}
+
+export async function POST(request: NextRequest) {
+  const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+  if (!token) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  let claims;
+  try { claims = await verifySessionToken(token); } catch { return NextResponse.json({ error: "Invalid or expired session." }, { status: 401 }); }
+  if (!roleHasPermission(claims.role, allowed)) return NextResponse.json({ error: "Permission denied." }, { status: 403 });
+  let body: { productId?: string; warehouseId?: string; adjustmentType?: string; quantity?: number; adjustmentDate?: string; reason?: string };
+  try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid JSON." }, { status: 400 }); }
+  const { productId, warehouseId, adjustmentType, adjustmentDate, reason } = body;
+  const quantity = Number(body.quantity);
+  if (!productId || !warehouseId || !["IN", "OUT"].includes(adjustmentType ?? "") || !Number.isFinite(quantity) || quantity <= 0 ||
+      !adjustmentDate || !/^\\d{4}-\\d{2}-\\d{2}$/.test(adjustmentDate) || !reason?.trim()) {
+    return NextResponse.json({ error: "Provide item, warehouse, IN/OUT, valid date, positive quantity and reason." }, { status: 400 });
+  }
+  const pool = getDbPool(); const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const product = await client.query("SELECT avg_cost_rate FROM products WHERE id=$1 FOR SHARE", [productId]);
+    if (!product.rowCount) { await client.query("ROLLBACK"); return NextResponse.json({ error: "Item not found." }, { status: 404 }); }
+    const warehouse = await client.query("SELECT id FROM warehouses WHERE id=$1 FOR SHARE", [warehouseId]);
+    if (!warehouse.rowCount) { await client.query("ROLLBACK"); return NextResponse.json({ error: "Warehouse not found." }, { status: 404 }); }
+    await client.query("INSERT INTO warehouse_stock(product_id,warehouse_id,qty_saleable,qty_damaged) VALUES($1,$2,0,0) ON CONFLICT(product_id,warehouse_id) DO NOTHING", [productId, warehouseId]);
+    const stock = await client.query("SELECT qty_saleable FROM warehouse_stock WHERE product_id=$1 AND warehouse_id=$2 FOR UPDATE", [productId, warehouseId]);
+    const before = Number(stock.rows[0].qty_saleable); const after = adjustmentType === "IN" ? before + quantity : before - quantity;
+    if (after < 0) { await client.query("ROLLBACK"); return NextResponse.json({ error: "OUT quantity exceeds available saleable stock." }, { status: 409 }); }
+    const id = randomUUID();
+    const adjustmentNumber = "ADJ-" + adjustmentDate.replaceAll("-", "") + "-" + id.slice(0,8).toUpperCase();
+    const unitCost = Number(product.rows[0].avg_cost_rate ?? 0);
+    await client.query("INSERT INTO stock_adjustments(id,adjustment_number,adjustment_date,warehouse_id,product_id,adjustment_type,quantity,unit_cost,reason,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",
+      [id, adjustmentNumber, adjustmentDate, warehouseId, productId, adjustmentType, quantity, unitCost, reason.trim(), claims.userId]);
+    await client.query("UPDATE warehouse_stock SET qty_saleable=$3 WHERE product_id=$1 AND warehouse_id=$2", [productId, warehouseId, after]);
+    await client.query("INSERT INTO stock_ledger(tx_date,product_id,warehouse_id,movement_type,qty_change,is_damaged,unit_cost,total_cost,balance_after,source_type,source_id,remarks,created_by) VALUES($1,$2,$3,$4,$5,FALSE,$6,$7,$8,'STOCK_ADJUSTMENT',$9,$10,$11)",
+      [adjustmentDate, productId, warehouseId, adjustmentType === "IN" ? "ADJUSTMENT_IN" : "ADJUSTMENT_OUT", adjustmentType === "IN" ? quantity : -quantity, unitCost, Number((quantity * unitCost).toFixed(2)), after, id, reason.trim(), claims.userId]);
+    await client.query("COMMIT");
+    return NextResponse.json({ id, adjustmentNumber, balanceAfter: after }, { status: 201 });
+  } catch (error) { await client.query("ROLLBACK"); console.error("Stock adjustment POST", error); return NextResponse.json({ error: "Adjustment failed; stock was not changed." }, { status: 503 }); }
+  finally { client.release(); }
+}
