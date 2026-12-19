@@ -6,6 +6,7 @@ on:
       - feature/windows-installer-scaffold-integration
       - fix/windows-installer-database-login-ci
       - feat/windows-first-run-database-setup
+      - fix/login-rate-limit-first-run-db-step4033-4042
     paths:
       - 'installer-scaffold/**'
       - 'next.config.ts'
@@ -55,12 +56,15 @@ jobs:
         run: node installer-scaffold/desktop/test-setup-service.cjs
       - name: Test encrypted per-user setup configuration storage
         run: node installer-scaffold/desktop/test-secure-config-store.cjs
+      - name: Test idempotent login throttle storage migration
+        run: node installer-scaffold/desktop/test-runtime-db-maintenance-step4033-4042.cjs
       - name: Validate Electron first-run setup source syntax
         run: |
           node --check installer-scaffold/desktop/main.js
           node --check installer-scaffold/desktop/preload.cjs
           node --check installer-scaffold/desktop/setup-service.cjs
           node --check installer-scaffold/desktop/first-install-provisioner.cjs
+          node --check installer-scaffold/desktop/runtime-db-maintenance.cjs
       - name: Install ERP dependencies
         run: npm ci --include=dev --no-audit --no-fund
       - name: Create isolated TEST database
