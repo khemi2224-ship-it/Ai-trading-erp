@@ -31,7 +31,7 @@ function ensurePackage(packageName){
     fs.mkdirSync(path.dirname(dest),{recursive:true});
     fs.cpSync(src,dest,{recursive:true,errorOnExist:true});
     restored.add(packageName);
-  }else if(packageName==="@next/env"){
+  }else if(["@next/env","react","react-dom"].includes(packageName)){
     // Standalone tracing can leave a package manifest while omitting runtime files.
     // Overlay the complete source package so this partial trace cannot masquerade
     // as a complete dependency.
