@@ -114,6 +114,36 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "POST-PACKAGE FAIL: require('next') resolution failed: $check" }
           }
           Write-Host "PASS: generated NSIS installer installed all runtime files and resolves Next.js dependency."
+      - name: Launch installed desktop app and verify local ERP HTTP readiness
+        shell: pwsh
+        working-directory: installer-scaffold
+        run: |
+          $installDir = Join-Path $env:RUNNER_TEMP "AI-TRADING-ERP-installed-test"
+          $exe = Join-Path $installDir "AI TRADING ERP.exe"
+          if (!(Test-Path $exe)) { throw "DESKTOP-LAUNCH FAIL: installed app executable missing: $exe" }
+          $env:ERP_STARTUP_TIMEOUT_MS = "60000"
+          $env:ERP_PORT = "4317"
+          $app = Start-Process -FilePath $exe -PassThru -WorkingDirectory $installDir
+          try {
+            $ready = $false
+            $deadline = (Get-Date).AddSeconds(75)
+            while ((Get-Date) -lt $deadline) {
+              if ($app.HasExited) { throw "DESKTOP-LAUNCH FAIL: installed app exited with code $($app.ExitCode)." }
+              try {
+                $response = Invoke-WebRequest -Uri "http://127.0.0.1:4317/login" -TimeoutSec 3 -UseBasicParsing
+                if ($response.StatusCode -eq 200 -and $response.Content -match "Sign in to your business workspace") { $ready = $true; break }
+              } catch {}
+              Start-Sleep -Seconds 1
+            }
+            if (!$ready) {
+              $log = Join-Path $env:APPDATA "ai-trading-erp-desktop/logs/desktop-launcher.log"
+              if (Test-Path $log) { Get-Content $log }
+              throw "DESKTOP-LAUNCH FAIL: installed desktop app did not expose the ERP login page within 75 seconds."
+            }
+            Write-Host "PASS: installed Electron desktop app launched and served the ERP login page."
+          } finally {
+            if (!$app.HasExited) { Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue }
+          }
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
