@@ -9,15 +9,15 @@ import { resolveRequestDatabaseMode } from '@/lib/database-mode-session';
 type NavItem = [string, string];
 const sections: [string, NavItem[]][] = [
   ['Accounts', [
-    ['cash-bank','Cash & Bank'],['cash-book','Cash Book'],['daily-cash-closing','Daily Cash Closing'],['cash-adjustments','Cash Difference Approval'],['bank-reconciliation','Bank Reconciliation'],['cheques','Cheque Book'],['expenses','Expenses'],['receipts','Receipts'],['payments','Payments'],['advance-adjustments','Advance Adjustments'],
+    ['cash-bank','Cash & Bank'],['cash-book','Cash Book'],['receipts','Receipts'],['payments','Payments'],['ageing','Ageing Report'],['cheques','Cheque Book'],['expenses','Expenses'],['bank-reconciliation','Bank Reconciliation'],
   ]],
-  ['Customers', [['customers','01 Customer Master'],['sales','02 Sales Invoice'],['sales-returns','03 Sales Return']]],
-  ['Inventory', [['inventory','01 Inventory Master'],['purchases','02 Stock In / Purchase'],['sales','03 Stock Out / Sales'],['stock-operations','04 Stock Transfer'],['stock-operations','05 Stock Adjustment']]],
-  ['Payroll', [['salesmen','01 Salesmen Master'],['order-bookers','02 Order Booker Master'],['salesman-settlements','03 Salesman Settlement']]],
+  ['Customers', [['customers','Customer Master'],['sales','Sales Invoice'],['sales-returns','Sales Return']]],
+  ['Inventory', [['inventory','Inventory Master'],['stock-operations','Stock Transfer / Adjustment']]],
+  ['Payroll', [['salesmen','Salesmen Master'],['order-bookers','Order Booker Master'],['salesman-settlements','Salesman Settlement']]],
   ['Setup', [['vehicles','Vehicles'],['settings','Settings']]],
   ['Tools', [['audit-dashboard','Audit Dashboard'],['audit','Audit Reviews'],['activity-history','Activity History']]],
   ['Vendor', [['vendors','Suppliers'],['purchases','Purchases'],['purchase-returns','Purchase Returns']]],
-  ['Quick Link', [['sales','Sales'],['sales-returns','Sales Returns'],['inventory','Inventory']]],
+  ['Quick Link', [['dsr','Daily Sale Report (DSR)']]],
   ['Reports', []],
 ];
 export default async function ErpLayout({children}:{children:React.ReactNode}) {
@@ -37,3 +37,4 @@ export default async function ErpLayout({children}:{children:React.ReactNode}) {
       </details>;
     })}
   </nav><div className="sidebar-user"><b>{user.fullName}</b><span>{user.roleCode.replaceAll('_',' ')}</span><form action="/api/auth/logout" method="post"><button formAction="/api/auth/logout">Sign out</button></form></div></aside><main className="main-area"><header className="topbar"><div><b>{branding.companyName}</b><span>{branding.softwareName} · Business Management</span></div><span>{user.fullName}</span>{user.roleCode === 'SUPER_ADMIN' ? <DatabaseModeControl/> : null}</header><section className="page-content">{children}</section></main></div>;
+}
