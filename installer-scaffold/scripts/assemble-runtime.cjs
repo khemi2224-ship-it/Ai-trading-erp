@@ -38,10 +38,13 @@ function ensurePackage(packageName){
   for(const dep of Object.keys(pkg.optionalDependencies||{}))ensurePackage(dep);
 }
 ensurePackage("next");
+// Next server/config.js imports @next/env directly at startup. Restore it explicitly
+// and fail assembly if its package manifest is not present in the runtime payload.
+ensurePackage("@next/env");
 // Next.js loads styled-jsx from its server require hook; it is a peer/runtime
 // dependency and may not be included by standalone dependency tracing.
 ensurePackage("styled-jsx");
-for(const required of ["next","styled-jsx"]){
+for(const required of ["next","@next/env","styled-jsx"]){
   const requiredManifest=path.join(runtimeModules,...required.split("/"),"package.json");
   if(!fs.existsSync(requiredManifest)){
     console.error(`BLOCKED: required runtime package ${required} is missing after assembly: ${requiredManifest}`);
@@ -55,7 +58,7 @@ for(const required of ["next","styled-jsx"]){
 }
 console.log(`PASS: verified Next.js production dependency closure; restored ${restored.size} missing packages: ${[...restored].join(", ")||"none"}`);
 if(fs.existsSync(publicDir))fs.cpSync(publicDir,path.join(output,"public"),{recursive:true,errorOnExist:true});
-for(const [label,file] of [["server.js",path.join(output,"server.js")],["standalone package.json",path.join(output,"package.json")],["Next.js runtime package",path.join(output,"node_modules","next","package.json")],["styled-jsx runtime package",path.join(output,"node_modules","styled-jsx","package.json")],["static payload",staticDest]])if(!fs.existsSync(file)){console.error(`BLOCKED: assembled runtime lacks ${label}`);process.exit(1)}
+for(const [label,file] of [["server.js",path.join(output,"server.js")],["standalone package.json",path.join(output,"package.json")],["Next.js runtime package",path.join(output,"node_modules","next","package.json")],["@next/env runtime package",path.join(output,"node_modules","@next","env","package.json")],["styled-jsx runtime package",path.join(output,"node_modules","styled-jsx","package.json")],["static payload",staticDest]])if(!fs.existsSync(file)){console.error(`BLOCKED: assembled runtime lacks ${label}`);process.exit(1)}
 if(fs.readdirSync(staticDest).length===0){console.error("BLOCKED: assembled runtime has no copied .next/static payload");process.exit(1)}
 console.log(`PASS: standalone runtime assembled at ${output}`);
 console.log("NOTE: Never copy .env secrets into the distributable; configure target-PC secrets securely.");
