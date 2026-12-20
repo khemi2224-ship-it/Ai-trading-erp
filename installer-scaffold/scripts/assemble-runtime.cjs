@@ -32,10 +32,11 @@ function ensurePackage(packageName){
     fs.cpSync(src,dest,{recursive:true,errorOnExist:true});
     restored.add(packageName);
   }else if(["@next/env","react","react-dom"].includes(packageName)){
-    // Standalone tracing can leave a package manifest while omitting runtime files.
-    // Overlay the complete source package so this partial trace cannot masquerade
-    // as a complete dependency.
-    fs.cpSync(src,dest,{recursive:true,force:true});
+    // Standalone tracing may leave partial package contents. Replace the folder
+    // completely with the production-installed source package rather than overlaying.
+    fs.rmSync(dest,{recursive:true,force:true});
+    fs.mkdirSync(path.dirname(dest),{recursive:true});
+    fs.cpSync(src,dest,{recursive:true,errorOnExist:true});
     restored.add(packageName);
   }
   let pkg;
@@ -61,8 +62,13 @@ for(const required of ["next","@next/env","styled-jsx","react","react-dom"]){
     console.error(`ERP source package expected at: ${path.join(sourceModules,...required.split("/"),"package.json")}`);
     process.exit(1);
   }
-  try{require(path.join(runtimeModules,...required.split("/"),"package.json"))}catch(error){
-    console.error(`BLOCKED: required runtime package ${required} manifest cannot be loaded: ${error.message}`);
+  try{
+    const packageRoot=path.join(runtimeModules,...required.split("/"));
+    require(path.join(packageRoot,"package.json"));
+    // Validate actual package entry resolution, not merely the manifest file.
+    require.resolve(required,{paths:[output]});
+  }catch(error){
+    console.error(`BLOCKED: required runtime package ${required} cannot be resolved from assembled server root: ${error.message}`);
     process.exit(1);
   }
 }
