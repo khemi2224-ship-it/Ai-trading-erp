@@ -29,6 +29,20 @@
       "filter": [
         "**/*"
       ]
+    },
+    {
+      "from": "erp-runtime/node_modules/styled-jsx",
+      "to": "erp-runtime/node_modules/styled-jsx",
+      "filter": [
+        "**/*"
+      ]
+    },
+    {
+      "from": "erp-runtime/node_modules/client-only",
+      "to": "erp-runtime/node_modules/client-only",
+      "filter": [
+        "**/*"
+      ]
     }
   ],
   "win": {
