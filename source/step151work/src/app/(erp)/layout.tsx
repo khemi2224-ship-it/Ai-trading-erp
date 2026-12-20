@@ -12,13 +12,13 @@ const sections: [string, NavItem[]][] = [
     ['cash-bank','Cash & Bank'],['cash-book','Cash Book'],['daily-cash-closing','Daily Cash Closing'],['cash-adjustments','Cash Difference Approval'],['bank-reconciliation','Bank Reconciliation'],['cheques','Cheque Book'],['expenses','Expenses'],['receipts','Receipts'],['payments','Payments'],['advance-adjustments','Advance Adjustments'],
   ]],
   ['Customers', [['customers','01 Customer Master'],['customer-center','02 Customer Center'],['sales','03 Sales Invoice'],['sales-returns','04 Sales Return'],['customer-ledger','05 Customer Ledger']]],
-  ['Vendor', [['vendors','Suppliers'],['purchases','Purchases'],['purchase-returns','Purchase Returns']]],
-  ['Payroll', [['salesmen','01 Salesmen Master'],['salesman-center','02 Salesman Center'],['order-bookers','03 Order Booker Master'],['order-booker-center','04 Order Booker Center'],['salary-commission','05 Salary / Commission'],['salesman-settlements','06 Salesman Settlement'],['salary-payment','07 Salary Payment'],['payroll-reports','08 Payroll Reports']]],
-  ['Reports', [['ageing','Ageing Report'],['dsr','Daily Sale Report (DSR)'],['profit-loss','Profit & Loss'],['trial-balance','Trial Balance'],['balance-sheet','Balance Sheet'],['general-ledger','Chart of Accounts & General Ledger'],['reports','Reports Center']]],
   ['Inventory', [['inventory','01 Inventory Master'],['purchases','02 Stock In / Purchase'],['sales','03 Stock Out / Sales'],['stock-operations','04 Stock Transfer'],['stock-operations','05 Stock Adjustment']]],
-  ['Tools', [['audit-dashboard','Audit Dashboard'],['audit','Audit Reviews'],['activity-history','Activity History']]],
-  ['Quick Link', [['sales','Sales'],['sales-returns','Sales Returns'],['inventory','Inventory']]],
+  ['Payroll', [['salesmen','01 Salesmen Master'],['salesman-center','02 Salesman Center'],['order-bookers','03 Order Booker Master'],['order-booker-center','04 Order Booker Center'],['salary-commission','05 Salary / Commission'],['salesman-settlements','06 Salesman Settlement'],['salary-payment','07 Salary Payment'],['payroll-reports','08 Payroll Reports']]],
   ['Setup', [['vehicles','Vehicles'],['settings','Settings']]],
+  ['Tools', [['audit-dashboard','Audit Dashboard'],['audit','Audit Reviews'],['activity-history','Activity History']]],
+  ['Vendor', [['vendors','Suppliers'],['purchases','Purchases'],['purchase-returns','Purchase Returns']]],
+  ['Quick Link', [['sales','Sales'],['sales-returns','Sales Returns'],['inventory','Inventory']]],
+  ['Reports', []],
 ];
 export default async function ErpLayout({children}:{children:React.ReactNode}) {
   const user = await getSessionUser(); if (!user) redirect('/login');
