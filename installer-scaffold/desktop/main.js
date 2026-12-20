@@ -57,6 +57,24 @@ async function launchServer(){
  serverProcess=spawn(nodeExe,args,{cwd,env:{...process.env,NODE_ENV:"production",ERP_PORT:String(PORT),PORT:String(PORT),HOSTNAME:HOST},windowsHide:true,stdio:["ignore","pipe","pipe"]});
  serverProcess.stdout.on("data",d=>writeLog(`SERVER: ${String(d).trim()}`));serverProcess.stderr.on("data",d=>writeLog(`SERVER ERROR: ${String(d).trim()}`));serverProcess.on("error",e=>{spawnFailure=e;writeLog(`SPAWN ERROR: name=${e.name}; code=${e.code||"none"}; message=${e.message}; path=${e.path||"none"}; syscall=${e.syscall||"none"}`)});serverProcess.on("exit",(code,signal)=>writeLog(`SERVER EXIT: code=${code}; signal=${signal}; pid=${serverProcess.pid||"unknown"}; spawnFailure=${spawnFailure?spawnFailure.message:"none"}`));writeLog(`Server launch requested from ${root}`);
 }
-async function createWindow(){await launchServer();await waitForReady();mainWindow=new BrowserWindow({width:1440,height:900,minWidth:1024,minHeight:700,show:false,webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true}});await mainWindow.loadURL(`http://${HOST}:${PORT}`);mainWindow.once("ready-to-show",()=>mainWindow.show())}
-app.whenReady().then(async()=>{writeLog(`App start. packaged=${app.isPackaged}`);writeStartupDiagnostics();try{await createWindow()}catch(error){writeLog(`STARTUP FAILURE: ${error.stack||error.message}`);await dialog.showMessageBox({type:"error",title:"AI TRADING ERP Startup Error",message:"ERP server start nahi ho saka.",detail:`${error.message}\n\nLog: ${logPath()}`});app.quit()}});
+async function createWindow(){
+ await launchServer();
+ await waitForReady();
+ writeLog("ERP HTTP readiness confirmed; creating desktop window.");
+ mainWindow=new BrowserWindow({width:1440,height:900,minWidth:1024,minHeight:700,show:false,webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true}});
+ mainWindow.on("ready-to-show",()=>{if(mainWindow&&!mainWindow.isDestroyed()){mainWindow.show();mainWindow.focus();writeLog("BrowserWindow ready-to-show event: window shown and focused.")}});
+ mainWindow.on("show",()=>writeLog("BrowserWindow show event received."));
+ mainWindow.on("closed",()=>{mainWindow=null;writeLog("BrowserWindow closed.")});
+ mainWindow.webContents.on("did-fail-load",(_event,errorCode,errorDescription,validatedURL,isMainFrame)=>writeLog(`RENDERER LOAD FAILURE: code=${errorCode}; description=${errorDescription}; url=${validatedURL}; mainFrame=${isMainFrame}`));
+ mainWindow.webContents.on("render-process-gone",(_event,details)=>writeLog(`RENDERER PROCESS GONE: reason=${details.reason}; exitCode=${details.exitCode}`));
+ try {
+  await mainWindow.loadURL(`http://${HOST}:${PORT}`);
+  if(mainWindow&&!mainWindow.isDestroyed()){mainWindow.show();mainWindow.focus();writeLog("loadURL completed; BrowserWindow explicitly shown and focused.");}
+ } catch(error) {
+  writeLog(`WINDOW LOADURL FAILURE: ${error.stack||error.message}`);
+  throw error;
+ }
+}
+app.whenReady().then(async()=>{writeLog(`App start. packaged=${app.isPackaged}`);writeStartupDiagnostics();try{await createWindow()}catch(error){writeLog(`STARTUP FAILURE: ${error.stack||error.message}`);await dialog.showMessageBox({type:"error",title:"AI TRADING ERP Startup Error",message:"ERP server/window start nahi ho saka.",detail:`${error.message}\n\nLog: ${logPath()}`});app.quit()}});
+app.on("activate",()=>{if(mainWindow&&!mainWindow.isDestroyed()){mainWindow.show();mainWindow.focus();writeLog("App activate event: existing window shown and focused.")}});
 app.on("before-quit",()=>{if(serverProcess&&serverProcess.exitCode===null){serverProcess.kill();writeLog("ERP server process terminated on app quit.")}});
