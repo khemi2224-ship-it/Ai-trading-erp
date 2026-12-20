@@ -43,6 +43,13 @@
       "filter": [
         "**/*"
       ]
+    },
+    {
+      "from": "erp-runtime/node_modules/@swc/helpers",
+      "to": "erp-runtime/node_modules/@swc/helpers",
+      "filter": [
+        "**/*"
+      ]
     }
   ],
   "win": {
