@@ -13,6 +13,20 @@ const HOST = '127.0.0.1';
 const STARTUP_TIMEOUT_MS = Number(process.env.ERP_STARTUP_TIMEOUT_MS || 120000);
 let serverProcess, mainWindow, spawnFailure, configStore, setupService;
 
+// Keep desktop launches single-instance: repeated icon clicks focus the existing ERP.
+const singleInstanceLock = app.requestSingleInstanceLock();
+if (!singleInstanceLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.show();
+      mainWindow.focus();
+    }
+  });
+}
+
 function appRoot() { return app.isPackaged ? path.join(process.resourcesPath, 'erp-runtime') : path.resolve(__dirname, '..', 'erp-runtime'); }
 function resourcePath(name) { return app.isPackaged ? path.join(process.resourcesPath, name) : path.resolve(__dirname, '..', name); }
 function logPath() { return path.join(app.getPath('userData'), 'logs', 'desktop-launcher.log'); }
@@ -78,7 +92,14 @@ function registerSetupIpc(){
  });
 }
 async function launchServer(config){
- if(await isPortOccupied())throw new Error('Port '+PORT+' is already in use. Close the other application or set ERP_PORT to a free port.');
+ if(await isPortOccupied()){
+   // Recover gracefully when a previous ERP server remains alive after the window closed.
+   if(await healthCheck()){
+     writeLog('Port '+PORT+' is occupied but the ERP HTTP endpoint is responding; reusing the existing server.');
+     return;
+   }
+   throw new Error('Port '+PORT+' is already in use by another application. Close it or set ERP_PORT to a free port.');
+ }
  const {Client}=require(require.resolve('pg',{paths:[appRoot()]}));
  await ensureLoginRateLimitStorage({Client,connectionStrings:[config.databaseUrl,config.testDatabaseUrl]});
  writeLog('Login rate-limit storage ensured for configured databases.');
@@ -115,4 +136,23 @@ app.whenReady().then(async()=>{
    app.quit();
  }
 });
-app.on('before-quit',()=>{if(serverProcess&&serverProcess.exitCode===null){serverProcess.kill();writeLog('ERP server process terminated on app quit.');}});
+// Ensure the bundled server and any descendants are fully stopped on Windows.
+// NSIS uninstall checks the desktop executable; orphaned server children can also
+// retain the listening port and make repeated launches/uninstalls appear stuck.
+app.on('before-quit',()=>{
+ if(serverProcess&&serverProcess.exitCode===null){
+   const pid=serverProcess.pid;
+   try {
+     if(process.platform==='win32'&&pid){
+       require('node:child_process').execFileSync('taskkill.exe',['/PID',String(pid),'/T','/F'],{windowsHide:true,stdio:'ignore',timeout:10000});
+     } else {
+       serverProcess.kill('SIGTERM');
+     }
+     writeLog('ERP server process tree terminated on app quit (pid='+pid+').');
+   } catch(error) {
+     try { serverProcess.kill(); } catch (_) {}
+     writeLog('ERP server cleanup fallback attempted: '+error.message);
+   }
+   serverProcess=null;
+ }
+});
