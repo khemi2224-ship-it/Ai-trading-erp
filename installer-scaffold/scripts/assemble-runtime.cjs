@@ -31,6 +31,12 @@ function ensurePackage(packageName){
     fs.mkdirSync(path.dirname(dest),{recursive:true});
     fs.cpSync(src,dest,{recursive:true,errorOnExist:true});
     restored.add(packageName);
+  }else if(packageName==="@next/env"){
+    // Standalone tracing can leave a package manifest while omitting runtime files.
+    // Overlay the complete source package so this partial trace cannot masquerade
+    // as a complete dependency.
+    fs.cpSync(src,dest,{recursive:true,force:true});
+    restored.add(packageName);
   }
   let pkg;
   try{pkg=JSON.parse(fs.readFileSync(manifest,"utf8"))}catch(error){console.error(`BLOCKED: invalid dependency manifest for ${packageName}: ${error.message}`);process.exit(1)}
