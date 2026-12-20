@@ -103,17 +103,20 @@ jobs:
           $resources = Join-Path $installDir "resources"
           $node = Join-Path $resources "node-runtime/node.exe"
           $server = Join-Path $resources "erp-runtime/server.js"
-          $nextPkg = Join-Path $resources "erp-runtime/node_modules/next/package.json"
+          $runtime = Join-Path $resources "erp-runtime"
+          $nextPkg = Join-Path $runtime "node_modules/next/package.json"
+          $styledJsxPkg = Join-Path $runtime "node_modules/styled-jsx/package.json"
           if (!(Test-Path $node)) { throw "POST-PACKAGE FAIL: installed bundled Node missing: $node" }
           if (!(Test-Path $server)) { throw "POST-PACKAGE FAIL: installed standalone server missing: $server" }
-          if (!(Test-Path $nextPkg)) { throw "POST-PACKAGE FAIL: installed Next.js package missing: $nextPkg" }
-          $check = & $node -e "require('./node_modules/next/package.json'); console.log('NEXT_DEPENDENCY_OK')" --cwd $null 2>&1
-          if ($LASTEXITCODE -ne 0) {
-            Push-Location (Join-Path $resources "erp-runtime")
-            try { $check = & $node -e "require('next/package.json'); console.log('NEXT_DEPENDENCY_OK')" 2>&1 } finally { Pop-Location }
-            if ($LASTEXITCODE -ne 0) { throw "POST-PACKAGE FAIL: require('next') resolution failed: $check" }
+          foreach ($pkg in @($nextPkg, $styledJsxPkg)) {
+            if (!(Test-Path $pkg)) { throw "POST-PACKAGE FAIL: required runtime package missing: $pkg" }
           }
-          Write-Host "PASS: generated NSIS installer installed all runtime files and resolves Next.js dependency."
+          Push-Location $runtime
+          try {
+            $check = & $node -e "require('next/package.json'); require('styled-jsx/package.json'); console.log('NEXT_AND_STYLED_JSX_DEPENDENCIES_OK')" 2>&1
+            if ($LASTEXITCODE -ne 0) { throw "POST-PACKAGE FAIL: runtime dependency resolution failed: $check" }
+          } finally { Pop-Location }
+          Write-Host "PASS: generated NSIS installer installed runtime and resolves Next.js plus styled-jsx."
       - name: Launch installed desktop app and verify local ERP HTTP readiness
         shell: pwsh
         working-directory: installer-scaffold
