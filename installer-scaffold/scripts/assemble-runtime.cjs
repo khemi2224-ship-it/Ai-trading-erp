@@ -50,7 +50,11 @@ ensurePackage("@next/env");
 // Next.js loads styled-jsx from its server require hook; it is a peer/runtime
 // dependency and may not be included by standalone dependency tracing.
 ensurePackage("styled-jsx");
-for(const required of ["next","@next/env","styled-jsx"]){
+// React and React DOM are Next.js peer dependencies and may be omitted from
+// standalone tracing even though the packaged server imports them at runtime.
+ensurePackage("react");
+ensurePackage("react-dom");
+for(const required of ["next","@next/env","styled-jsx","react","react-dom"]){
   const requiredManifest=path.join(runtimeModules,...required.split("/"),"package.json");
   if(!fs.existsSync(requiredManifest)){
     console.error(`BLOCKED: required runtime package ${required} is missing after assembly: ${requiredManifest}`);
