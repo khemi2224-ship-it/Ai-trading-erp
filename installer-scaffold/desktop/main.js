@@ -4,7 +4,8 @@ const path = require("node:path");
 const fs = require("node:fs");
 const http = require("node:http");
 
-const PORT = Number(process.env.ERP_PORT || 4317);
+let PORT = Number(process.env.ERP_PORT || 4317);
+const PORT_SCAN_LIMIT = Number(process.env.ERP_PORT_SCAN_LIMIT || 100);
 const HOST = "127.0.0.1";
 const STARTUP_TIMEOUT_MS = Number(process.env.ERP_STARTUP_TIMEOUT_MS || 120000);
 let serverProcess;
@@ -34,9 +35,18 @@ async function waitForReady(timeoutMs=STARTUP_TIMEOUT_MS) {
  while(Date.now()-started<timeoutMs){if(spawnFailure)throw new Error(`ERP server failed to launch: ${spawnFailure.message}`);if(serverProcess&&serverProcess.exitCode!==null)throw new Error(`ERP server exited early (code ${serverProcess.exitCode}).`);if(await healthCheck())return;await new Promise(r=>setTimeout(r,1000))}
  throw new Error(`ERP server did not respond to HTTP readiness checks within ${timeoutMs/1000} seconds. Review SERVER/SERVER ERROR lines in launcher log.`);
 }
-function isPortOccupied(){return new Promise(resolve=>{const probe=http.createServer();probe.once("error",error=>resolve(error.code==="EADDRINUSE"));probe.once("listening",()=>probe.close(()=>resolve(false)));probe.listen(PORT,HOST)})}
+function canBindPort(port){return new Promise(resolve=>{const probe=http.createServer();probe.once("error",()=>resolve(false));probe.once("listening",()=>probe.close(()=>resolve(true)));probe.listen(port,HOST)})}
+async function selectAvailablePort(){
+ const preferred=PORT;
+ for(let offset=0;offset<PORT_SCAN_LIMIT;offset++){
+  const candidate=preferred+offset;
+  if(candidate>65535)break;
+  if(await canBindPort(candidate)){PORT=candidate;writeLog(candidate===preferred?"Selected configured port "+PORT+".":"Configured port "+preferred+" was occupied; automatically selected available port "+PORT+".");return}
+ }
+ throw new Error("No available local port found in range "+preferred+"-"+(preferred+PORT_SCAN_LIMIT-1)+". Close applications using this range and retry.");
+}
 async function launchServer(){
- if(await isPortOccupied())throw new Error(`Port ${PORT} is already in use. Close the other application or set ERP_PORT to a free port.`);
+ await selectAvailablePort();
  const root=appRoot(),assembled=path.join(root,"server.js"),nestedRoot=path.join(root,".next","standalone"),nestedServer=path.join(nestedRoot,"server.js"),nextCli=path.join(root,"node_modules","next","dist","bin","next");
  const useAssembled=fs.existsSync(assembled),useNested=!useAssembled&&fs.existsSync(nestedServer),standalone=useAssembled||useNested,entry=useAssembled?assembled:(useNested?nestedServer:nextCli);
  const nodeExe=app.isPackaged?path.join(process.resourcesPath,"node-runtime","node.exe"):path.join(__dirname,"..","node-runtime","node.exe");
