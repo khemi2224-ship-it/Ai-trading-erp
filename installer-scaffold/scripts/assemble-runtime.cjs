@@ -12,15 +12,34 @@ if(fs.existsSync(output)){console.error(`BLOCKED: output already exists: ${outpu
 Remove or rename it after backing it up, then rerun.`);process.exit(1)}
 fs.mkdirSync(path.dirname(output),{recursive:true});fs.cpSync(standalone,output,{recursive:true,errorOnExist:true});
 const staticDest=path.join(output,".next","static");fs.mkdirSync(path.dirname(staticDest),{recursive:true});fs.cpSync(staticDir,staticDest,{recursive:true,errorOnExist:true});
-// Standalone tracing can omit Next itself in some ERP build environments. Ensure the
-// runtime has the Next package available for server.js require("next") resolution.
-const nextSource=path.join(source,"node_modules","next"),nextDest=path.join(output,"node_modules","next");
-if(!fs.existsSync(nextDest)){
-  if(!fs.existsSync(path.join(nextSource,"package.json"))){console.error(`BLOCKED: Next.js package missing from both standalone runtime and ERP source: ${nextSource}`);process.exit(1)}
-  fs.mkdirSync(path.dirname(nextDest),{recursive:true});
-  fs.cpSync(nextSource,nextDest,{recursive:true,errorOnExist:true});
-  console.log("PASS: restored missing Next.js package into standalone runtime from ERP dependencies");
+// Next standalone tracing may omit Next.js and its runtime dependencies. Walk
+// the production dependency graph from Next.js, restoring missing packages from
+// the installed ERP node_modules tree. Existing traced packages are preserved.
+const sourceModules=path.join(source,"node_modules"),runtimeModules=path.join(output,"node_modules");
+const restored=new Set(),visited=new Set();
+function ensurePackage(packageName){
+  if(visited.has(packageName))return;
+  visited.add(packageName);
+  const src=path.join(sourceModules,...packageName.split("/"));
+  const dest=path.join(runtimeModules,...packageName.split("/"));
+  const manifest=path.join(src,"package.json");
+  if(!fs.existsSync(manifest)){
+    // Optional dependency may not be installed for this platform.
+    return;
+  }
+  if(!fs.existsSync(path.join(dest,"package.json"))){
+    fs.mkdirSync(path.dirname(dest),{recursive:true});
+    fs.cpSync(src,dest,{recursive:true,errorOnExist:true});
+    restored.add(packageName);
+  }
+  let pkg;
+  try{pkg=JSON.parse(fs.readFileSync(manifest,"utf8"))}catch(error){console.error(`BLOCKED: invalid dependency manifest for ${packageName}: ${error.message}`);process.exit(1)}
+  for(const dep of Object.keys(pkg.dependencies||{}))ensurePackage(dep);
+  for(const dep of Object.keys(pkg.optionalDependencies||{}))ensurePackage(dep);
 }
+ensurePackage("next");
+if(!fs.existsSync(path.join(runtimeModules,"next","package.json"))){console.error("BLOCKED: Next.js package missing from assembled runtime and ERP source dependencies.");process.exit(1)}
+console.log(`PASS: verified Next.js production dependency closure; restored ${restored.size} missing packages: ${[...restored].join(", ")||"none"}`);
 if(fs.existsSync(publicDir))fs.cpSync(publicDir,path.join(output,"public"),{recursive:true,errorOnExist:true});
 for(const [label,file] of [["server.js",path.join(output,"server.js")],["standalone package.json",path.join(output,"package.json")],["Next.js runtime package",path.join(output,"node_modules","next","package.json")],["static payload",staticDest]])if(!fs.existsSync(file)){console.error(`BLOCKED: assembled runtime lacks ${label}`);process.exit(1)}
 if(fs.readdirSync(staticDest).length===0){console.error("BLOCKED: assembled runtime has no copied .next/static payload");process.exit(1)}
