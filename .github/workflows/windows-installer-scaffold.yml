@@ -131,7 +131,14 @@ jobs:
             $ready = $false
             $deadline = (Get-Date).AddSeconds(75)
             while ((Get-Date) -lt $deadline) {
-              if ($app.HasExited) { throw "DESKTOP-LAUNCH FAIL: installed app exited with code $($app.ExitCode)." }
+              if ($app.HasExited) {
+                $log = Join-Path $env:APPDATA "ai-trading-erp-desktop/logs/desktop-launcher.log"
+                $diagnostics = Join-Path $env:APPDATA "ai-trading-erp-desktop/logs/startup-diagnostics.json"
+                Write-Host "DESKTOP-LAUNCH DIAGNOSTICS: app exited early with code $($app.ExitCode)."
+                if (Test-Path $diagnostics) { Write-Host "STARTUP-DIAGNOSTICS.JSON:"; Get-Content $diagnostics }
+                if (Test-Path $log) { Write-Host "DESKTOP-LAUNCHER.LOG:"; Get-Content $log }
+                throw "DESKTOP-LAUNCH FAIL: installed app exited with code $($app.ExitCode). Diagnostic logs printed above."
+              }
               try {
                 $response = Invoke-WebRequest -Uri "http://127.0.0.1:4317/login" -TimeoutSec 3 -UseBasicParsing
                 if ($response.StatusCode -eq 200 -and $response.Content -match "Sign in to your business workspace") { $ready = $true; break }
@@ -140,8 +147,10 @@ jobs:
             }
             if (!$ready) {
               $log = Join-Path $env:APPDATA "ai-trading-erp-desktop/logs/desktop-launcher.log"
-              if (Test-Path $log) { Get-Content $log }
-              throw "DESKTOP-LAUNCH FAIL: installed desktop app did not expose the ERP login page within 75 seconds."
+              $diagnostics = Join-Path $env:APPDATA "ai-trading-erp-desktop/logs/startup-diagnostics.json"
+              if (Test-Path $diagnostics) { Write-Host "STARTUP-DIAGNOSTICS.JSON:"; Get-Content $diagnostics }
+              if (Test-Path $log) { Write-Host "DESKTOP-LAUNCHER.LOG:"; Get-Content $log }
+              throw "DESKTOP-LAUNCH FAIL: installed desktop app did not expose the ERP login page within 75 seconds. Diagnostic logs printed above."
             }
             Write-Host "PASS: installed Electron desktop app launched and served the ERP login page."
           } finally {
