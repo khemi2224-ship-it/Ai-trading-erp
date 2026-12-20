@@ -12,44 +12,74 @@
     {
       "from": "erp-runtime",
       "to": "erp-runtime",
-      "filter": ["**/*"]
+      "filter": [
+        "**/*"
+      ]
     },
     {
       "from": "node-runtime",
       "to": "node-runtime",
-      "filter": ["node.exe"]
+      "filter": [
+        "node.exe"
+      ]
     },
     {
       "from": "erp-runtime/node_modules/next",
       "to": "erp-runtime/node_modules/next",
-      "filter": ["**/*"]
+      "filter": [
+        "**/*"
+      ]
     },
     {
       "from": "erp-runtime/node_modules/@next/env",
       "to": "erp-runtime/node_modules/@next/env",
-      "filter": ["**/*"]
+      "filter": [
+        "**/*"
+      ]
     },
     {
       "from": "erp-runtime/node_modules/styled-jsx",
       "to": "erp-runtime/node_modules/styled-jsx",
-      "filter": ["**/*"]
+      "filter": [
+        "**/*"
+      ]
     },
     {
       "from": "erp-runtime/node_modules/client-only",
       "to": "erp-runtime/node_modules/client-only",
-      "filter": ["**/*"]
+      "filter": [
+        "**/*"
+      ]
     },
     {
       "from": "erp-runtime/node_modules/@swc/helpers",
       "to": "erp-runtime/node_modules/@swc/helpers",
-      "filter": ["**/*"]
+      "filter": [
+        "**/*"
+      ]
+    },
+    {
+      "from": "erp-runtime/node_modules/react",
+      "to": "erp-runtime/node_modules/react",
+      "filter": [
+        "**/*"
+      ]
+    },
+    {
+      "from": "erp-runtime/node_modules/react-dom",
+      "to": "erp-runtime/node_modules/react-dom",
+      "filter": [
+        "**/*"
+      ]
     }
   ],
   "win": {
     "target": [
       {
         "target": "nsis",
-        "arch": ["x64"]
+        "arch": [
+          "x64"
+        ]
       }
     ],
     "artifactName": "AI-TRADING-ERP-Setup-${version}.${ext}"
