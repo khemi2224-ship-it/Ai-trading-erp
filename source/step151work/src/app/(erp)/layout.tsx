@@ -30,7 +30,7 @@ export default async function ErpLayout({children}:{children:React.ReactNode}) {
     <Link className="sidebar-home-link" href="/dashboard">Dashboard</Link>
     {sections.map(([section,items]) => {
       const visibleItems = items.filter(([href]) => canView(href));
-      if (!visibleItems.length) return null;
+      if (!visibleItems.length && section !== 'Reports') return null;
       return <details className="sidebar-nav-group" key={section}>
         <summary>{section}<span className="sidebar-caret" aria-hidden="true">⌄</span></summary>
         <div className="sidebar-subnav">{visibleItems.map(([href,label])=><Link key={href+label} href={`/${href}`}>{label}</Link>)}</div>
