@@ -92,6 +92,28 @@ jobs:
       - name: Build Windows x64 installer
         working-directory: installer-scaffold
         run: npm run dist:win:x64
+      - name: Install generated setup and validate packaged runtime
+        shell: pwsh
+        working-directory: installer-scaffold
+        run: |
+          $setup = Get-ChildItem release/AI-TRADING-ERP-Setup-*.exe | Select-Object -First 1
+          if (!$setup) { throw "Setup executable not found in release folder." }
+          $installDir = Join-Path $env:RUNNER_TEMP "AI-TRADING-ERP-installed-test"
+          Start-Process -FilePath $setup.FullName -ArgumentList @("/S", "/D=$installDir") -Wait
+          $resources = Join-Path $installDir "resources"
+          $node = Join-Path $resources "node-runtime/node.exe"
+          $server = Join-Path $resources "erp-runtime/server.js"
+          $nextPkg = Join-Path $resources "erp-runtime/node_modules/next/package.json"
+          if (!(Test-Path $node)) { throw "POST-PACKAGE FAIL: installed bundled Node missing: $node" }
+          if (!(Test-Path $server)) { throw "POST-PACKAGE FAIL: installed standalone server missing: $server" }
+          if (!(Test-Path $nextPkg)) { throw "POST-PACKAGE FAIL: installed Next.js package missing: $nextPkg" }
+          $check = & $node -e "require('./node_modules/next/package.json'); console.log('NEXT_DEPENDENCY_OK')" --cwd $null 2>&1
+          if ($LASTEXITCODE -ne 0) {
+            Push-Location (Join-Path $resources "erp-runtime")
+            try { $check = & $node -e "require('next/package.json'); console.log('NEXT_DEPENDENCY_OK')" 2>&1 } finally { Pop-Location }
+            if ($LASTEXITCODE -ne 0) { throw "POST-PACKAGE FAIL: require('next') resolution failed: $check" }
+          }
+          Write-Host "PASS: generated NSIS installer installed all runtime files and resolves Next.js dependency."
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
