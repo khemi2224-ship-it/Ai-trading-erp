@@ -38,6 +38,9 @@ function ensurePackage(packageName){
   for(const dep of Object.keys(pkg.optionalDependencies||{}))ensurePackage(dep);
 }
 ensurePackage("next");
+// Next.js loads styled-jsx from its server require hook; it is a peer/runtime
+// dependency and may not be included by standalone dependency tracing.
+ensurePackage("styled-jsx");
 if(!fs.existsSync(path.join(runtimeModules,"next","package.json"))){console.error("BLOCKED: Next.js package missing from assembled runtime and ERP source dependencies.");process.exit(1)}
 console.log(`PASS: verified Next.js production dependency closure; restored ${restored.size} missing packages: ${[...restored].join(", ")||"none"}`);
 if(fs.existsSync(publicDir))fs.cpSync(publicDir,path.join(output,"public"),{recursive:true,errorOnExist:true});
